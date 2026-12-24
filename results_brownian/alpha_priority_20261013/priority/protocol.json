@@ -1,0 +1,26 @@
+{
+  "source": "results_brownian/joint_iwae_20261013/wake/model.pt",
+  "source_sha256": "94c6482c3e8ee5658d94d07e48d0d91e86fda5ff62fd680b9e9a66a0a4176e1f",
+  "arm": "priority",
+  "epochs": 60,
+  "training_seeds": [
+    1510000,
+    1510059
+  ],
+  "cases_per_epoch": 1024,
+  "batch": 64,
+  "draws": 128,
+  "validation_seed": 1520001,
+  "test_seed": 1530001,
+  "test_size": 2048,
+  "alpha_weight": 4.0,
+  "objective": "joint self-normalized wake plus weighted alpha marginal wake; ordinary is joint wake only",
+  "selection": "minimum counts-only 128-sample validation IWAE incl initialization; final 512-sample comparison before test generation",
+  "prior": "UNCHANGED logalpha ~ N(log(.2), .2^2); Brownian beta unchanged",
+  "labels": false,
+  "external_teacher": false,
+  "calibration": false,
+  "prediction": "same raw single-forward VAE posterior",
+  "budget": "same 960 updates and 128 likelihood draws per case; priority adds marginal density gradients",
+  "rationale": "joint posterior KL plus 4 times alpha marginal KL shares exact posterior optimum; finite-sample self-normalized wake is biased; no guarantee of better alpha RMSE"
+}

@@ -1,0 +1,17 @@
+{
+  "checkpoint_sha256": "07c31fc6606c4a8cc264dcd2fe501e8994679cc44129d42b0b2f730e12276bf2",
+  "cases": 16,
+  "new_simulation_seed": 519201,
+  "steps": 750,
+  "draws": 32,
+  "evaluation_draws": 2048,
+  "arms": [
+    "mean_only",
+    "mean_and_scales"
+  ],
+  "labels": false,
+  "calibration": false,
+  "purpose": "diagnostic only; not a new VAE result, not a teacher, not deployed",
+  "mean_only": "holds covariance and curvature fixed; tests encoder center optimization headroom",
+  "scales": "also changes Gaussian base innovation scales; broader local family, cannot isolate amortization from family flexibility"
+}

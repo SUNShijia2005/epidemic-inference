@@ -1,0 +1,18 @@
+{
+  "cases": 20,
+  "steps_per_arm": 1500,
+  "draws": 32,
+  "arms": [
+    "mean_only",
+    "mean_and_precision"
+  ],
+  "selection": "per-case lowest observation negative ELBO at 0/500/1000/1500, independent Monte Carlo stream",
+  "family": "same Gaussian precision I+UU.T, U rank24",
+  "labels": false,
+  "mcmc_training": false,
+  "seed": 111,
+  "mean_learning_rate": 0.01,
+  "precision_learning_rate": 0.002,
+  "observation_sha256": "0ab21ef8bf623759f3b77a99a46640b3a632e104b06aa311f5338449ad84fc6b",
+  "checkpoint_sha256": "893953bff06a26e4deeb269fda850ec0bdc4020f1efc5b5f494c4211407bceb8"
+}

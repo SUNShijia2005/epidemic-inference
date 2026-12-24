@@ -1,0 +1,18 @@
+{
+  "selected_epoch": 60,
+  "test_size": 512,
+  "beta_rmse": 0.1573335975408554,
+  "log_beta_rmse": 0.27838197350502014,
+  "pointwise_90_coverage": 0.7029622197151184,
+  "mean_90_width": 0.20024512708187103,
+  "prior_only_rmse": 0.20409850776195526,
+  "prior_only_90_coverage": 0.8892252445220947,
+  "encoder_seconds_total": 0.004511124920099974,
+  "training_seconds": 68.93653297424316,
+  "coverage_by_30_days": [
+    0.5482422113418579,
+    0.6834635138511658,
+    0.75,
+    0.8301432132720947
+  ]
+}

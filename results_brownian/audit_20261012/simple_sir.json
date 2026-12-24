@@ -1,0 +1,30 @@
+{
+  "vae": {
+    "rmse": 0.019644660875201225,
+    "correlation": 0.8685708151835332,
+    "coverage90": 0.888671875,
+    "coverage95_bootstrap": [
+      0.859375,
+      0.916015625
+    ],
+    "mean_interval_width": 0.055791594088077545
+  },
+  "numerical_posterior": {
+    "rmse": 0.018571974732406852,
+    "correlation": 0.8834861517312073,
+    "coverage90": 0.888671875,
+    "coverage95_bootstrap": [
+      0.861328125,
+      0.9140625
+    ],
+    "mean_interval_width": 0.056038133470620075
+  },
+  "numerical_checks": {
+    "max_boundary_mass": 1.1166240839213036e-07,
+    "max_mean_difference_501_751": 2.9386999733649333e-07,
+    "max_interval_endpoint_difference_501_751": 0.0007841992627286576
+  },
+  "posterior_mean_error_in_reference_sd_rms": 0.21391052237120142,
+  "median_vae_to_reference_interval_width": 0.9991987191188694,
+  "scope": "constant beta and alpha only, fixed rho/k; not comparable task difficulty with time-varying beta"
+}

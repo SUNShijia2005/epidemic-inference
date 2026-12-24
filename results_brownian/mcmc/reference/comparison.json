@@ -1,0 +1,182 @@
+[
+  {
+    "case": 1,
+    "reference_passed": true,
+    "vae_to_mcmc_log_sd_median": 0.9710134633731855,
+    "mean_log_offset_in_mcmc_sd_rms": 0.7189401690698809,
+    "vae_coverage": 0.7666666666666667,
+    "mcmc_coverage": 0.875,
+    "mcmc_mean_lag1_correlation": 0.7889612786472013
+  },
+  {
+    "case": 2,
+    "reference_passed": true,
+    "vae_to_mcmc_log_sd_median": 0.9419572927511786,
+    "mean_log_offset_in_mcmc_sd_rms": 0.39450817489832074,
+    "vae_coverage": 0.875,
+    "mcmc_coverage": 0.9916666666666667,
+    "mcmc_mean_lag1_correlation": 0.9036116803893216
+  },
+  {
+    "case": 3,
+    "reference_passed": true,
+    "vae_to_mcmc_log_sd_median": 0.899153211588957,
+    "mean_log_offset_in_mcmc_sd_rms": 0.2172813051933066,
+    "vae_coverage": 0.975,
+    "mcmc_coverage": 0.9833333333333333,
+    "mcmc_mean_lag1_correlation": 0.9121658698668104
+  },
+  {
+    "case": 4,
+    "reference_passed": true,
+    "vae_to_mcmc_log_sd_median": 0.8271850470041755,
+    "mean_log_offset_in_mcmc_sd_rms": 0.6170550662088535,
+    "vae_coverage": 0.8166666666666667,
+    "mcmc_coverage": 0.7833333333333333,
+    "mcmc_mean_lag1_correlation": 0.8192025506736256
+  },
+  {
+    "case": 5,
+    "reference_passed": true,
+    "vae_to_mcmc_log_sd_median": 1.0067325325653596,
+    "mean_log_offset_in_mcmc_sd_rms": 0.49233660585226097,
+    "vae_coverage": 0.7916666666666666,
+    "mcmc_coverage": 0.875,
+    "mcmc_mean_lag1_correlation": 0.7720920599887273
+  },
+  {
+    "case": 6,
+    "reference_passed": true,
+    "vae_to_mcmc_log_sd_median": 0.9070813282652839,
+    "mean_log_offset_in_mcmc_sd_rms": 0.6456368984662619,
+    "vae_coverage": 0.5083333333333333,
+    "mcmc_coverage": 0.8416666666666667,
+    "mcmc_mean_lag1_correlation": 0.8122356851474437
+  },
+  {
+    "case": 7,
+    "reference_passed": true,
+    "vae_to_mcmc_log_sd_median": 0.8542076663058937,
+    "mean_log_offset_in_mcmc_sd_rms": 0.9646649994925611,
+    "vae_coverage": 0.575,
+    "mcmc_coverage": 0.975,
+    "mcmc_mean_lag1_correlation": 0.8884893633129319
+  },
+  {
+    "case": 8,
+    "reference_passed": true,
+    "vae_to_mcmc_log_sd_median": 0.8722182551053121,
+    "mean_log_offset_in_mcmc_sd_rms": 0.2533936173293695,
+    "vae_coverage": 0.9416666666666667,
+    "mcmc_coverage": 0.975,
+    "mcmc_mean_lag1_correlation": 0.846535690418724
+  },
+  {
+    "case": 9,
+    "reference_passed": true,
+    "vae_to_mcmc_log_sd_median": 1.0216688022565537,
+    "mean_log_offset_in_mcmc_sd_rms": 1.8425709090829465,
+    "vae_coverage": 0.6666666666666666,
+    "mcmc_coverage": 0.9583333333333334,
+    "mcmc_mean_lag1_correlation": 0.8097925659636653
+  },
+  {
+    "case": 10,
+    "reference_passed": true,
+    "vae_to_mcmc_log_sd_median": 1.1353761157030298,
+    "mean_log_offset_in_mcmc_sd_rms": 2.4679841481504035,
+    "vae_coverage": 0.475,
+    "mcmc_coverage": 0.95,
+    "mcmc_mean_lag1_correlation": 0.8550728810308623
+  },
+  {
+    "case": 11,
+    "reference_passed": true,
+    "vae_to_mcmc_log_sd_median": 0.9775696745931975,
+    "mean_log_offset_in_mcmc_sd_rms": 0.44821331419432664,
+    "vae_coverage": 0.7333333333333333,
+    "mcmc_coverage": 0.8416666666666667,
+    "mcmc_mean_lag1_correlation": 0.8083589666139116
+  },
+  {
+    "case": 12,
+    "reference_passed": true,
+    "vae_to_mcmc_log_sd_median": 0.9740982500765477,
+    "mean_log_offset_in_mcmc_sd_rms": 1.7481286412349368,
+    "vae_coverage": 0.6083333333333333,
+    "mcmc_coverage": 0.9416666666666667,
+    "mcmc_mean_lag1_correlation": 0.8198834660868891
+  },
+  {
+    "case": 13,
+    "reference_passed": true,
+    "vae_to_mcmc_log_sd_median": 0.8694075511852841,
+    "mean_log_offset_in_mcmc_sd_rms": 1.223805693388921,
+    "vae_coverage": 0.38333333333333336,
+    "mcmc_coverage": 0.9166666666666666,
+    "mcmc_mean_lag1_correlation": 0.8514826174268096
+  },
+  {
+    "case": 14,
+    "reference_passed": true,
+    "vae_to_mcmc_log_sd_median": 1.0197175573819148,
+    "mean_log_offset_in_mcmc_sd_rms": 0.5889011104334821,
+    "vae_coverage": 0.8333333333333334,
+    "mcmc_coverage": 0.9416666666666667,
+    "mcmc_mean_lag1_correlation": 0.7866191689940865
+  },
+  {
+    "case": 15,
+    "reference_passed": true,
+    "vae_to_mcmc_log_sd_median": 0.9770648301176941,
+    "mean_log_offset_in_mcmc_sd_rms": 0.5465099023883333,
+    "vae_coverage": 0.975,
+    "mcmc_coverage": 0.925,
+    "mcmc_mean_lag1_correlation": 0.8524374825904004
+  },
+  {
+    "case": 16,
+    "reference_passed": true,
+    "vae_to_mcmc_log_sd_median": 0.8946486813159455,
+    "mean_log_offset_in_mcmc_sd_rms": 0.33238435937055266,
+    "vae_coverage": 0.9916666666666667,
+    "mcmc_coverage": 0.9833333333333333,
+    "mcmc_mean_lag1_correlation": 0.8989131184388554
+  },
+  {
+    "case": 17,
+    "reference_passed": true,
+    "vae_to_mcmc_log_sd_median": 0.9760858512099533,
+    "mean_log_offset_in_mcmc_sd_rms": 0.6633668860713158,
+    "vae_coverage": 0.5916666666666667,
+    "mcmc_coverage": 0.7833333333333333,
+    "mcmc_mean_lag1_correlation": 0.8485408300144597
+  },
+  {
+    "case": 18,
+    "reference_passed": true,
+    "vae_to_mcmc_log_sd_median": 0.8047996775262027,
+    "mean_log_offset_in_mcmc_sd_rms": 0.6528869047087555,
+    "vae_coverage": 0.9,
+    "mcmc_coverage": 0.9916666666666667,
+    "mcmc_mean_lag1_correlation": 0.8836952115923588
+  },
+  {
+    "case": 19,
+    "reference_passed": true,
+    "vae_to_mcmc_log_sd_median": 0.8156401170688337,
+    "mean_log_offset_in_mcmc_sd_rms": 0.4524447149236122,
+    "vae_coverage": 0.775,
+    "mcmc_coverage": 0.95,
+    "mcmc_mean_lag1_correlation": 0.8830559172632306
+  },
+  {
+    "case": 20,
+    "reference_passed": true,
+    "vae_to_mcmc_log_sd_median": 0.8468210726706269,
+    "mean_log_offset_in_mcmc_sd_rms": 1.1536945324317658,
+    "vae_coverage": 0.775,
+    "mcmc_coverage": 0.975,
+    "mcmc_mean_lag1_correlation": 0.8956816523052465
+  }
+]

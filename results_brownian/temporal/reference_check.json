@@ -1,0 +1,17 @@
+{
+  "original": {
+    "reference_mass": 0.7366633333333333,
+    "standardized_center_rms": 1.0038192766257592,
+    "median_log_sd_ratio": 0.9600211692338256
+  },
+  "continued_mlp": {
+    "reference_mass": 0.7867357291666667,
+    "standardized_center_rms": 0.8399444048207498,
+    "median_log_sd_ratio": 0.9703055492713533
+  },
+  "temporal": {
+    "reference_mass": 0.8246505208333332,
+    "standardized_center_rms": 0.4665341339842389,
+    "median_log_sd_ratio": 0.9562930131879471
+  }
+}

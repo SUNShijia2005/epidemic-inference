@@ -1,0 +1,70 @@
+{
+  "posterior_mass_without_truth": {
+    "original_vae": {
+      "mean_reference_posterior_mass": 0.7366634895833334,
+      "mass_by_30days": [
+        0.8740970833333331,
+        0.7479629166666667,
+        0.6667191666666668,
+        0.6578747916666666
+      ]
+    },
+    "reference_center_only": {
+      "mean_reference_posterior_mass": 0.8595950520833333,
+      "mass_by_30days": [
+        0.8939764583333334,
+        0.8818164583333333,
+        0.8426389583333335,
+        0.8199483333333333
+      ]
+    },
+    "reference_sd_only": {
+      "mean_reference_posterior_mass": 0.7776612499999999,
+      "mass_by_30days": [
+        0.8807989583333333,
+        0.771706875,
+        0.7270229166666666,
+        0.73111625
+      ]
+    },
+    "reference_center_and_sd": {
+      "mean_reference_posterior_mass": 0.9005095833333333,
+      "mass_by_30days": [
+        0.9001722916666667,
+        0.9004806250000001,
+        0.9007843749999999,
+        0.9006010416666667
+      ]
+    }
+  },
+  "log_beta_correlation": {
+    "1": {
+      "vae_mean": 0.8291566371917725,
+      "mcmc_mean": 0.846841402838278,
+      "mean_abs_difference": 0.024976043434531987
+    },
+    "7": {
+      "vae_mean": 0.281960666179657,
+      "mcmc_mean": 0.3499283295928404,
+      "mean_abs_difference": 0.09439223906783867
+    },
+    "30": {
+      "vae_mean": 0.21100552380084991,
+      "mcmc_mean": 0.26246285031986266,
+      "mean_abs_difference": 0.09279848328038828
+    }
+  },
+  "median_log_sd_ratio_by_30days": [
+    0.9903160044908519,
+    0.9604722627400109,
+    0.9028362369672278,
+    0.8940479407164461
+  ],
+  "rms_mean_offset_in_reference_sd_by_30days": [
+    0.34071316446107536,
+    1.0356767821676014,
+    1.2306734932362349,
+    1.1521039133833508
+  ],
+  "interpretation": "Diagnostic moment swaps only, not a deployable VAE improvement; truth not read by this analysis."
+}

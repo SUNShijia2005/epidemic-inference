@@ -1,0 +1,71 @@
+{
+  "seed151": {
+    "coverage": {
+      "difference": 0.004146321676671505,
+      "paired_curve_bootstrap_ci95": [
+        0.0035245261969976127,
+        0.004799398593604565
+      ]
+    },
+    "late_coverage": {
+      "difference": 0.006083170883357525,
+      "paired_curve_bootstrap_ci95": [
+        0.005008137971162796,
+        0.007141520420555025
+      ]
+    },
+    "late_mse": {
+      "difference": -0.0005141192814335227,
+      "paired_curve_bootstrap_ci95": [
+        -0.0006094658980146051,
+        -0.00041597274539526555
+      ]
+    }
+  },
+  "seed157": {
+    "coverage": {
+      "difference": 0.004551188088953495,
+      "paired_curve_bootstrap_ci95": [
+        0.0038919066020753233,
+        0.0051934302784502505
+      ]
+    },
+    "late_coverage": {
+      "difference": 0.00700276717543602,
+      "paired_curve_bootstrap_ci95": [
+        0.005886840843595564,
+        0.00807932550087571
+      ]
+    },
+    "late_mse": {
+      "difference": -0.0005440618260763586,
+      "paired_curve_bootstrap_ci95": [
+        -0.0006460903226980008,
+        -0.000435983220813796
+      ]
+    }
+  },
+  "seed163": {
+    "coverage": {
+      "difference": 0.004496256820857525,
+      "paired_curve_bootstrap_ci95": [
+        0.003879699402023107,
+        0.005123087402898818
+      ]
+    },
+    "late_coverage": {
+      "difference": 0.00702718086540699,
+      "paired_curve_bootstrap_ci95": [
+        0.005933125573210418,
+        0.008077595708891749
+      ]
+    },
+    "late_mse": {
+      "difference": -0.0005355883040465415,
+      "paired_curve_bootstrap_ci95": [
+        -0.0006351191928843037,
+        -0.000433380322647281
+      ]
+    }
+  }
+}

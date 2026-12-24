@@ -1,0 +1,33 @@
+{
+  "architecture": "joint_alpha_temporal",
+  "unknowns": [
+    "beta_0:119",
+    "alpha"
+  ],
+  "alpha_prior": "log(alpha) ~ N(log(0.2),0.2^2); one unknown constant per epidemic",
+  "beta_prior": "same Brownian log beta as previous",
+  "fixed": {
+    "rho": 0.1,
+    "k": 10,
+    "population": 100000,
+    "I0": 20,
+    "sigma_beta": 0.05
+  },
+  "posterior": "joint Gaussian in 121 whitened coordinates, precision I+UU.T rank24; includes beta-alpha dependence",
+  "epochs": 80,
+  "train_per_epoch": 2048,
+  "train_seeds": [
+    182000,
+    182079
+  ],
+  "validation_seed": 183001,
+  "validation_size": 512,
+  "test_seed": 183003,
+  "test_size": 2048,
+  "objective": "ordinary observation ELBO only",
+  "truth_labels": false,
+  "MCMC_teacher": false,
+  "calibration": false,
+  "inference": "one forward, no per-case optimization",
+  "warm_start": "previous beta encoder; alpha head initialized at prior"
+}

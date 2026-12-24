@@ -1,0 +1,25 @@
+{
+  "source": "results_brownian/refinement_balanced_20261013/ordinary/model.pt",
+  "source_sha256": "05b496f0ecf527d6732b1c20345fc1a600707a909f3b4464f9c591ac08ce610a",
+  "arm": "attention",
+  "epochs": 60,
+  "training_seeds": [
+    1310000,
+    1310059
+  ],
+  "cases_per_epoch": 1024,
+  "validation_seed": 1320001,
+  "validation_size": 512,
+  "test_seed": 1330001,
+  "test_size": 1024,
+  "draws": 32,
+  "batch": 64,
+  "selection": "minimum counts validation objective including initialization; final 512-draw comparison before test generation",
+  "budget": "960 ELBO updates per arm; attention has extra compute per update",
+  "inputs": "120 observed counts only, full-series smoothing",
+  "truth_labels": false,
+  "teacher": false,
+  "calibration": false,
+  "prediction_time_optimization": false,
+  "change": "content-dependent attention over existing temporal features; posterior family, SIR decoder and priors unchanged"
+}

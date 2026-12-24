@@ -1,0 +1,35 @@
+[
+  {
+    "step": 250,
+    "seconds": 1.649683952331543,
+    "training_negative_elbo_mean": 345.85211747177215
+  },
+  {
+    "step": 500,
+    "seconds": 3.2944822311401367,
+    "training_negative_elbo_mean": 345.974933047724,
+    "evaluation_negative_elbo_mean": 345.69521316756163
+  },
+  {
+    "step": 750,
+    "seconds": 5.070219039916992,
+    "training_negative_elbo_mean": 345.68192421423157
+  },
+  {
+    "step": 1000,
+    "seconds": 6.723357915878296,
+    "training_negative_elbo_mean": 345.476298752187,
+    "evaluation_negative_elbo_mean": 345.6297022143798
+  },
+  {
+    "step": 1250,
+    "seconds": 8.48636794090271,
+    "training_negative_elbo_mean": 345.4453672770357
+  },
+  {
+    "step": 1500,
+    "seconds": 10.143526077270508,
+    "training_negative_elbo_mean": 345.5981627564717,
+    "evaluation_negative_elbo_mean": 345.6242471748836
+  }
+]

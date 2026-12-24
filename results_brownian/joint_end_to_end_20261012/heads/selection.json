@@ -1,0 +1,6 @@
+{
+  "epoch": 80,
+  "validation": 333.32182121276855,
+  "checkpoint_sha256": "937b636b73f599fa87a534186f7e73fedad3c8305d384d741a9db378785ed65c",
+  "test_generated": false
+}

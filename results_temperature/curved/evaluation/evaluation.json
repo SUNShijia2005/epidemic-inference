@@ -1,0 +1,172 @@
+{
+  "selection": {
+    "selected": "curved",
+    "validation_scores": {
+      "original": {
+        "mean": 334.08779345703124,
+        "replicates": [
+          334.09587158203124,
+          334.07672607421875,
+          334.0852966308594,
+          334.0901513671875,
+          334.0909216308594
+        ]
+      },
+      "gaussian": {
+        "mean": 333.9726083984375,
+        "replicates": [
+          333.980732421875,
+          333.96203369140625,
+          333.96937255859376,
+          333.97546630859375,
+          333.9754370117187
+        ]
+      },
+      "curved": {
+        "mean": 333.9180212402344,
+        "replicates": [
+          333.92699829101565,
+          333.9087255859375,
+          333.9152465820313,
+          333.91752685546874,
+          333.92160888671873
+        ]
+      }
+    },
+    "checkpoint": "results_temperature/curved/curved/model.pt",
+    "hashes": {
+      "original": "feaf1a96273a104a90206fc63bbc8f7fc609074f0097bf8af1c580f9aa6aee69",
+      "gaussian": "b540168ad9364743c4ae4b30f89fe31cf710bde456789d3225b54e30f9c3e8d4",
+      "curved": "7f2f3ae5d4ec0175b825e6d8a72ba73e7296405e82b4deb0d8f8c7e14b2bc663"
+    },
+    "test_seed": 62003,
+    "n_test": 2000,
+    "criterion": "observation validation ELBO, saved before new test generation"
+  },
+  "models": {
+    "original": {
+      "beta_path": {
+        "corr": 0.8785882683821238,
+        "rmse": 0.07570239901542664,
+        "bias": -0.0014079591492190957,
+        "cover90": 0.7998708333333333
+      },
+      "parameters": {
+        "beta0": {
+          "corr": 0.9609759077054383,
+          "rmse": 0.025153812021017075,
+          "bias": -0.00018192363495472819,
+          "cover90": 0.797
+        },
+        "alpha": {
+          "corr": 0.7788471101592933,
+          "rmse": 0.026310376822948456,
+          "bias": -0.0004390486574266106,
+          "cover90": 0.796
+        },
+        "kappa": {
+          "corr": 0.937777365127924,
+          "rmse": 0.12201132625341415,
+          "bias": 0.0003796956443693489,
+          "cover90": 0.804
+        }
+      },
+      "median_relative_rmse": 0.052544236183166504,
+      "kappa_sign_accuracy": 0.9285,
+      "log_relative_change_rmse": 0.08816542476415634,
+      "average_band_width": 0.0821077972650528
+    },
+    "gaussian": {
+      "beta_path": {
+        "corr": 0.8849424082633863,
+        "rmse": 0.07385444641113281,
+        "bias": -0.00156880053691566,
+        "cover90": 0.810675
+      },
+      "parameters": {
+        "beta0": {
+          "corr": 0.9623989414644302,
+          "rmse": 0.024707006290555,
+          "bias": -0.0003859356511384249,
+          "cover90": 0.805
+        },
+        "alpha": {
+          "corr": 0.787601132631692,
+          "rmse": 0.025854220613837242,
+          "bias": -0.0006688165594823658,
+          "cover90": 0.806
+        },
+        "kappa": {
+          "corr": 0.9402801709489881,
+          "rmse": 0.1194235160946846,
+          "bias": 0.0016155606135725975,
+          "cover90": 0.817
+        }
+      },
+      "median_relative_rmse": 0.05182846635580063,
+      "kappa_sign_accuracy": 0.9265,
+      "log_relative_change_rmse": 0.08619631826877594,
+      "average_band_width": 0.08280427753925323
+    },
+    "curved": {
+      "beta_path": {
+        "corr": 0.885007790510902,
+        "rmse": 0.07383657991886139,
+        "bias": -0.0014593134401366115,
+        "cover90": 0.8387958333333333
+      },
+      "parameters": {
+        "beta0": {
+          "corr": 0.9624068943835373,
+          "rmse": 0.024702394381165504,
+          "bias": -0.00031662359833717346,
+          "cover90": 0.838
+        },
+        "alpha": {
+          "corr": 0.7877653298373306,
+          "rmse": 0.025847075507044792,
+          "bias": -0.000563869543839246,
+          "cover90": 0.8465
+        },
+        "kappa": {
+          "corr": 0.9403102729929613,
+          "rmse": 0.11939863860607147,
+          "bias": 0.0016815954586490989,
+          "cover90": 0.8325
+        }
+      },
+      "median_relative_rmse": 0.05136668682098389,
+      "kappa_sign_accuracy": 0.9265,
+      "log_relative_change_rmse": 0.08618144690990448,
+      "average_band_width": 0.08858416229486465
+    }
+  },
+  "paired_vs_original": {
+    "gaussian": {
+      "mse_difference": -0.0002763741067610681,
+      "mse_difference_bootstrap95": [
+        -0.0007250403068610467,
+        -3.7646138662239546e-05
+      ],
+      "coverage_difference": 0.010804166666666667,
+      "coverage_difference_bootstrap95": [
+        0.007074895833333332,
+        0.014362812499999997
+      ],
+      "fraction_curves_lower_rmse": 0.583
+    },
+    "curved": {
+      "mse_difference": -0.00027901239809580147,
+      "mse_difference_bootstrap95": [
+        -0.0007333522939006798,
+        -3.862414714603809e-05
+      ],
+      "coverage_difference": 0.038924999999999994,
+      "coverage_difference_bootstrap95": [
+        0.033298229166666665,
+        0.044617187499999995
+      ],
+      "fraction_curves_lower_rmse": 0.578
+    }
+  }
+}

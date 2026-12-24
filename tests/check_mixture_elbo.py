@@ -1,7 +1,7 @@
 """Check mixture ELBO weighting and finite gradients without training labels."""
 from pathlib import Path
 import sys
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0,str(Path(__file__).resolve().parents[1] / "src"))
 import torch,math
 import train_mixture_elbo as M
 import experiment_alpha as E

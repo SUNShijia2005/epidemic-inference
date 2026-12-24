@@ -1,0 +1,25 @@
+{
+  "arm": "heads",
+  "source": "results_brownian/joint_alpha_curved/model.pt",
+  "source_sha256": "07c31fc6606c4a8cc264dcd2fe501e8994679cc44129d42b0b2f730e12276bf2",
+  "epochs": 80,
+  "train_per_epoch": 1024,
+  "train_seeds": [
+    610000,
+    610079
+  ],
+  "validation_seed": 620001,
+  "validation_size": 512,
+  "reserved_test_seed": 630001,
+  "reserved_test_size": 2048,
+  "draws": 32,
+  "selection": "minimum counts-only validation negative ELBO, includes unchanged epoch 0",
+  "input": "120 observed counts only",
+  "objective": "unchanged ordinary ELBO, same priors and decoder",
+  "labels": false,
+  "teacher": false,
+  "calibration": false,
+  "local_optimization_at_prediction": false,
+  "learning_rate_existing_heads": 0.0001,
+  "learning_rate_unfrozen_base": 2e-05
+}

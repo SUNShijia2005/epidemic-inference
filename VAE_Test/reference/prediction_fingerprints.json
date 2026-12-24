@@ -1,0 +1,112 @@
+{
+  "current": {
+    "beta_mean": {
+      "shape": [
+        4096,
+        120
+      ],
+      "dtype": "float64",
+      "sha256_array": "bd0d558026e823ffda2dfca8b80c750c29c741b95ec62b23bafb03439231c520"
+    },
+    "beta_lo90": {
+      "shape": [
+        4096,
+        120
+      ],
+      "dtype": "float64",
+      "sha256_array": "55172541ab738a8059812c2b4afd6660d1eb9328df83fb49993484f1f4d7d4b8"
+    },
+    "beta_hi90": {
+      "shape": [
+        4096,
+        120
+      ],
+      "dtype": "float64",
+      "sha256_array": "979ea5ff793e73948f6a295b12bf21ef188b833f07a6bfeb5eef51e7bd8a8a85"
+    },
+    "alpha_mean": {
+      "shape": [
+        4096
+      ],
+      "dtype": "float64",
+      "sha256_array": "cda6444895ca9c9fe31575d13dabb5af78276de2c2bd04fc46e138c97029d694"
+    },
+    "alpha_lo90": {
+      "shape": [
+        4096
+      ],
+      "dtype": "float64",
+      "sha256_array": "b89ba85b8ac5a1f68b9c947314e3d9d90de858ca92e0957a491c044c3768fc5a"
+    },
+    "alpha_hi90": {
+      "shape": [
+        4096
+      ],
+      "dtype": "float64",
+      "sha256_array": "3f41919c04b2f79010d890dc94520cc0486014f56ffba48c3f213879c33dbd99"
+    },
+    "beta_alpha_log_correlation": {
+      "shape": [
+        4096,
+        120
+      ],
+      "dtype": "float64",
+      "sha256_array": "775946fa23ca597235db06a71411fa6d74122e49b5f50f4dba2c01e2893380a1"
+    }
+  },
+  "priority": {
+    "beta_mean": {
+      "shape": [
+        4096,
+        120
+      ],
+      "dtype": "float64",
+      "sha256_array": "f1edc42ada1c7e0900482c06bf67dba78bd972685d13bcf4ec7a08c4a067aa65"
+    },
+    "beta_lo90": {
+      "shape": [
+        4096,
+        120
+      ],
+      "dtype": "float64",
+      "sha256_array": "f3cd7a58833955e7bbf2866fdbcd8a49759e554c91f0febd7f025f4feae42049"
+    },
+    "beta_hi90": {
+      "shape": [
+        4096,
+        120
+      ],
+      "dtype": "float64",
+      "sha256_array": "b1403ce8a5efb8161745e0c6fccf518e2ed91001ee2f671e421e26d2e1e851ef"
+    },
+    "alpha_mean": {
+      "shape": [
+        4096
+      ],
+      "dtype": "float64",
+      "sha256_array": "64e425ed25d41954a864267cda0510703e659cfd6a9719047b797c41e3ed3a36"
+    },
+    "alpha_lo90": {
+      "shape": [
+        4096
+      ],
+      "dtype": "float64",
+      "sha256_array": "1e19f2dedb25a563417dd7c59757b1becf959a121b565453320bf177ed7213a3"
+    },
+    "alpha_hi90": {
+      "shape": [
+        4096
+      ],
+      "dtype": "float64",
+      "sha256_array": "e78cd940c96a09bc7e45bb42d5b14f69c43932ae3a0b3d6af05842bd073fe8bf"
+    },
+    "beta_alpha_log_correlation": {
+      "shape": [
+        4096,
+        120
+      ],
+      "dtype": "float64",
+      "sha256_array": "8dfde00f1d796ccadcca27b33fee35395a99ccd5c4cf6a62069c59d11cf6d15b"
+    }
+  }
+}

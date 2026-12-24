@@ -1,0 +1,44 @@
+{
+  "selected": "fresh",
+  "validation_scores": {
+    "original": {
+      "mean": 334.9181430664063,
+      "replicates": [
+        334.91956787109376,
+        334.921396484375,
+        334.92268310546876,
+        334.90399658203125,
+        334.9230712890625
+      ]
+    },
+    "fixed": {
+      "mean": 334.811615234375,
+      "replicates": [
+        334.8114538574219,
+        334.8148974609375,
+        334.81701416015625,
+        334.7977014160156,
+        334.81700927734374
+      ]
+    },
+    "fresh": {
+      "mean": 334.09071484375,
+      "replicates": [
+        334.09098266601563,
+        334.08997436523435,
+        334.096630859375,
+        334.0818359375,
+        334.094150390625
+      ]
+    }
+  },
+  "checkpoint": "results_temperature/improvement/fresh/model.pt",
+  "hashes": {
+    "original": "477d09daae95acbbf28bffa85e1bee0e35f3a11f122782256cf9a69b8bebaa93",
+    "fixed": "bcb772293e9c3e995f2de6a00e38c5b20e74ce7c5308e9c499f22535e609663f",
+    "fresh": "feaf1a96273a104a90206fc63bbc8f7fc609074f0097bf8af1c580f9aa6aee69"
+  },
+  "test_seed": 54003,
+  "n_test": 2000,
+  "criterion": "observation validation ELBO, saved before new test generation"
+}

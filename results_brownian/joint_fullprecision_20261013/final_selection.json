@@ -1,0 +1,16 @@
+{
+  "winner": "fullprecision",
+  "scores": {
+    "original": 321.2669401168823,
+    "continued": 321.2138252258301,
+    "fullprecision": 321.17969036102295
+  },
+  "hashes": {
+    "original": "24e8aac1b9bfaf327d8be6f8e268f0e5ddd5ace89ac5e2750ea1a6f768b39523",
+    "continued": "1167df3c2883cee6350aad72d6a35f6cc33139367d38d55d53f8127cab3e5932",
+    "fullprecision": "0728bbde8bb1c0a31818f22cd328eb2db1ed4d83b1aff29ac068e6423ef27250"
+  },
+  "test_generated": false,
+  "test_seed": 1130001,
+  "size": 2048
+}

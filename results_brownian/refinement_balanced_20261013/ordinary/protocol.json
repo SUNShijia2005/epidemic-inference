@@ -1,0 +1,21 @@
+{
+  "source": "results_brownian/joint_conditional_20261013/conditional/model.pt",
+  "source_sha256": "24e8aac1b9bfaf327d8be6f8e268f0e5ddd5ace89ac5e2750ea1a6f768b39523",
+  "training_cases": 1024,
+  "training_seed": 1210001,
+  "validation_seed": 1220001,
+  "validation_size": 512,
+  "test_seed": 1230001,
+  "test_size": 1024,
+  "batch": 64,
+  "refinement_steps_per_batch": 256,
+  "batches": 16,
+  "student_steps": 512,
+  "ordinary_steps": 4608,
+  "likelihood_draws": 32,
+  "target_draws": 64,
+  "aux_weight": "min(0.05, 0.25 * ELBO gradient norm / auxiliary gradient norm), detached",
+  "budget": "both4608 ELBO forward/backward updates of64 cases and32 draws; refined additionally uses target gating, density gradients and caching, not identical wall time",
+  "input": "observed counts only; no parameter truth, external posterior or test-time adaptation",
+  "prediction": "same original single-forward conditional VAE; architecture unchanged"
+}

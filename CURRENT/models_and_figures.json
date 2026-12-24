@@ -1,0 +1,120 @@
+{
+  "updated": "2026-10-14",
+  "default": {
+    "checkpoint": "results_brownian/joint_iwae_20261013/wake/model.pt",
+    "status": "current CLI default",
+    "sha256": "94c6482c3e8ee5658d94d07e48d0d91e86fda5ff62fd680b9e9a66a0a4176e1f"
+  },
+  "candidate": {
+    "checkpoint": "results_brownian/alpha_priority_20261013/priority/model.pt",
+    "status": "latest figures; NOT promoted",
+    "sha256": "b3c61654538764475e632957fc783ac632568e0938e30a35d19e682fdba056ac"
+  },
+  "confirmation": {
+    "directory": "results_brownian/alpha_priority_20261013/confirmation",
+    "test_seed": 1540001,
+    "test_size": 4096
+  },
+  "figures": [
+    {
+      "file": "CURRENT/figures/01_all_parameters.png",
+      "source": "results_brownian/alpha_priority_20261013/confirmation/all_parameter_recovery.png",
+      "sha256": "7df153effd0efdfe782b1128d45e7ddf9d8c50df085648a915aa27fd16d86338"
+    },
+    {
+      "file": "CURRENT/figures/01_all_parameters.pdf",
+      "source": "results_brownian/alpha_priority_20261013/confirmation/all_parameter_recovery.pdf",
+      "sha256": "b8d2f70d1150301bf0da5c2d3498392ac375bec753cbaf34207591975220be76"
+    },
+    {
+      "file": "CURRENT/figures/02_R_trajectories.png",
+      "source": "results_brownian/alpha_priority_20261013/confirmation/reproduction/R_trajectories.png",
+      "sha256": "c92b7af423003efdc459047f4f1d86a22b937c589f32ff8da68be746eddd62a2"
+    },
+    {
+      "file": "CURRENT/figures/02_R_trajectories.pdf",
+      "source": "results_brownian/alpha_priority_20261013/confirmation/reproduction/R_trajectories.pdf",
+      "sha256": "f3bd48ca1c90d3ee338ed3ddb2b627b6c22e094b40751ea5f607cf66a6935b22"
+    },
+    {
+      "file": "CURRENT/figures/03_alpha_before_after.png",
+      "source": "results_brownian/alpha_priority_20261013/confirmation/alpha_before_after.png",
+      "sha256": "ac5866d57efa7bfd68c16dd7e0c3d4a622b4b61a92e8ae00902444cab25136c6"
+    },
+    {
+      "file": "CURRENT/figures/03_alpha_before_after.pdf",
+      "source": "results_brownian/alpha_priority_20261013/confirmation/alpha_before_after.pdf",
+      "sha256": "0ad9d3d3fca6f61da800ce4361c6a1162ea567dbf0a7b60549f737d49188ae1c"
+    },
+    {
+      "file": "CURRENT/figures/04_beta_sine_step.png",
+      "source": "results_brownian/beta_shapes_20261014/beta_trajectories.png",
+      "sha256": "beff07029873367e94acf89bdb14af57f8db148f1afb8d6de2bf93ac41a0c447"
+    },
+    {
+      "file": "CURRENT/figures/04_beta_sine_step.pdf",
+      "source": "results_brownian/beta_shapes_20261014/beta_trajectories.pdf",
+      "sha256": "f8aaae36fb1ff8ee96eca1a79a7005b2c4c7bf7ab6695894d3b531560a0a1043"
+    }
+  ],
+  "beta_shape_test": {
+    "directory": "results_brownian/beta_shapes_20261014",
+    "model": "default",
+    "seed": 1550001,
+    "retrained": false,
+    "examples": 2
+  },
+  "documents": [
+    {
+      "file": "docs/Counts_Only_Epidemic_Inference_Manuscript.docx",
+      "created": "2026-11-24",
+      "sha256": "59e5db156e0e847410590804a7eb297523a1eabe257b0a5c15cf09f1f214af74",
+      "status": "English conceptual manuscript with methods and existing results; current Colab pending",
+      "figures": [
+        "CURRENT/figures/01_all_parameters.png",
+        "CURRENT/figures/04_beta_sine_step.png"
+      ],
+      "model_changes": false,
+      "format_revision": "Eight-page report with original three-stage workflow structure updated for current counts-only model; no subtitle or subsection headings; limitations grouped in final paragraph.",
+      "workflow": {
+        "file": "docs/figures/current_study_workflow.png",
+        "source": "docs/build_current_workflow.py",
+        "provenance": "Conceptual schematic adapted from the three-stage layout in Hybrid_SIR_VAE_Project_Report.ipynb; updated for current model, not experimental results."
+      },
+      "equation_format": "Native editable Office Math for displayed formulas and inline mathematical expressions, replacing plain Unicode formula text."
+    },
+    {
+      "file": "docs/proposal_draft4_updated.docx",
+      "status": "Preferred full proposal: original 30-page document substantively corrected and expanded; 37 rendered pages",
+      "template": "/Users/shijiasun/Desktop/Epidemic/proposal_draft4.docx",
+      "template_sha256": "4dfd51784d9ceef1762d7ce1b4e1fd88dd94495e6f30f067dbe13a6043bd24e4",
+      "sha256": "70957743ea7fa26755d7abfe4a574532001cc6567a6f71b0fa46949c571cc986",
+      "model_changes": false,
+      "figures": [
+        "CURRENT/figures/01_all_parameters.png",
+        "CURRENT/figures/04_beta_sine_step.png"
+      ],
+      "format_revision": "Original font/style/theme/numbering/settings parts and section layout retained. Both editable Word diagrams preserved with corrected labels and data-flow arrows. All original sections and 39 references retained; 3 references added. Native Office Math equations; no subtitle or bullet lists.",
+      "paragraph_markers": "No active keepNext, keepLines or pageBreakBefore controls and no numbered/bulleted paragraphs. Explicit page break keeps results table together.",
+      "rendered_pages": 37,
+      "references": 42,
+      "scope": "Completed counts-only VAE methods and existing results; original age/household model retained as proposed extension; no new model training or promotion.",
+      "body_bold_correction": "Removed unintended full-paragraph bold from literature introduction and 8 data-source paragraphs; retained bold lead-in labels."
+    },
+    {
+      "file": "notebooks/Hybrid_SIR_VAE_Project_Report_current.ipynb",
+      "status": "Current detailed Colab report; original linked notebook edited in place, title and seven sections retained",
+      "source": "Hybrid_SIR_VAE_Project_Report.ipynb",
+      "colab_url": "https://colab.research.google.com/drive/1Tx0Y_0ytSsuwxHjpK_IyQUL6ZPKCIff-",
+      "sha256": "97979681b121027adcfc34caecf2c4ae4a1256b5821c6e7346d3da7eb0a6dc5e",
+      "figures": [
+        "CURRENT/figures/01_all_parameters.png",
+        "CURRENT/figures/02_R_trajectories.png",
+        "CURRENT/figures/04_beta_sine_step.png"
+      ],
+      "code_executed": "Updated original workflow plotting cell; no model training or new experimental results",
+      "model_changes": false,
+      "scope": "Detailed methods and current recorded results, observation-model code example, project reproduction command; not a self-contained training notebook."
+    }
+  ]
+}

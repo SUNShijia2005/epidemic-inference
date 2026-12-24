@@ -1,0 +1,16 @@
+{
+  "target": "Same 121-dimensional unknown-alpha Brownian-beta model, same 2-step SIR likelihood, rho=.1,k=10, priors unchanged",
+  "cases": 32,
+  "simulation_seed": 520001,
+  "chains": 4,
+  "warmup": 1500,
+  "draws": 3000,
+  "chain_seed": 520101,
+  "source_checkpoint": "results_brownian/joint_alpha_curved/model.pt",
+  "checkpoint_sha256": "07c31fc6606c4a8cc264dcd2fe501e8994679cc44129d42b0b2f730e12276bf2",
+  "preconditioner": "frozen VAE Gaussian base covariance, linear invertible transform only; constant Jacobian. Curvature not used in target. No approximate-posterior density in target.",
+  "truth_used_for_initialization_or_sampling": false,
+  "training_or_calibration": false,
+  "purpose": "numerical diagnostic, not replacement VAE inference",
+  "gating": "No posterior comparison claims until every case passes convergence criteria."
+}

@@ -1,0 +1,44 @@
+{
+  "selected": "curved",
+  "validation_scores": {
+    "original": {
+      "mean": 334.08779345703124,
+      "replicates": [
+        334.09587158203124,
+        334.07672607421875,
+        334.0852966308594,
+        334.0901513671875,
+        334.0909216308594
+      ]
+    },
+    "gaussian": {
+      "mean": 333.9726083984375,
+      "replicates": [
+        333.980732421875,
+        333.96203369140625,
+        333.96937255859376,
+        333.97546630859375,
+        333.9754370117187
+      ]
+    },
+    "curved": {
+      "mean": 333.9180212402344,
+      "replicates": [
+        333.92699829101565,
+        333.9087255859375,
+        333.9152465820313,
+        333.91752685546874,
+        333.92160888671873
+      ]
+    }
+  },
+  "checkpoint": "results_temperature/curved/curved/model.pt",
+  "hashes": {
+    "original": "feaf1a96273a104a90206fc63bbc8f7fc609074f0097bf8af1c580f9aa6aee69",
+    "gaussian": "b540168ad9364743c4ae4b30f89fe31cf710bde456789d3225b54e30f9c3e8d4",
+    "curved": "7f2f3ae5d4ec0175b825e6d8a72ba73e7296405e82b4deb0d8f8c7e14b2bc663"
+  },
+  "test_seed": 62003,
+  "n_test": 2000,
+  "criterion": "observation validation ELBO, saved before new test generation"
+}

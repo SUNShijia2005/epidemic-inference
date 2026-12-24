@@ -1,0 +1,22 @@
+{
+  "validation_scores_256_draws": {
+    "previous": 319.6144800186157,
+    "flexible": 319.09397077560425,
+    "curved": 318.96275806427
+  },
+  "validation_seed": 210001,
+  "mc_seed": 210003,
+  "winner": "curved",
+  "checkpoint": "results_brownian/joint_alpha_curved/model.pt",
+  "checkpoint_sha256": {
+    "previous": "89dcc3b066592c83c5c1b58fc2cef0fd17a741873598c5aae8d8d0e238f0bda4",
+    "flexible": "fd6b011b97c33af3abbd4c689f628d2dbb76334c8b5cd01d6206de42004b4af8",
+    "curved": "07c31fc6606c4a8cc264dcd2fe501e8994679cc44129d42b0b2f730e12276bf2"
+  },
+  "test_generated": false,
+  "test_seed": 220001,
+  "test_size": 2048,
+  "numerical_validation": {
+    "max_interval_relative_difference_128_vs_256": 2.892967391260896e-10
+  }
+}

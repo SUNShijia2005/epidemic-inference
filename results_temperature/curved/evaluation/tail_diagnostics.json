@@ -1,0 +1,6 @@
+{
+  "previous_top5_squared_error_share": 0.700451672077179,
+  "selected_top5_squared_error_share": 0.6962376832962036,
+  "previous_median_curve_rmse": 0.019381511956453323,
+  "selected_median_curve_rmse": 0.019000884145498276
+}

@@ -1,0 +1,12 @@
+{
+  "before": {
+    "alpha_center_rms_reference_sd": 0.4095438681872159,
+    "median_alpha_width_ratio_reference": 0.8888990416837215
+  },
+  "after": {
+    "alpha_center_rms_reference_sd": 0.1516031675326928,
+    "median_alpha_width_ratio_reference": 0.9160082359012948
+  },
+  "center_error_reduction": 0.6298243501880731,
+  "production_unchanged": true
+}

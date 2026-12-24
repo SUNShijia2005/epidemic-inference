@@ -1,0 +1,16 @@
+{
+  "validation_scores": {
+    "current": 318.30231857299805,
+    "ordinary": 318.26099967956543,
+    "attention": 318.26060485839844
+  },
+  "winner": "attention",
+  "hashes": {
+    "current": "05b496f0ecf527d6732b1c20345fc1a600707a909f3b4464f9c591ac08ce610a",
+    "ordinary": "e8a5424fc9b84c014012eab6234d39919a0b6048a8f372d9882d0153b7d2441a",
+    "attention": "195d7cfccdb43f1ea028e85b0e42415a6899df9a0e4141ac8d0e5d9b19243e27"
+  },
+  "test_generated": true,
+  "test_seed": 1330001,
+  "test_size": 1024
+}

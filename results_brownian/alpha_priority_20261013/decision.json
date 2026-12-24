@@ -1,0 +1,6 @@
+{
+  "winner": "ordinary",
+  "promote": false,
+  "prior_mean_alpha_rmse": 0.040344078093767166,
+  "reason": "predeclared test gate; no replacement by another arm after test"
+}

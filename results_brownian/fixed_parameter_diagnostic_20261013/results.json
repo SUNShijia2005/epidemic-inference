@@ -1,0 +1,33 @@
+{
+  "joint_numerical": {
+    "alpha": {
+      "rmse": 0.033501044820714164,
+      "coverage90": 0.875,
+      "mean_width90": 0.10320091277244879
+    },
+    "beta": {
+      "rmse": 0.19713042415266213,
+      "coverage90": 0.8947916666666667,
+      "mean_width90": 0.29943313939475236
+    }
+  },
+  "known_beta": {
+    "alpha": {
+      "rmse": 0.004156760720159904,
+      "coverage90": 0.9375,
+      "mean_width90": 0.009618430950675216
+    }
+  },
+  "known_alpha": {
+    "beta": {
+      "rmse": 0.1646550197877622,
+      "coverage90": 0.8265625,
+      "mean_width90": 0.24633248984466644
+    }
+  },
+  "median_conditional_to_joint_width_ratio": {
+    "alpha": 0.08437288787407744,
+    "beta": 0.6827272692168298
+  },
+  "limitations": "16 oracle diagnostic epidemics, no population coverage claim; numerical conditional results do not demonstrate VAE correctness or prove non-identifiability"
+}

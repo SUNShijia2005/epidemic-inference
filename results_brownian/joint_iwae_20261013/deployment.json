@@ -1,0 +1,8 @@
+{
+  "checkpoint": "results_brownian/joint_iwae_20261013/wake/model.pt",
+  "sha256": "94c6482c3e8ee5658d94d07e48d0d91e86fda5ff62fd680b9e9a66a0a4176e1f",
+  "selection": "validation-only winner frozen before test generation",
+  "cli_smoke": "passed: finite outputs and ordered intervals",
+  "prediction": "raw VAE posterior, no post-hoc weighting",
+  "previous_default": "results_brownian/joint_attention_20261013/attention/model.pt"
+}

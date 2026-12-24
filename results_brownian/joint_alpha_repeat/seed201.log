@@ -1,0 +1,17 @@
+{'epoch': 0, 'validation_negative_elbo': 323.0925769805908}
+{'epoch': 10, 'train_negative_elbo': 328.31194496154785, 'validation_negative_elbo': 323.1743278503418, 'seconds': 53.175825119018555}
+{'epoch': 20, 'train_negative_elbo': 325.6595449447632, 'validation_negative_elbo': 322.95316886901855, 'seconds': 112.1944100856781}
+{'epoch': 30, 'train_negative_elbo': 323.4351739883423, 'validation_negative_elbo': 322.83152961730957, 'seconds': 172.6331751346588}
+{'epoch': 40, 'train_negative_elbo': 324.0211696624756, 'validation_negative_elbo': 322.7072296142578, 'seconds': 235.76007914543152}
+{'epoch': 50, 'train_negative_elbo': 323.0260314941406, 'validation_negative_elbo': 322.7279510498047, 'seconds': 308.4726541042328}
+{'epoch': 60, 'train_negative_elbo': 321.1423988342285, 'validation_negative_elbo': 322.62707328796387, 'seconds': 383.5929000377655}
+{'epoch': 70, 'train_negative_elbo': 318.2515707015991, 'validation_negative_elbo': 322.57670402526855, 'seconds': 458.9069859981537}
+{'epoch': 80, 'train_negative_elbo': 321.77107429504395, 'validation_negative_elbo': 322.5693187713623, 'seconds': 533.2246730327606}
+{'epoch': 90, 'train_negative_elbo': 326.1548309326172, 'validation_negative_elbo': 322.5060863494873, 'seconds': 607.3854579925537}
+{'epoch': 100, 'train_negative_elbo': 322.7840642929077, 'validation_negative_elbo': 322.43425941467285, 'seconds': 678.4530920982361}
+{'epoch': 110, 'train_negative_elbo': 323.05903339385986, 'validation_negative_elbo': 322.4563522338867, 'seconds': 746.6592690944672}
+{'epoch': 120, 'train_negative_elbo': 322.4096050262451, 'validation_negative_elbo': 322.42290687561035, 'seconds': 816.2957181930542}
+{'epoch': 130, 'train_negative_elbo': 319.888783454895, 'validation_negative_elbo': 322.3917236328125, 'seconds': 884.5651330947876}
+{'epoch': 140, 'train_negative_elbo': 324.9032554626465, 'validation_negative_elbo': 322.3838520050049, 'seconds': 963.945305109024}
+{'epoch': 150, 'train_negative_elbo': 319.4986925125122, 'validation_negative_elbo': 322.3745002746582, 'seconds': 1036.5929579734802}
+{'epoch': 160, 'train_negative_elbo': 321.4100046157837, 'validation_negative_elbo': 322.35784339904785, 'seconds': 1109.5414130687714}

@@ -1,0 +1,222 @@
+[
+  {
+    "from": "vae_full.py",
+    "to": "archive/conditional_vae/vae_full.py",
+    "sha256": "f807dd717a3b426b17c2ccd28692b590d0a316c783010126671874aa2fc1c994"
+  },
+  {
+    "from": "check_identifiability_psiM.py",
+    "to": "archive/conditional_vae/check_identifiability_psiM.py",
+    "sha256": "f1e4c10d708c18e6c72ced9fa038e95ac31b86733050a8a455263b2a6ac89ae5"
+  },
+  {
+    "from": "check_pop_size_q.py",
+    "to": "archive/conditional_vae/check_pop_size_q.py",
+    "sha256": "569d0a36dac9834827ba1d66916020385fe0689dd8690374e752b1494fb97cbf"
+  },
+  {
+    "from": "check_training_data.py",
+    "to": "archive/conditional_vae/check_training_data.py",
+    "sha256": "f27a531767f0fcc280f8d9f43863fcd40f15c3edcbf074fae138fce2092d48e4"
+  },
+  {
+    "from": "simulate_data",
+    "to": "archive/conditional_vae/simulate_data",
+    "sha256": null
+  },
+  {
+    "from": "identifiability_psiM_v2.png",
+    "to": "archive/conditional_vae/identifiability_psiM_v2.png",
+    "sha256": "63434b330b052fed86f75243d8ef24dfa7cece47ef2e7bd48f0df592a944fea3"
+  },
+  {
+    "from": "vae_pop80k_coverage_sbc.png",
+    "to": "archive/conditional_vae/vae_pop80k_coverage_sbc.png",
+    "sha256": "2b4ff5bf44b1be427d1476b3f98bb402e96ba092765195c7b6fb6e06d8c51431"
+  },
+  {
+    "from": "vae_pop80k_model.pt",
+    "to": "archive/conditional_vae/vae_pop80k_model.pt",
+    "sha256": "87be837a7dbd51c933dcd9bdd3c3fcfd99d65ff27ac3d14c275ea8216d43b3fe"
+  },
+  {
+    "from": "vae_pop80k_recovery.png",
+    "to": "archive/conditional_vae/vae_pop80k_recovery.png",
+    "sha256": "a8b2fc990d58ab8d6ef786f038cc392d36d0cc924a224d2dfa74b7f208652c86"
+  },
+  {
+    "from": "vae_elbo_demo.ipynb",
+    "to": "archive/conditional_vae/vae_elbo_demo.ipynb",
+    "sha256": "37401320186a6a1266db03f3a9f514aa29cf9362ebe8c74c33b3b6c1ffedeacc"
+  },
+  {
+    "from": "encoder_posterior.py",
+    "to": "archive/unused_inference/encoder_posterior.py",
+    "sha256": "f76d4bb81deb3afca649da55d407aacb901217c30ba440a0d2513743464f0ab9"
+  },
+  {
+    "from": "refine_alpha.py",
+    "to": "archive/unused_inference/refine_alpha.py",
+    "sha256": "61dae3b8d29fefd5dba32a242fa4cf26f707faf95ee250a99c0ece13adc5776a"
+  },
+  {
+    "from": "summarize_alpha.py",
+    "to": "archive/unused_inference/summarize_alpha.py",
+    "sha256": "3de6b210582cec35c20a3263b2736fe5bf1e713586b0a70fc1903804e18038c9"
+  },
+  {
+    "from": "summarize_encoder.py",
+    "to": "archive/unused_inference/summarize_encoder.py",
+    "sha256": "d05e49514f576c5cb08640b8e12b0f8a8fc237d1ec25ce07acf3f7de1e2329c3"
+  },
+  {
+    "from": "results_alpha",
+    "to": "archive/unused_inference/results_alpha",
+    "sha256": null
+  },
+  {
+    "from": "results_encoder",
+    "to": "archive/unused_inference/results_encoder",
+    "sha256": null
+  },
+  {
+    "from": "tests/check_alpha_diagnostic.py",
+    "to": "archive/unused_inference/tests/check_alpha_diagnostic.py",
+    "sha256": "2388aa46c36e360d61d94390b21626515e1d574edd1b0d0b8b6d325c06e53e91"
+  },
+  {
+    "from": "tests/check_direct_encoder.py",
+    "to": "archive/unused_inference/tests/check_direct_encoder.py",
+    "sha256": "374f095055ec5077f73518db8f0a5cd4d764e8dddea2267c920a11530e311bd8"
+  },
+  {
+    "from": "Hybrid_SIR_VAE_report.ipynb",
+    "to": "notebooks/Hybrid_SIR_VAE_report.ipynb",
+    "sha256": "84d6ce28fcc3b603273f11432c9b0b6e344145ca644e329f2e365eb091a8f4f9"
+  },
+  {
+    "from": "SIR_VAE_report_revised.ipynb",
+    "to": "notebooks/SIR_VAE_report_revised.ipynb",
+    "sha256": "9f2f673b057821c8724f2791e955105e9875372fba4ab572e48cb42957926c0c"
+  },
+  {
+    "from": "check_posterior_vs_grid.py",
+    "to": "src/check_posterior_vs_grid.py",
+    "sha256": "63f9b7ef0e902743efde74edc13405cf281f4e6fa399ffc88a029bcfe05b1905"
+  },
+  {
+    "from": "diagnose_alpha_posterior.py",
+    "to": "src/diagnose_alpha_posterior.py",
+    "sha256": "443056838f72bca33207bc33df24e841db8cfec2e68bee3ecb8572ff289bd188"
+  },
+  {
+    "from": "diagnose_elbo_sampling.py",
+    "to": "src/diagnose_elbo_sampling.py",
+    "sha256": "e67fc89c0f187e5d35fd9b8a97e755176021320c1476cd355af59d464d2bb6e6"
+  },
+  {
+    "from": "evaluate_elbo_confirm.py",
+    "to": "src/evaluate_elbo_confirm.py",
+    "sha256": "35738af6e7344e1c2fc877bd365668327413ce1ad02e2b6eba79056eac528a51"
+  },
+  {
+    "from": "evaluate_elbo_only.py",
+    "to": "src/evaluate_elbo_only.py",
+    "sha256": "48cb0d1613a14c7d086062615b3a1b060f864e2e082d0961df9ab55df8bed7c5"
+  },
+  {
+    "from": "evaluate_fresh_elbo.py",
+    "to": "src/evaluate_fresh_elbo.py",
+    "sha256": "3ee9024248d67f25a78a260905260cfb0060b6d9a1cf1a75f2f76cb1599b9849"
+  },
+  {
+    "from": "evaluate_mixture_confirm.py",
+    "to": "src/evaluate_mixture_confirm.py",
+    "sha256": "8de25f5c8002ce114969d8d22fb993bfdbdb5b68c0b676c5b9b2892137d2b760"
+  },
+  {
+    "from": "evaluate_sampling_elbo.py",
+    "to": "src/evaluate_sampling_elbo.py",
+    "sha256": "d23755353535a2e9334cded2bfb058f488e84ad4f4b118854dd865846169dae1"
+  },
+  {
+    "from": "experiment_alpha.py",
+    "to": "src/experiment_alpha.py",
+    "sha256": "1dec0a70c5ec560a517cbf19c579df0ac86ce5cabfe1e0950663f3fa404a7bf9"
+  },
+  {
+    "from": "infer_elbo_only.py",
+    "to": "src/infer_elbo_only.py",
+    "sha256": "fe434ed8f067a86d79f97d60dc120ce147b0e580ca89d43ce4c4882973cc5137"
+  },
+  {
+    "from": "inspect_patterns.py",
+    "to": "src/inspect_patterns.py",
+    "sha256": "ff7e0d69b86211b38ef93a783d73436b5d58fff10fdd0e1c026995d567cb9f52"
+  },
+  {
+    "from": "plot_parameter_recovery.py",
+    "to": "src/plot_parameter_recovery.py",
+    "sha256": "25fe7c659208bd7eb1d88c9c4a6ba0639442baae4d0d598d595d28d9ba06631e"
+  },
+  {
+    "from": "sir_hybrid_vae.py",
+    "to": "src/sir_hybrid_vae.py",
+    "sha256": "7f334c443776f0daea6740e2daa19bd1b530b1f190f76223cfa1fa0c0a1246b5"
+  },
+  {
+    "from": "summarize_alpha_diagnosis.py",
+    "to": "src/summarize_alpha_diagnosis.py",
+    "sha256": "a6cfc9df53c06f2a78d87f2a8d3750e5e2b6fd8e4fd6aaaa3e448ede9abad8f7"
+  },
+  {
+    "from": "summarize_elbo_confirm.py",
+    "to": "src/summarize_elbo_confirm.py",
+    "sha256": "480f9788bf05b5f977b06fac9b2049411aaa8cb206814ee7e018154debd98e5c"
+  },
+  {
+    "from": "summarize_elbo_final.py",
+    "to": "src/summarize_elbo_final.py",
+    "sha256": "d03fac28869238c99dd3149c1a47235e746d24c94a79859c813ea82d9eb32fa0"
+  },
+  {
+    "from": "summarize_elbo_only.py",
+    "to": "src/summarize_elbo_only.py",
+    "sha256": "e25cf9c05c6a55cd9b857e4f350cd9add4b55a633913cdb80581f0f97e17bc98"
+  },
+  {
+    "from": "summarize_fresh_elbo.py",
+    "to": "src/summarize_fresh_elbo.py",
+    "sha256": "43a430f320a2e4dc84b8a2778a5b3d802c660db5b7bb11ec8986ac8b916f9f80"
+  },
+  {
+    "from": "summarize_sampling_elbo.py",
+    "to": "src/summarize_sampling_elbo.py",
+    "sha256": "d939dc946ba518a037d4fe1b34547bc7e04cd2c4950c2df7ec336dc957cb6178"
+  },
+  {
+    "from": "train_curved_elbo.py",
+    "to": "src/train_curved_elbo.py",
+    "sha256": "a8e48cdaf0e0ca925c524d340bc04900ebb287d0e5200ddd7cac998fd391fed8"
+  },
+  {
+    "from": "train_elbo_only.py",
+    "to": "src/train_elbo_only.py",
+    "sha256": "4b94e4b309c56a0a7144ecf8921a2e7a34676f3f8543b10bc97552ca7e45236f"
+  },
+  {
+    "from": "train_fresh_elbo.py",
+    "to": "src/train_fresh_elbo.py",
+    "sha256": "da7505ab2e2fee34fc139f5fd9871c75008cfeda06a81ed8a81b05d6cf16a204"
+  },
+  {
+    "from": "train_mixture_elbo.py",
+    "to": "src/train_mixture_elbo.py",
+    "sha256": "c8e9fed362d1635924123b6f265a040302dd3cec977e6ab4eb7b2f5166921078"
+  },
+  {
+    "from": "train_sampling_elbo.py",
+    "to": "src/train_sampling_elbo.py",
+    "sha256": "c8d030868b7821bf4834d7281ed2acbd400d21cd7f26f3363a9641c78815be1b"
+  }
+]

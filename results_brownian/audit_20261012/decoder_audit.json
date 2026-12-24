@@ -1,0 +1,8 @@
+{
+  "independent_numpy_vs_torch_max_mean_abs_error": 0.0,
+  "independent_NB_vs_compiled_max_loglik_abs_error": 4.001776687800884e-11,
+  "finite_difference_max_scaled_gradient_error": 2.7436344549073085e-07,
+  "euler_2_vs_16_substeps_relative_L1_mean": 0.11453872447908216,
+  "euler_2_vs_16_substeps_relative_L1_max": 0.2286166022473787,
+  "integration_note": "Discretization sensitivity, not a bug or explanation of same-discretization recovery tests."
+}

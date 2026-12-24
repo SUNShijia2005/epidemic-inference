@@ -1,0 +1,79 @@
+{
+  "marginal_cdf_max_error_mean": [
+    0.07583675533533096,
+    0.07929136604070663
+  ],
+  "marginal_cdf_max_error_p90": [
+    0.15573380887508392,
+    0.1648670881986618
+  ],
+  "checkpoint": {
+    "selected_epoch": 159,
+    "validation_kl": 0.08328433334827423,
+    "train_seed": 3101,
+    "val_seed": 3102,
+    "n_train": 12000,
+    "epochs": 160,
+    "fixed_rho": 0.1,
+    "fixed_k": 10.0,
+    "objective": "KL(grid posterior || Gaussian encoder), moment distillation"
+  },
+  "test_seed": 3103,
+  "n_test": 500,
+  "test_inference": "one encoder call; no optimizer, decoder, grid or true labels used to produce predictions",
+  "metrics": {
+    "beta": {
+      "corr": 0.9834168769176365,
+      "rmse": 0.016538020223379135,
+      "bias": 0.0005103796138428152,
+      "cover90": 0.926
+    },
+    "alpha": {
+      "corr": 0.8684412735903321,
+      "rmse": 0.019498387351632118,
+      "bias": -9.56514195422642e-05,
+      "cover90": 0.928
+    },
+    "R0": {
+      "corr": 0.9794404664790455,
+      "rmse": 0.1187208816409111,
+      "bias": 0.007817085832357407,
+      "cover90": 0.91
+    }
+  },
+  "reference": {
+    "beta": {
+      "corr": 0.9842425292224448,
+      "rmse": 0.016051609069108963,
+      "encoder_mean_rmse_vs_grid": 0.00504860607907176,
+      "mean_encoder_sd": 0.016114037483930588,
+      "mean_grid_sd": 0.015591953881084919
+    },
+    "alpha": {
+      "corr": 0.8827090951835397,
+      "rmse": 0.018552593886852264,
+      "encoder_mean_rmse_vs_grid": 0.007335987873375416,
+      "mean_encoder_sd": 0.0185526255518198,
+      "mean_grid_sd": 0.017755914479494095
+    }
+  },
+  "mean_moment_KL": 0.09396947175264359,
+  "standardized_sd_ratio_mean": [
+    1.0291680097579956,
+    1.0329065322875977
+  ],
+  "grid_check": {
+    "coarse": [
+      501,
+      5.0
+    ],
+    "fine": [
+      751,
+      6.0
+    ],
+    "max_mu_change": 0.000835418701171875,
+    "max_cov_change": 0.0028189420700073242,
+    "max_boundary_mass": 4.077720632267301e-07
+  },
+  "inference_seconds_including_4000_draws": 0.17362070898525417
+}

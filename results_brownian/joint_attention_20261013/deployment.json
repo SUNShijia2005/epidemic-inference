@@ -1,0 +1,7 @@
+{
+  "checkpoint": "results_brownian/joint_attention_20261013/attention/model.pt",
+  "sha256": "195d7cfccdb43f1ea028e85b0e42415a6899df9a0e4141ac8d0e5d9b19243e27",
+  "selection": "validation-only winner frozen before test generation",
+  "cli_smoke": "passed: finite outputs and ordered intervals",
+  "previous_default": "results_brownian/refinement_balanced_20261013/ordinary/model.pt"
+}

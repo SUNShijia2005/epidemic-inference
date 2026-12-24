@@ -1,0 +1,182 @@
+[
+  {
+    "case": 1,
+    "max_rank_split_rhat": 1.0036183057341028,
+    "min_bulk_ess": 1640.1634232469708,
+    "min_tail_ess": 2143.619784999479,
+    "divergences": 0,
+    "acceptance": 0.8155595135031135,
+    "passed": true
+  },
+  {
+    "case": 2,
+    "max_rank_split_rhat": 1.0038631027594114,
+    "min_bulk_ess": 1130.4311469698093,
+    "min_tail_ess": 1636.6330369894797,
+    "divergences": 0,
+    "acceptance": 0.8076480474677299,
+    "passed": true
+  },
+  {
+    "case": 3,
+    "max_rank_split_rhat": 1.0038170262674688,
+    "min_bulk_ess": 1281.7051661453422,
+    "min_tail_ess": 1309.3663272447795,
+    "divergences": 0,
+    "acceptance": 0.80328571786578,
+    "passed": true
+  },
+  {
+    "case": 4,
+    "max_rank_split_rhat": 1.0032672861067404,
+    "min_bulk_ess": 1479.4777029232482,
+    "min_tail_ess": 1766.5621368082464,
+    "divergences": 0,
+    "acceptance": 0.8088944771306673,
+    "passed": true
+  },
+  {
+    "case": 5,
+    "max_rank_split_rhat": 1.0045227077556493,
+    "min_bulk_ess": 1300.3669575400593,
+    "min_tail_ess": 1905.8710212792541,
+    "divergences": 0,
+    "acceptance": 0.8084783799679206,
+    "passed": true
+  },
+  {
+    "case": 6,
+    "max_rank_split_rhat": 1.0052441915454104,
+    "min_bulk_ess": 1653.1601231400778,
+    "min_tail_ess": 1802.8906101413036,
+    "divergences": 0,
+    "acceptance": 0.8054064048899554,
+    "passed": true
+  },
+  {
+    "case": 7,
+    "max_rank_split_rhat": 1.0058875538580698,
+    "min_bulk_ess": 1361.9420352050274,
+    "min_tail_ess": 1901.1071204728191,
+    "divergences": 0,
+    "acceptance": 0.8109438130493303,
+    "passed": true
+  },
+  {
+    "case": 8,
+    "max_rank_split_rhat": 1.0050730023679768,
+    "min_bulk_ess": 1353.6038956198513,
+    "min_tail_ess": 1792.9383447118332,
+    "divergences": 0,
+    "acceptance": 0.8053574093201815,
+    "passed": true
+  },
+  {
+    "case": 9,
+    "max_rank_split_rhat": 1.0070892659517787,
+    "min_bulk_ess": 1612.7924274827426,
+    "min_tail_ess": 2282.348545425664,
+    "divergences": 0,
+    "acceptance": 0.7899291588386802,
+    "passed": true
+  },
+  {
+    "case": 10,
+    "max_rank_split_rhat": 1.003681650041846,
+    "min_bulk_ess": 1498.5074961744078,
+    "min_tail_ess": 2147.109576549739,
+    "divergences": 0,
+    "acceptance": 0.8000055169935539,
+    "passed": true
+  },
+  {
+    "case": 11,
+    "max_rank_split_rhat": 1.0039301721416616,
+    "min_bulk_ess": 1609.2648404259573,
+    "min_tail_ess": 2066.731082124026,
+    "divergences": 0,
+    "acceptance": 0.8024870174053447,
+    "passed": true
+  },
+  {
+    "case": 12,
+    "max_rank_split_rhat": 1.0038181494105778,
+    "min_bulk_ess": 1477.5082256223063,
+    "min_tail_ess": 1603.3073166998633,
+    "divergences": 0,
+    "acceptance": 0.8024335164749747,
+    "passed": true
+  },
+  {
+    "case": 13,
+    "max_rank_split_rhat": 1.0054586046736007,
+    "min_bulk_ess": 1400.8187592594725,
+    "min_tail_ess": 1405.6647801432225,
+    "divergences": 0,
+    "acceptance": 0.8036330289477163,
+    "passed": true
+  },
+  {
+    "case": 14,
+    "max_rank_split_rhat": 1.0041709878178615,
+    "min_bulk_ess": 1374.4447078886199,
+    "min_tail_ess": 1637.838280353035,
+    "divergences": 0,
+    "acceptance": 0.7979182532300376,
+    "passed": true
+  },
+  {
+    "case": 15,
+    "max_rank_split_rhat": 1.0047088865084417,
+    "min_bulk_ess": 1463.0020984524274,
+    "min_tail_ess": 1641.9352257811515,
+    "divergences": 0,
+    "acceptance": 0.8041005607806955,
+    "passed": true
+  },
+  {
+    "case": 16,
+    "max_rank_split_rhat": 1.0055426796795226,
+    "min_bulk_ess": 1196.816390372465,
+    "min_tail_ess": 1483.5788478228835,
+    "divergences": 0,
+    "acceptance": 0.8105092974449721,
+    "passed": true
+  },
+  {
+    "case": 17,
+    "max_rank_split_rhat": 1.0051976888670293,
+    "min_bulk_ess": 1466.057832568129,
+    "min_tail_ess": 1647.4478980290405,
+    "divergences": 0,
+    "acceptance": 0.8050862502243521,
+    "passed": true
+  },
+  {
+    "case": 18,
+    "max_rank_split_rhat": 1.0046846259132138,
+    "min_bulk_ess": 1580.984546390974,
+    "min_tail_ess": 2109.5674965516805,
+    "divergences": 0,
+    "acceptance": 0.8104725399879954,
+    "passed": true
+  },
+  {
+    "case": 19,
+    "max_rank_split_rhat": 1.0037622372879436,
+    "min_bulk_ess": 1514.9358596623601,
+    "min_tail_ess": 1808.2921788136077,
+    "divergences": 0,
+    "acceptance": 0.8146964933940039,
+    "passed": true
+  },
+  {
+    "case": 20,
+    "max_rank_split_rhat": 1.0051572649671738,
+    "min_bulk_ess": 1136.999969634705,
+    "min_tail_ess": 1271.9726711663175,
+    "divergences": 0,
+    "acceptance": 0.8012356902459656,
+    "passed": true
+  }
+]

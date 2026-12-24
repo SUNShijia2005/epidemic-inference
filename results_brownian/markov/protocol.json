@@ -1,0 +1,18 @@
+{
+  "epochs": 100,
+  "train_per_epoch": 1024,
+  "fresh_seeds": [
+    94000,
+    94099
+  ],
+  "validation_seed": 93001,
+  "test_seed": 93003,
+  "test_size": 1024,
+  "model_seed": 93,
+  "draws": 8,
+  "batch_size": 32,
+  "objective": "ordinary observation ELBO, no truth supervision or interval rescaling",
+  "posterior": "Gaussian in centered scaled log beta; precision Q_Brownian+diag(exp(network))",
+  "mean": "frozen old encoder mean plus trainable residual",
+  "selection": "validation negative ELBO only"
+}

@@ -1,0 +1,13 @@
+{
+  "reason": "Exploratory prior test showed alpha improvement in priority arm, although the original validation winner was ordinary and the first-stage deployment gate failed. Original first-stage results and decision remain unchanged. This new confirmation is explicitly post-exploration, not the original untouched test.",
+  "weights_frozen": {
+    "current": "94c6482c3e8ee5658d94d07e48d0d91e86fda5ff62fd680b9e9a66a0a4176e1f",
+    "priority": "b3c61654538764475e632957fc783ac632568e0938e30a35d19e682fdba056ac"
+  },
+  "test_seed": 1540001,
+  "test_size": 4096,
+  "no_training": true,
+  "no_other_candidates": true,
+  "test_generated": false,
+  "gate": "promote only if alpha RMSE paired95 upper bound < 0, beta RMSE paired95 upper bound < 0.002*current beta RMSE, both interval scores no worse, neither coverage drops >0.01"
+}

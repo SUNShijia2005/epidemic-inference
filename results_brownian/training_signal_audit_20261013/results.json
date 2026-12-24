@@ -1,0 +1,108 @@
+{
+  "source_sha256": "24e8aac1b9bfaf327d8be6f8e268f0e5ddd5ace89ac5e2750ea1a6f768b39523",
+  "eight_batches": [
+    {
+      "batch": 0,
+      "median_gradient_norm": 37.46922492980957,
+      "clip_fraction": 1.0,
+      "median_clip_multiplier": 0.2670206822734216,
+      "median_independent_gradient_cosine": 0.9582851231098175,
+      "noise_to_mean_squared_norm": 0.04399373838706685,
+      "alpha_head_norm": 27.4901762008667
+    },
+    {
+      "batch": 1,
+      "median_gradient_norm": 17.96973705291748,
+      "clip_fraction": 1.0,
+      "median_clip_multiplier": 0.5568310418463054,
+      "median_independent_gradient_cosine": 0.847125232219696,
+      "noise_to_mean_squared_norm": 0.1653004336439591,
+      "alpha_head_norm": 8.45046615600586
+    },
+    {
+      "batch": 2,
+      "median_gradient_norm": 14.587632179260254,
+      "clip_fraction": 1.0,
+      "median_clip_multiplier": 0.6855184235508742,
+      "median_independent_gradient_cosine": 0.5437489748001099,
+      "noise_to_mean_squared_norm": 0.5145405240712003,
+      "alpha_head_norm": 5.503464698791504
+    },
+    {
+      "batch": 3,
+      "median_gradient_norm": 25.237845420837402,
+      "clip_fraction": 1.0,
+      "median_clip_multiplier": 0.3963741159054125,
+      "median_independent_gradient_cosine": 0.9185585677623749,
+      "noise_to_mean_squared_norm": 0.10463791138134522,
+      "alpha_head_norm": 18.502180099487305
+    },
+    {
+      "batch": 4,
+      "median_gradient_norm": 27.40474224090576,
+      "clip_fraction": 1.0,
+      "median_clip_multiplier": 0.3656709964719098,
+      "median_independent_gradient_cosine": 0.8796541690826416,
+      "noise_to_mean_squared_norm": 0.11279936927146393,
+      "alpha_head_norm": 13.297791004180908
+    },
+    {
+      "batch": 5,
+      "median_gradient_norm": 17.276105880737305,
+      "clip_fraction": 1.0,
+      "median_clip_multiplier": 0.5788393379272043,
+      "median_independent_gradient_cosine": 0.8339162468910217,
+      "noise_to_mean_squared_norm": 0.19420147219282696,
+      "alpha_head_norm": 3.7882888317108154
+    },
+    {
+      "batch": 6,
+      "median_gradient_norm": 20.130451202392578,
+      "clip_fraction": 1.0,
+      "median_clip_multiplier": 0.49680791059289686,
+      "median_independent_gradient_cosine": 0.8194023668766022,
+      "noise_to_mean_squared_norm": 0.22997801292053072,
+      "alpha_head_norm": 9.538746356964111
+    },
+    {
+      "batch": 7,
+      "median_gradient_norm": 29.000831604003906,
+      "clip_fraction": 1.0,
+      "median_clip_multiplier": 0.34496913045244837,
+      "median_independent_gradient_cosine": 0.9397048950195312,
+      "noise_to_mean_squared_norm": 0.058596130026261274,
+      "alpha_head_norm": 18.354769706726074
+    }
+  ],
+  "draws_comparison_first_batch": {
+    "32": {
+      "all": {
+        "median_norm": 34.70709991455078,
+        "median_clip_multiplier": 0.2882403366828312,
+        "median_pair_cosine": 0.9584703147411346,
+        "noise_to_mean_squared_norm": 0.04720935970544815
+      },
+      "alpha_head": {
+        "median_norm": 25.214277267456055,
+        "median_clip_multiplier": 0.39669064561170797,
+        "median_pair_cosine": 0.9979226291179657,
+        "noise_to_mean_squared_norm": 0.010762558318674564
+      }
+    },
+    "256": {
+      "all": {
+        "median_norm": 36.34396553039551,
+        "median_clip_multiplier": 0.27517666411032426,
+        "median_pair_cosine": 0.995086282491684,
+        "noise_to_mean_squared_norm": 0.006140681449323893
+      },
+      "alpha_head": {
+        "median_norm": 26.61458683013916,
+        "median_clip_multiplier": 0.3757433918252485,
+        "median_pair_cosine": 0.9998546242713928,
+        "noise_to_mean_squared_norm": 0.001773083582520485
+      }
+    }
+  },
+  "scope": "512 new count series; gradient Monte Carlo randomness only, not train/test performance; no weight updates; alpha_head clipping multipliers are hypothetical local norms, actual optimizer clips all parameters together"
+}

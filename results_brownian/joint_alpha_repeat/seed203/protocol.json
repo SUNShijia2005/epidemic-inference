@@ -1,0 +1,35 @@
+{
+  "architecture": "joint_alpha_curved",
+  "epochs": 160,
+  "train_per_epoch": 2048,
+  "model_seed": 203,
+  "train_seed_start": 320000,
+  "train_seed_end": 320159,
+  "validation_seed": 330001,
+  "validation_size": 512,
+  "validation_mc_seed": 330002,
+  "reserved_test_seed": 340001,
+  "reserved_test_size": 2048,
+  "objective": "ordinary observation ELBO, exact unit-Jacobian quadratic-flow KL, 16 antithetic likelihood samples",
+  "selection": "minimum validation negative ELBO; no truth or coverage used",
+  "input": "120 observed case counts only; full-series smoothing",
+  "unknowns": [
+    "Brownian beta(t)",
+    "one constant alpha per epidemic"
+  ],
+  "fixed": {
+    "rho": 0.1,
+    "k": 10,
+    "population": 100000,
+    "I0": 20,
+    "sigma_beta": 0.05
+  },
+  "alpha_prior": "log(alpha) ~ N(log(0.2), 0.2^2)",
+  "posterior": "quadratic alpha-to-beta flow of joint Gaussian; learned precision and linear/quadratic coupling",
+  "true_parameter_labels": false,
+  "calibration": false,
+  "posterior_teacher": false,
+  "inference": "single encoder forward, no optimization",
+  "warm_start": "results_brownian/joint_alpha_coupled/model.pt",
+  "warm_start_sha256": "89dcc3b066592c83c5c1b58fc2cef0fd17a741873598c5aae8d8d0e238f0bda4"
+}

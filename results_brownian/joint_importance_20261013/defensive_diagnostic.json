@@ -1,0 +1,13 @@
+{
+  "method": "50:50 original proposal and 1.5x alpha base SD; exact mixture density in weights; target unchanged",
+  "ess_min": 30.466855335335545,
+  "ess_median": 785.8007968710895,
+  "max_weight": 0.15353846737478177,
+  "center_rms_reference_sd_each_repeat": [
+    0.05483572849681532,
+    0.052090529365038406,
+    0.051322577014951395,
+    0.05750204250803721
+  ],
+  "max_repeat_mean_sd_reference_sd": 0.07299505155036161
+}

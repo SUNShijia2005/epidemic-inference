@@ -1,0 +1,68 @@
+{
+  "seeds": [
+    201,
+    202,
+    203
+  ],
+  "training_seed_starts": [
+    300000,
+    310000,
+    320000
+  ],
+  "epochs": 160,
+  "curves_per_epoch": 2048,
+  "validation_seed": 330001,
+  "validation_size": 512,
+  "validation_mc_seed": 330002,
+  "test_seed": 340001,
+  "test_size": 2048,
+  "warm_start": "results_brownian/joint_alpha_coupled/model.pt",
+  "warm_start_sha256": "89dcc3b066592c83c5c1b58fc2cef0fd17a741873598c5aae8d8d0e238f0bda4",
+  "purpose": "Repeat the curved posterior training stage with independent initialization, SGD/MC streams and fresh training cases; shared frozen warm start, not end-to-end scratch replication.",
+  "selection": "Each checkpoint selected by counts-only validation ELBO. Report all seeds, no test-based winner or deployment change.",
+  "fixed_analysis": {
+    "beta_day_blocks": [
+      [
+        0,
+        30
+      ],
+      [
+        30,
+        60
+      ],
+      [
+        60,
+        90
+      ],
+      [
+        90,
+        120
+      ]
+    ],
+    "observed_total_case_groups": "tertiles computed from validation counts only",
+    "observed_peak_day_groups": [
+      [
+        0,
+        40
+      ],
+      [
+        40,
+        80
+      ],
+      [
+        80,
+        120
+      ]
+    ],
+    "true_alpha_groups": [
+      0,
+      0.16,
+      0.2,
+      0.24,
+      "infinity"
+    ],
+    "notes": "true-alpha groups are evaluation-only descriptive diagnostics, not inputs or tuning. Compare all seeds to frozen previous and current models on the same new test."
+  },
+  "no_truth_labels": true,
+  "no_calibration": true
+}

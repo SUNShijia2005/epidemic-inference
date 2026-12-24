@@ -1,0 +1,31 @@
+{
+  "history": [
+    {
+      "step": 0,
+      "selection_elbo_loss": 278.3938929700175
+    },
+    {
+      "step": 250,
+      "selection_elbo_loss": 278.0990515123959,
+      "seconds": 10.834943771362305
+    },
+    {
+      "step": 500,
+      "selection_elbo_loss": 278.04466678609094,
+      "seconds": 21.510371923446655
+    },
+    {
+      "step": 750,
+      "selection_elbo_loss": 278.0230791300937,
+      "seconds": 32.25619292259216
+    },
+    {
+      "step": 1000,
+      "selection_elbo_loss": 278.0082230102478,
+      "seconds": 43.23335075378418
+    }
+  ],
+  "best_step": 1000,
+  "paired_mean_elbo_improvement": 0.37834032953669805,
+  "paired_mc_se": 0.0030821262641515467
+}

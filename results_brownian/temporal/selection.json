@@ -1,0 +1,9 @@
+{
+  "validation_scores": {
+    "original": 326.72237396240234,
+    "continued_mlp": 325.20736503601074,
+    "temporal": 324.11327362060547
+  },
+  "winner": "temporal",
+  "test_not_yet_generated": true
+}

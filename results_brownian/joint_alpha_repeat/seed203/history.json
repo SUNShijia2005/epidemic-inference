@@ -1,0 +1,102 @@
+[
+  {
+    "epoch": 0,
+    "validation_negative_elbo": 323.0925769805908
+  },
+  {
+    "epoch": 10,
+    "train_negative_elbo": 325.45478343963623,
+    "validation_negative_elbo": 322.98246002197266,
+    "seconds": 53.00313401222229
+  },
+  {
+    "epoch": 20,
+    "train_negative_elbo": 320.67173194885254,
+    "validation_negative_elbo": 322.9662170410156,
+    "seconds": 112.0161988735199
+  },
+  {
+    "epoch": 30,
+    "train_negative_elbo": 327.3969678878784,
+    "validation_negative_elbo": 322.82524490356445,
+    "seconds": 172.16525888442993
+  },
+  {
+    "epoch": 40,
+    "train_negative_elbo": 326.0720853805542,
+    "validation_negative_elbo": 322.7358818054199,
+    "seconds": 235.561607837677
+  },
+  {
+    "epoch": 50,
+    "train_negative_elbo": 327.1133689880371,
+    "validation_negative_elbo": 322.6703796386719,
+    "seconds": 308.3790719509125
+  },
+  {
+    "epoch": 60,
+    "train_negative_elbo": 321.77966022491455,
+    "validation_negative_elbo": 322.68137550354004,
+    "seconds": 383.33438897132874
+  },
+  {
+    "epoch": 70,
+    "train_negative_elbo": 323.387131690979,
+    "validation_negative_elbo": 322.57654762268066,
+    "seconds": 458.3685576915741
+  },
+  {
+    "epoch": 80,
+    "train_negative_elbo": 322.64642333984375,
+    "validation_negative_elbo": 322.52417945861816,
+    "seconds": 532.8389489650726
+  },
+  {
+    "epoch": 90,
+    "train_negative_elbo": 323.21473121643066,
+    "validation_negative_elbo": 322.4996509552002,
+    "seconds": 607.1387419700623
+  },
+  {
+    "epoch": 100,
+    "train_negative_elbo": 329.26493644714355,
+    "validation_negative_elbo": 322.4240550994873,
+    "seconds": 678.1723120212555
+  },
+  {
+    "epoch": 110,
+    "train_negative_elbo": 327.1274833679199,
+    "validation_negative_elbo": 322.4263515472412,
+    "seconds": 746.4651358127594
+  },
+  {
+    "epoch": 120,
+    "train_negative_elbo": 320.24878311157227,
+    "validation_negative_elbo": 322.3927001953125,
+    "seconds": 816.2689180374146
+  },
+  {
+    "epoch": 130,
+    "train_negative_elbo": 323.3954906463623,
+    "validation_negative_elbo": 322.380220413208,
+    "seconds": 885.0003299713135
+  },
+  {
+    "epoch": 140,
+    "train_negative_elbo": 323.8442916870117,
+    "validation_negative_elbo": 322.38118743896484,
+    "seconds": 964.4710669517517
+  },
+  {
+    "epoch": 150,
+    "train_negative_elbo": 323.39765644073486,
+    "validation_negative_elbo": 322.36257553100586,
+    "seconds": 1036.8837189674377
+  },
+  {
+    "epoch": 160,
+    "train_negative_elbo": 326.20147132873535,
+    "validation_negative_elbo": 322.3509006500244,
+    "seconds": 1109.794921875
+  }
+]

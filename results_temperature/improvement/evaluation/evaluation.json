@@ -1,0 +1,172 @@
+{
+  "selection": {
+    "selected": "fresh",
+    "validation_scores": {
+      "original": {
+        "mean": 334.9181430664063,
+        "replicates": [
+          334.91956787109376,
+          334.921396484375,
+          334.92268310546876,
+          334.90399658203125,
+          334.9230712890625
+        ]
+      },
+      "fixed": {
+        "mean": 334.811615234375,
+        "replicates": [
+          334.8114538574219,
+          334.8148974609375,
+          334.81701416015625,
+          334.7977014160156,
+          334.81700927734374
+        ]
+      },
+      "fresh": {
+        "mean": 334.09071484375,
+        "replicates": [
+          334.09098266601563,
+          334.08997436523435,
+          334.096630859375,
+          334.0818359375,
+          334.094150390625
+        ]
+      }
+    },
+    "checkpoint": "results_temperature/improvement/fresh/model.pt",
+    "hashes": {
+      "original": "477d09daae95acbbf28bffa85e1bee0e35f3a11f122782256cf9a69b8bebaa93",
+      "fixed": "bcb772293e9c3e995f2de6a00e38c5b20e74ce7c5308e9c499f22535e609663f",
+      "fresh": "feaf1a96273a104a90206fc63bbc8f7fc609074f0097bf8af1c580f9aa6aee69"
+    },
+    "test_seed": 54003,
+    "n_test": 2000,
+    "criterion": "observation validation ELBO, saved before new test generation"
+  },
+  "models": {
+    "original": {
+      "beta_path": {
+        "corr": 0.946668148269423,
+        "rmse": 0.04540662840008736,
+        "bias": -0.0009236751939170063,
+        "cover90": 0.7948333333333333
+      },
+      "parameters": {
+        "beta0": {
+          "corr": 0.9582314401614722,
+          "rmse": 0.025876669213175774,
+          "bias": -0.0009812656790018082,
+          "cover90": 0.803
+        },
+        "alpha": {
+          "corr": 0.7744602472065055,
+          "rmse": 0.026931537315249443,
+          "bias": -0.001115721883252263,
+          "cover90": 0.7995
+        },
+        "kappa": {
+          "corr": 0.9373608404536389,
+          "rmse": 0.12331803888082504,
+          "bias": -0.001969131175428629,
+          "cover90": 0.786
+        }
+      },
+      "median_relative_rmse": 0.05557742342352867,
+      "kappa_sign_accuracy": 0.931,
+      "log_relative_change_rmse": 0.08683159202337265,
+      "average_band_width": 0.08393225818872452
+    },
+    "fixed": {
+      "beta_path": {
+        "corr": 0.9482295260971193,
+        "rmse": 0.04474405571818352,
+        "bias": -0.0008661161409690976,
+        "cover90": 0.8008583333333333
+      },
+      "parameters": {
+        "beta0": {
+          "corr": 0.9595055521249758,
+          "rmse": 0.025511495769023895,
+          "bias": -0.0013949016574770212,
+          "cover90": 0.8075
+        },
+        "alpha": {
+          "corr": 0.7814771937077793,
+          "rmse": 0.02657167986035347,
+          "bias": -0.001571388216689229,
+          "cover90": 0.8055
+        },
+        "kappa": {
+          "corr": 0.9394081901261565,
+          "rmse": 0.12144269794225693,
+          "bias": -0.0017903698608279228,
+          "cover90": 0.792
+        }
+      },
+      "median_relative_rmse": 0.05510162562131882,
+      "kappa_sign_accuracy": 0.933,
+      "log_relative_change_rmse": 0.08556770533323288,
+      "average_band_width": 0.08456293493509293
+    },
+    "fresh": {
+      "beta_path": {
+        "corr": 0.9497850906688671,
+        "rmse": 0.044130392372608185,
+        "bias": -0.0008250132668763399,
+        "cover90": 0.8045625
+      },
+      "parameters": {
+        "beta0": {
+          "corr": 0.9603400760658156,
+          "rmse": 0.02521929331123829,
+          "bias": -0.0004198369279038161,
+          "cover90": 0.815
+        },
+        "alpha": {
+          "corr": 0.7851506986634786,
+          "rmse": 0.0263635516166687,
+          "bias": -0.0007388388039544225,
+          "cover90": 0.8075
+        },
+        "kappa": {
+          "corr": 0.9415817705465246,
+          "rmse": 0.11937347054481506,
+          "bias": -0.0016053578583523631,
+          "cover90": 0.8015
+        }
+      },
+      "median_relative_rmse": 0.05342131108045578,
+      "kappa_sign_accuracy": 0.9355,
+      "log_relative_change_rmse": 0.08528997749090195,
+      "average_band_width": 0.08377217501401901
+    }
+  },
+  "paired_vs_original": {
+    "fixed": {
+      "mse_difference": -5.9731512010330334e-05,
+      "mse_difference_bootstrap95": [
+        -8.879291435732739e-05,
+        -3.10477050334157e-05
+      ],
+      "coverage_difference": 0.006025,
+      "coverage_difference_bootstrap95": [
+        0.0015615625000000002,
+        0.01050895833333333
+      ],
+      "fraction_curves_lower_rmse": 0.537
+    },
+    "fresh": {
+      "mse_difference": -0.0001142702967626974,
+      "mse_difference_bootstrap95": [
+        -0.0001935945350851398,
+        -4.711694855359388e-05
+      ],
+      "coverage_difference": 0.009729166666666667,
+      "coverage_difference_bootstrap95": [
+        0.003679166666666667,
+        0.015392812499999993
+      ],
+      "fraction_curves_lower_rmse": 0.5475
+    }
+  }
+}

@@ -1,0 +1,1 @@
+R(t)=beta(t)/alpha, without S(t)/N. Joint conditional quadrature preserves alpha-beta dependence. Same frozen alpha-priority candidate and 4096 independent confirmation cases, seed1540001. No retraining. Trajectories show the first three cases without selection. Default production model remains unchanged.

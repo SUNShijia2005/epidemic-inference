@@ -1,0 +1,32 @@
+{
+  "reference": "DOP853 rtol=1e-10 atol=1e-9, beta fixed within each day",
+  "cases": 16,
+  "fixed_prior_seed": 519,
+  "euler_substeps": {
+    "2": {
+      "mean_relative_L1": 0.13090142128323365,
+      "max_relative_L1": 0.26153369950256256
+    },
+    "4": {
+      "mean_relative_L1": 0.06603304986464756,
+      "max_relative_L1": 0.1321041539852841
+    },
+    "8": {
+      "mean_relative_L1": 0.03306698516195423,
+      "max_relative_L1": 0.0658621999652955
+    },
+    "16": {
+      "mean_relative_L1": 0.016558214259669003,
+      "max_relative_L1": 0.03305997965651122
+    },
+    "32": {
+      "mean_relative_L1": 0.008286114986393842,
+      "max_relative_L1": 0.016564872715801513
+    },
+    "64": {
+      "mean_relative_L1": 0.00414481266038101,
+      "max_relative_L1": 0.008290114132714563
+    }
+  },
+  "note": "Numerical approximation error vs continuous SIR. Training/test previously use same 2-step discrete simulator, so this does not establish the cause of their undercoverage."
+}

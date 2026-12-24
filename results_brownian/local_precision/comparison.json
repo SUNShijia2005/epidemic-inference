@@ -1,0 +1,56 @@
+{
+  "initial": {
+    "reference_posterior_mass": 0.7366631250000001,
+    "mass_by_30days": [
+      0.8740958333333333,
+      0.7479627083333334,
+      0.6667191666666668,
+      0.6578747916666666
+    ],
+    "center_rms_in_reference_sd": 1.0038192216636277,
+    "median_log_sd_ratio": 0.9600222090982979,
+    "mean_negative_elbo": 349.61568172788515,
+    "correlation_mean_abs_difference": {
+      "1": 0.02497610581335463,
+      "7": 0.09439238355461424,
+      "30": 0.0927985228102741
+    },
+    "cases_mass_below_85pct": 15
+  },
+  "mean_only": {
+    "reference_posterior_mass": 0.8582516145833333,
+    "mass_by_30days": [
+      0.8938110416666668,
+      0.8795083333333332,
+      0.8411904166666666,
+      0.8184966666666667
+    ],
+    "center_rms_in_reference_sd": 0.11003371352443922,
+    "median_log_sd_ratio": 0.9600222090982979,
+    "mean_negative_elbo": 345.6075459448066,
+    "correlation_mean_abs_difference": {
+      "1": 0.02497610581335463,
+      "7": 0.09439238355461424,
+      "30": 0.0927985228102741
+    },
+    "cases_mass_below_85pct": 9
+  },
+  "mean_and_precision": {
+    "reference_posterior_mass": 0.87435734375,
+    "mass_by_30days": [
+      0.8970906249999999,
+      0.8885210416666667,
+      0.8650008333333333,
+      0.846816875
+    ],
+    "center_rms_in_reference_sd": 0.062074477842798126,
+    "median_log_sd_ratio": 0.9782523789699293,
+    "mean_negative_elbo": 345.0613845076383,
+    "correlation_mean_abs_difference": {
+      "1": 0.017428751872214283,
+      "7": 0.06717148561047201,
+      "30": 0.057501890111802914
+    },
+    "cases_mass_below_85pct": 4
+  }
+}

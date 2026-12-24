@@ -1,0 +1,19 @@
+{
+  "scores": {
+    "previous": 333.3875427246094,
+    "seed151": 333.2394275665283,
+    "seed157": 333.2320566177368,
+    "seed163": 333.2345724105835
+  },
+  "training_scores_draws32": {
+    "previous": 333.3916244506836,
+    "seed151": 333.24541664123535,
+    "seed157": 333.23795890808105,
+    "seed163": 333.24022674560547
+  },
+  "final_validation_draws": 128,
+  "winner": "seed157",
+  "checkpoint": "results_brownian/temporal_repeat/seed157/model.pt",
+  "test_not_yet_generated": true,
+  "criterion": "validation ELBO only"
+}

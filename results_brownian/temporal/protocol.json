@@ -1,0 +1,22 @@
+{
+  "epochs": 100,
+  "curves_per_epoch": 2048,
+  "train_seeds": [
+    131000,
+    131099
+  ],
+  "validation_seed": 130001,
+  "test_seed": 130003,
+  "test_size": 2048,
+  "draws": 16,
+  "batch": 64,
+  "model_seed": 133,
+  "lr": 0.0003,
+  "objective": "ordinary observation ELBO only",
+  "beta_labels": false,
+  "MCMC_teacher": false,
+  "calibration": false,
+  "inference": "one encoder forward; no per-case optimization",
+  "posterior": "Gaussian precision I+UU.T rank24",
+  "selection": "minimum validation negative ELBO including initial model, before test generation"
+}

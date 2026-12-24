@@ -1,0 +1,11 @@
+{
+  "cases": "fixed first 16 of existing seed520001 reference, not newly chosen by performance",
+  "steps": 1000,
+  "draws": 32,
+  "lr": 2e-05,
+  "optimized": "all encoder parameters, same posterior family; overfit diagnostic on 16 counts series",
+  "input": "observed counts only",
+  "truth_or_reference_for_optimization": false,
+  "selection": "lowest 512-draw counts ELBO at steps 0,250,500,750,1000",
+  "limits": "fixed budget is not proof of global or full convergence; no population coverage claim; production unchanged"
+}

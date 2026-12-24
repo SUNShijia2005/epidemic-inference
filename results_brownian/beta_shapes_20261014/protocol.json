@@ -1,0 +1,17 @@
+{
+  "checkpoint": "results_brownian/joint_iwae_20261013/wake/model.pt",
+  "sha256": "94c6482c3e8ee5658d94d07e48d0d91e86fda5ff62fd680b9e9a66a0a4176e1f",
+  "seed": 1550001,
+  "k": 0.5,
+  "days": 120,
+  "sine": "0.5*sin(pi*t/119), t=0..119; endpoints exactly zero",
+  "step": "0.5 for 30<=t<90, zero otherwise",
+  "alpha": "one draw from unchanged LogNormal(log(0.2),0.2), shared by both cases",
+  "observations": "existing deterministic SIR and negative-binomial reporting model, mean floor 1e-6",
+  "inference_inputs": [
+    "reported counts only"
+  ],
+  "training": false,
+  "selection": "both predefined examples shown; no resampling",
+  "interpretation": "out-of-prior shape stress test, not in-distribution recovery benchmark; posterior beta strictly positive"
+}

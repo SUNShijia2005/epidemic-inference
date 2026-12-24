@@ -1,0 +1,19 @@
+{
+  "epochs_per_arm": 120,
+  "curves_per_epoch": 2048,
+  "draws": 8,
+  "batch": 64,
+  "learning_rate": 0.0003,
+  "minimum_learning_rate": 2e-05,
+  "validation_seed": 71002,
+  "fresh_train_seeds": [
+    82000,
+    82119
+  ],
+  "test_seed": 81003,
+  "test_size": 1024,
+  "initial_checkpoint": "results_brownian/pilot/model.pt",
+  "selection": "lowest validation negative ELBO including initial checkpoint",
+  "objective": "ordinary observation ELBO, no truth labels",
+  "test_used_for_selection": false
+}

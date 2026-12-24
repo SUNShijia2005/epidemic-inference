@@ -1,0 +1,10 @@
+{
+  "cases": "first16 of previous diagnostic seed520001, fixed before results",
+  "known_beta": "oracle true full beta trajectory; alpha inferred on 1D prior grid",
+  "known_alpha": "oracle true alpha;120 beta coordinates inferred by HMC",
+  "purpose": "isolate parameter tradeoff under same SIR likelihood; numerical conditional inference, NOT a retrained VAE comparison",
+  "truth_authorization": "known parameter supplied only in these explicitly requested oracle controls",
+  "training_or_calibration": false,
+  "unknown_parameter_truth_used_for_inference": false,
+  "production_checkpoint_sha256": "24e8aac1b9bfaf327d8be6f8e268f0e5ddd5ace89ac5e2750ea1a6f768b39523"
+}

@@ -1,0 +1,82 @@
+[
+  {
+    "batch": 0,
+    "elbo_gain": 0.2232208251953125,
+    "accepted": true
+  },
+  {
+    "batch": 1,
+    "elbo_gain": 0.19439697265625,
+    "accepted": true
+  },
+  {
+    "batch": 2,
+    "elbo_gain": 0.3199462890625,
+    "accepted": true
+  },
+  {
+    "batch": 3,
+    "elbo_gain": 0.352691650390625,
+    "accepted": true
+  },
+  {
+    "batch": 4,
+    "elbo_gain": 0.212982177734375,
+    "accepted": true
+  },
+  {
+    "batch": 5,
+    "elbo_gain": 0.2729949951171875,
+    "accepted": true
+  },
+  {
+    "batch": 6,
+    "elbo_gain": 0.2113494873046875,
+    "accepted": true
+  },
+  {
+    "batch": 7,
+    "elbo_gain": 0.2421722412109375,
+    "accepted": true
+  },
+  {
+    "batch": 8,
+    "elbo_gain": 0.2529144287109375,
+    "accepted": true
+  },
+  {
+    "batch": 9,
+    "elbo_gain": 0.3149566650390625,
+    "accepted": true
+  },
+  {
+    "batch": 10,
+    "elbo_gain": 0.2245941162109375,
+    "accepted": true
+  },
+  {
+    "batch": 11,
+    "elbo_gain": 0.205291748046875,
+    "accepted": true
+  },
+  {
+    "batch": 12,
+    "elbo_gain": 0.2313232421875,
+    "accepted": true
+  },
+  {
+    "batch": 13,
+    "elbo_gain": 0.1877899169921875,
+    "accepted": true
+  },
+  {
+    "batch": 14,
+    "elbo_gain": 0.2088623046875,
+    "accepted": true
+  },
+  {
+    "batch": 15,
+    "elbo_gain": 0.1951446533203125,
+    "accepted": true
+  }
+]

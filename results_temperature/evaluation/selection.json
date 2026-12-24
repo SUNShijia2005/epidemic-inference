@@ -1,0 +1,30 @@
+{
+  "selected_seed": 11,
+  "checkpoint": "results_temperature/seed11/model.pt",
+  "sha256": "477d09daae95acbbf28bffa85e1bee0e35f3a11f122782256cf9a69b8bebaa93",
+  "validation_scores": {
+    "11": {
+      "mean": 334.92006323242185,
+      "replicates": [
+        334.9214184570312,
+        334.92080078125,
+        334.9316088867188,
+        334.91291015625,
+        334.91357788085935
+      ]
+    },
+    "29": {
+      "mean": 334.9202839355469,
+      "replicates": [
+        334.9187438964844,
+        334.9220617675781,
+        334.9319763183594,
+        334.9151342773437,
+        334.91350341796874
+      ]
+    }
+  },
+  "test_seed": 41003,
+  "n_test": 1000,
+  "criterion": "Mean observation-only validation ELBO; choice saved before test generation"
+}

@@ -1,0 +1,46 @@
+{
+  "folders": [
+    {
+      "name": "01 当前成果与交接",
+      "path": "CURRENT"
+    },
+    {
+      "name": "02 模型代码",
+      "path": "src"
+    },
+    {
+      "name": "03 检查与测试",
+      "path": "tests"
+    },
+    {
+      "name": "04 Brownian 实验记录",
+      "path": "results_brownian"
+    },
+    {
+      "name": "05 文档",
+      "path": "docs"
+    },
+    {
+      "name": "06 历史笔记本",
+      "path": "notebooks"
+    },
+    {
+      "name": "07 历史归档",
+      "path": "archive"
+    }
+  ],
+  "settings": {
+    "python.defaultInterpreterPath": "/opt/anaconda3/envs/epidemic/bin/python",
+    "python.analysis.extraPaths": [
+      "${workspaceFolder:02 模型代码}"
+    ],
+    "terminal.integrated.cwd": "${workspaceFolder:02 模型代码}/..",
+    "explorer.sortOrder": "type",
+    "files.exclude": {
+      "**/__pycache__": true,
+      "**/*.pyc": true,
+      "**/.DS_Store": true,
+      "**/~$*": true
+    }
+  }
+}

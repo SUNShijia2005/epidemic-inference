@@ -1,0 +1,11 @@
+{
+  "cases": "all46 previously flagged cases among the same512; this is follow-up diagnosis, not new held-out confirmation",
+  "budgets": [
+    16384,
+    65536
+  ],
+  "stop": "ESS>=100 and max normalized weight<=0.1",
+  "decision_information": "observed counts and sample weights only; no target truths",
+  "independent_repeat": "8192 draws for initially flagged cases that pass, to detect center instability",
+  "production_change": false
+}

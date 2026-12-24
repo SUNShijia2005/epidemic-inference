@@ -1,0 +1,23 @@
+{
+  "architecture": "unchanged temporal encoder",
+  "initial_checkpoint": "results_brownian/temporal/temporal/model.pt",
+  "initial_epoch": 91,
+  "seed": 151,
+  "epochs": 60,
+  "curves_per_epoch": 2048,
+  "train_seed_range": [
+    301000,
+    301059
+  ],
+  "validation_seed": 149001,
+  "validation_size": 1024,
+  "draws": 16,
+  "batch": 64,
+  "lr": 0.0001,
+  "objective": "ordinary observation ELBO only",
+  "beta_labels": false,
+  "MCMC_teacher": false,
+  "calibration": false,
+  "selection": "minimum validation negative ELBO including the unmodified initial model",
+  "scope": "randomness in data, permutations and MC continuation; same warm-start weights, not independent initializations"
+}

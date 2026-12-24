@@ -1,7 +1,7 @@
 """Check nonlinear posterior invertibility, Jacobian, KL and ELBO gradients."""
 from pathlib import Path
 import sys
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0,str(Path(__file__).resolve().parents[1] / "src"))
 import torch
 from unittest.mock import patch
 import train_curved_elbo as C

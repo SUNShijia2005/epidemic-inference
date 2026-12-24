@@ -1,0 +1,34 @@
+{
+  "seed": 85004,
+  "curves": 32,
+  "steps": 200,
+  "draws": 16,
+  "selected_encoder": "fresh",
+  "results": {
+    "same_rank8_family": {
+      "initial_negative_elbo": 438.34654998779297,
+      "final_negative_elbo": 438.8520164489746,
+      "before": {
+        "coverage90": 0.7867187261581421,
+        "rmse": 0.08394742757081985
+      },
+      "after": {
+        "coverage90": 0.8322916626930237,
+        "rmse": 0.06980374455451965
+      }
+    },
+    "full_covariance": {
+      "initial_negative_elbo": 438.44512939453125,
+      "final_negative_elbo": 403.4691505432129,
+      "before": {
+        "coverage90": 0.7867187261581421,
+        "rmse": 0.08394742757081985
+      },
+      "after": {
+        "coverage90": 0.78125,
+        "rmse": 0.06978952139616013
+      }
+    }
+  },
+  "limitation": "Local per-curve optimization; not one encoder pass, not exact posterior, small independent diagnostic set."
+}

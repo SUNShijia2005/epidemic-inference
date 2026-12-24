@@ -1,0 +1,17 @@
+{
+  "scores": {
+    "current": 325.0269923210144,
+    "ordinary": 325.0209517478943,
+    "priority": 325.0229229927063
+  },
+  "winner": "ordinary",
+  "hashes": {
+    "current": "94c6482c3e8ee5658d94d07e48d0d91e86fda5ff62fd680b9e9a66a0a4176e1f",
+    "ordinary": "b1a596a5d0c2a522f8dcec06e0afdfdb2e353ba4ff7338373cbf3fd5a3298dbf",
+    "priority": "b3c61654538764475e632957fc783ac632568e0938e30a35d19e682fdba056ac"
+  },
+  "test_generated": false,
+  "test_seed": 1530001,
+  "test_size": 2048,
+  "deployment_gate": "only validation winner can be promoted; alpha RMSE paired 95% CI must be negative vs current and neither alpha nor beta interval score may worsen; otherwise keep current"
+}

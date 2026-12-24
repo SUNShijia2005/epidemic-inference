@@ -1,0 +1,37 @@
+{
+  "checkpoints": {
+    "previous": {
+      "path": "results_brownian/joint_alpha_coupled/model.pt",
+      "sha256": "89dcc3b066592c83c5c1b58fc2cef0fd17a741873598c5aae8d8d0e238f0bda4"
+    },
+    "current": {
+      "path": "results_brownian/joint_alpha_curved/model.pt",
+      "sha256": "07c31fc6606c4a8cc264dcd2fe501e8994679cc44129d42b0b2f730e12276bf2"
+    },
+    "seed201": {
+      "path": "results_brownian/joint_alpha_repeat/seed201/model.pt",
+      "sha256": "228229713022e88c08827be2855ab248f73e5488cf914e4fd6d161086c59cc76",
+      "selected_epoch": 160,
+      "validation_negative_elbo": 322.35784339904785
+    },
+    "seed202": {
+      "path": "results_brownian/joint_alpha_repeat/seed202/model.pt",
+      "sha256": "c63bf98d9a8985dec4c5857d6a0734e403023f3fd1c2840df3a7669c2ad061e9",
+      "selected_epoch": 160,
+      "validation_negative_elbo": 322.35622215270996
+    },
+    "seed203": {
+      "path": "results_brownian/joint_alpha_repeat/seed203/model.pt",
+      "sha256": "5db3e25997de5816c5ab1b6f87915c86af305c0cdd418e2994fc6f656b88357b",
+      "selected_epoch": 160,
+      "validation_negative_elbo": 322.3509006500244
+    }
+  },
+  "test_generated": false,
+  "test_seed": 340001,
+  "validation_case_total_tertiles": [
+    5831.333333333333,
+    8524.0
+  ],
+  "selection": "all three repeats included, no test-based choice"
+}

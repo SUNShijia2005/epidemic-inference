@@ -1,0 +1,16 @@
+{
+  "scores": {
+    "current": 324.3618907928467,
+    "ordinary": 324.30065155029297,
+    "refined": 324.36171531677246
+  },
+  "winner": "ordinary",
+  "hashes": {
+    "current": "24e8aac1b9bfaf327d8be6f8e268f0e5ddd5ace89ac5e2750ea1a6f768b39523",
+    "ordinary": "05b496f0ecf527d6732b1c20345fc1a600707a909f3b4464f9c591ac08ce610a",
+    "refined": "bce1bba0a43fe4fc97c17b16413cd910b53240b074b5d86c20200a411594f4dc"
+  },
+  "test_generated": false,
+  "test_seed": 1230001,
+  "test_size": 1024
+}

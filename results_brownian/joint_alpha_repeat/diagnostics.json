@@ -1,0 +1,422 @@
+{
+  "previous": {
+    "case_total": {
+      "low": {
+        "n": 644,
+        "alpha_coverage90": 0.6366459627329193,
+        "beta_coverage90": 0.7349508281573499,
+        "alpha_rmse": 0.04208841174840927,
+        "beta_rmse": 0.04932926967740059
+      },
+      "middle": {
+        "n": 727,
+        "alpha_coverage90": 0.5804676753782668,
+        "beta_coverage90": 0.7028656579550665,
+        "alpha_rmse": 0.03642859682440758,
+        "beta_rmse": 0.11652320623397827
+      },
+      "high": {
+        "n": 677,
+        "alpha_coverage90": 0.6233382570162481,
+        "beta_coverage90": 0.7648818316100443,
+        "alpha_rmse": 0.03501361608505249,
+        "beta_rmse": 0.18945544958114624
+      }
+    },
+    "peak_day": {
+      "1-40": {
+        "n": 955,
+        "alpha_coverage90": 0.643979057591623,
+        "beta_coverage90": 0.7816143106457243,
+        "alpha_rmse": 0.038686126470565796,
+        "beta_rmse": 0.17066961526870728
+      },
+      "41-80": {
+        "n": 818,
+        "alpha_coverage90": 0.5941320293398533,
+        "beta_coverage90": 0.7002648736756316,
+        "alpha_rmse": 0.03494874760508537,
+        "beta_rmse": 0.09091588109731674
+      },
+      "81-120": {
+        "n": 275,
+        "alpha_coverage90": 0.5563636363636364,
+        "beta_coverage90": 0.6649393939393939,
+        "alpha_rmse": 0.04294385388493538,
+        "beta_rmse": 0.06492436677217484
+      }
+    },
+    "true_alpha_evaluation_only": {
+      "<0.16": {
+        "n": 275,
+        "alpha_coverage90": 0.025454545454545455,
+        "beta_coverage90": 0.4922121212121212,
+        "alpha_rmse": 0.04896833002567291,
+        "beta_rmse": 0.16917024552822113
+      },
+      "0.16-0.20": {
+        "n": 761,
+        "alpha_coverage90": 0.8449408672798949,
+        "beta_coverage90": 0.8235326325010951,
+        "alpha_rmse": 0.019471032544970512,
+        "beta_rmse": 0.12299589812755585
+      },
+      "0.20-0.24": {
+        "n": 652,
+        "alpha_coverage90": 0.8466257668711656,
+        "beta_coverage90": 0.8604550102249489,
+        "alpha_rmse": 0.021411878988146782,
+        "beta_rmse": 0.12231080234050751
+      },
+      ">=0.24": {
+        "n": 360,
+        "alpha_coverage90": 0.14444444444444443,
+        "beta_coverage90": 0.4973148148148148,
+        "alpha_rmse": 0.06848924607038498,
+        "beta_rmse": 0.13541577756404877
+      }
+    },
+    "miss_direction": {
+      "alpha_true_below_interval": 0.1884765625,
+      "alpha_true_above_interval": 0.19921875,
+      "beta_true_below_interval": 0.13017578125,
+      "beta_true_above_interval": 0.13636881510416668
+    }
+  },
+  "current": {
+    "case_total": {
+      "low": {
+        "n": 644,
+        "alpha_coverage90": 0.8214285714285714,
+        "beta_coverage90": 0.8316252587991718,
+        "alpha_rmse": 0.03762175482108116,
+        "beta_rmse": 0.0471515090630215
+      },
+      "middle": {
+        "n": 727,
+        "alpha_coverage90": 0.8033012379642366,
+        "beta_coverage90": 0.8226043099495645,
+        "alpha_rmse": 0.03346251781699532,
+        "beta_rmse": 0.11397111547350924
+      },
+      "high": {
+        "n": 677,
+        "alpha_coverage90": 0.7725258493353028,
+        "beta_coverage90": 0.8400910881339242,
+        "alpha_rmse": 0.03208041022258542,
+        "beta_rmse": 0.18136248971633598
+      }
+    },
+    "peak_day": {
+      "1-40": {
+        "n": 955,
+        "alpha_coverage90": 0.7958115183246073,
+        "beta_coverage90": 0.8361169284467713,
+        "alpha_rmse": 0.034562380025335175,
+        "beta_rmse": 0.16489959583647243
+      },
+      "41-80": {
+        "n": 818,
+        "alpha_coverage90": 0.8068459657701712,
+        "beta_coverage90": 0.8328545232273838,
+        "alpha_rmse": 0.032104433712399814,
+        "beta_rmse": 0.08665625865098663
+      },
+      "81-120": {
+        "n": 275,
+        "alpha_coverage90": 0.7854545454545454,
+        "beta_coverage90": 0.8093636363636364,
+        "alpha_rmse": 0.03992682009438042,
+        "beta_rmse": 0.061270031395768386
+      }
+    },
+    "true_alpha_evaluation_only": {
+      "<0.16": {
+        "n": 275,
+        "alpha_coverage90": 0.36363636363636365,
+        "beta_coverage90": 0.6558787878787878,
+        "alpha_rmse": 0.04447192972014419,
+        "beta_rmse": 0.15471431142898104
+      },
+      "0.16-0.20": {
+        "n": 761,
+        "alpha_coverage90": 0.9513797634691196,
+        "beta_coverage90": 0.8977113447218572,
+        "alpha_rmse": 0.022337133644935822,
+        "beta_rmse": 0.11877723332570678
+      },
+      "0.20-0.24": {
+        "n": 652,
+        "alpha_coverage90": 0.9739263803680982,
+        "beta_coverage90": 0.9126150306748466,
+        "alpha_rmse": 0.020945462098231744,
+        "beta_rmse": 0.12218229465150972
+      },
+      ">=0.24": {
+        "n": 360,
+        "alpha_coverage90": 0.49166666666666664,
+        "beta_coverage90": 0.6771990740740741,
+        "alpha_rmse": 0.05803928866491968,
+        "beta_rmse": 0.13007546268779907
+      }
+    },
+    "miss_direction": {
+      "alpha_true_below_interval": 0.103515625,
+      "alpha_true_above_interval": 0.09765625,
+      "beta_true_below_interval": 0.08482259114583333,
+      "beta_true_above_interval": 0.08395589192708333
+    }
+  },
+  "seed201": {
+    "case_total": {
+      "low": {
+        "n": 644,
+        "alpha_coverage90": 0.8167701863354038,
+        "beta_coverage90": 0.8332686335403726,
+        "alpha_rmse": 0.03761486420874116,
+        "beta_rmse": 0.04717147778199681
+      },
+      "middle": {
+        "n": 727,
+        "alpha_coverage90": 0.8005502063273727,
+        "beta_coverage90": 0.8239454378725355,
+        "alpha_rmse": 0.033446353678875676,
+        "beta_rmse": 0.11397657703429107
+      },
+      "high": {
+        "n": 677,
+        "alpha_coverage90": 0.7710487444608567,
+        "beta_coverage90": 0.8400664697193501,
+        "alpha_rmse": 0.03212471509627957,
+        "beta_rmse": 0.18140034752854262
+      }
+    },
+    "peak_day": {
+      "1-40": {
+        "n": 955,
+        "alpha_coverage90": 0.7947643979057591,
+        "beta_coverage90": 0.8369458987783596,
+        "alpha_rmse": 0.034538771813636945,
+        "beta_rmse": 0.16494072420707737
+      },
+      "41-80": {
+        "n": 818,
+        "alpha_coverage90": 0.8031784841075794,
+        "beta_coverage90": 0.8342502037489813,
+        "alpha_rmse": 0.03214315846254873,
+        "beta_rmse": 0.08666167071165252
+      },
+      "81-120": {
+        "n": 275,
+        "alpha_coverage90": 0.7781818181818182,
+        "beta_coverage90": 0.8096666666666666,
+        "alpha_rmse": 0.03994177384222721,
+        "beta_rmse": 0.061201531680027454
+      }
+    },
+    "true_alpha_evaluation_only": {
+      "<0.16": {
+        "n": 275,
+        "alpha_coverage90": 0.3527272727272727,
+        "beta_coverage90": 0.6573333333333333,
+        "alpha_rmse": 0.04459972829380391,
+        "beta_rmse": 0.15439045556600595
+      },
+      "0.16-0.20": {
+        "n": 761,
+        "alpha_coverage90": 0.9474375821287779,
+        "beta_coverage90": 0.898017958826106,
+        "alpha_rmse": 0.02251831573560559,
+        "beta_rmse": 0.11875234503748296
+      },
+      "0.20-0.24": {
+        "n": 652,
+        "alpha_coverage90": 0.9739263803680982,
+        "beta_coverage90": 0.9131262781186094,
+        "alpha_rmse": 0.02100968344533725,
+        "beta_rmse": 0.12230401219007031
+      },
+      ">=0.24": {
+        "n": 360,
+        "alpha_coverage90": 0.49166666666666664,
+        "beta_coverage90": 0.6801157407407408,
+        "alpha_rmse": 0.05779309628134797,
+        "beta_rmse": 0.13033190887848622
+      }
+    },
+    "miss_direction": {
+      "alpha_true_below_interval": 0.1064453125,
+      "alpha_true_above_interval": 0.09765625,
+      "beta_true_below_interval": 0.08426106770833333,
+      "beta_true_above_interval": 0.08353271484375
+    }
+  },
+  "seed202": {
+    "case_total": {
+      "low": {
+        "n": 644,
+        "alpha_coverage90": 0.8198757763975155,
+        "beta_coverage90": 0.832518115942029,
+        "alpha_rmse": 0.037596926002572646,
+        "beta_rmse": 0.04715188314789666
+      },
+      "middle": {
+        "n": 727,
+        "alpha_coverage90": 0.8019257221458047,
+        "beta_coverage90": 0.8234181568088033,
+        "alpha_rmse": 0.033472158190538885,
+        "beta_rmse": 0.11383295059743177
+      },
+      "high": {
+        "n": 677,
+        "alpha_coverage90": 0.7710487444608567,
+        "beta_coverage90": 0.8391802067946824,
+        "alpha_rmse": 0.03215082343841484,
+        "beta_rmse": 0.18144481339406437
+      }
+    },
+    "peak_day": {
+      "1-40": {
+        "n": 955,
+        "alpha_coverage90": 0.7958115183246073,
+        "beta_coverage90": 0.8363350785340314,
+        "alpha_rmse": 0.03456191771436429,
+        "beta_rmse": 0.16488208523019846
+      },
+      "41-80": {
+        "n": 818,
+        "alpha_coverage90": 0.80440097799511,
+        "beta_coverage90": 0.8330480847595763,
+        "alpha_rmse": 0.03214968271526152,
+        "beta_rmse": 0.08668867998204347
+      },
+      "81-120": {
+        "n": 275,
+        "alpha_coverage90": 0.7818181818181819,
+        "beta_coverage90": 0.810030303030303,
+        "alpha_rmse": 0.03992593257368089,
+        "beta_rmse": 0.06121893143680705
+      }
+    },
+    "true_alpha_evaluation_only": {
+      "<0.16": {
+        "n": 275,
+        "alpha_coverage90": 0.36,
+        "beta_coverage90": 0.653,
+        "alpha_rmse": 0.04449939000710555,
+        "beta_rmse": 0.1551127224084524
+      },
+      "0.16-0.20": {
+        "n": 761,
+        "alpha_coverage90": 0.9500657030223391,
+        "beta_coverage90": 0.8969338589575121,
+        "alpha_rmse": 0.02241702240198766,
+        "beta_rmse": 0.11888654108419235
+      },
+      "0.20-0.24": {
+        "n": 652,
+        "alpha_coverage90": 0.9723926380368099,
+        "beta_coverage90": 0.9136247443762782,
+        "alpha_rmse": 0.021129367669083063,
+        "beta_rmse": 0.12199017366085407
+      },
+      ">=0.24": {
+        "n": 360,
+        "alpha_coverage90": 0.49166666666666664,
+        "beta_coverage90": 0.6807407407407408,
+        "alpha_rmse": 0.05789290310005625,
+        "beta_rmse": 0.129800027979653
+      }
+    },
+    "miss_direction": {
+      "alpha_true_below_interval": 0.1044921875,
+      "alpha_true_above_interval": 0.09814453125,
+      "beta_true_below_interval": 0.08546142578125,
+      "beta_true_above_interval": 0.08304850260416667
+    }
+  },
+  "seed203": {
+    "case_total": {
+      "low": {
+        "n": 644,
+        "alpha_coverage90": 0.8152173913043478,
+        "beta_coverage90": 0.8308618012422361,
+        "alpha_rmse": 0.03753243438716732,
+        "beta_rmse": 0.04710773631040434
+      },
+      "middle": {
+        "n": 727,
+        "alpha_coverage90": 0.8005502063273727,
+        "beta_coverage90": 0.8231774415405777,
+        "alpha_rmse": 0.03339553680197261,
+        "beta_rmse": 0.11392859469386138
+      },
+      "high": {
+        "n": 677,
+        "alpha_coverage90": 0.7680945347119645,
+        "beta_coverage90": 0.8406942392909896,
+        "alpha_rmse": 0.032021357149429185,
+        "beta_rmse": 0.1810766343224559
+      }
+    },
+    "peak_day": {
+      "1-40": {
+        "n": 955,
+        "alpha_coverage90": 0.7947643979057591,
+        "beta_coverage90": 0.8366055846422339,
+        "alpha_rmse": 0.03443353814536976,
+        "beta_rmse": 0.16473216257615814
+      },
+      "41-80": {
+        "n": 818,
+        "alpha_coverage90": 0.7982885085574573,
+        "beta_coverage90": 0.8332416462917686,
+        "alpha_rmse": 0.03208915985143968,
+        "beta_rmse": 0.08651350242678131
+      },
+      "81-120": {
+        "n": 275,
+        "alpha_coverage90": 0.7818181818181819,
+        "beta_coverage90": 0.8077272727272727,
+        "alpha_rmse": 0.03988810036990527,
+        "beta_rmse": 0.06106453601920719
+      }
+    },
+    "true_alpha_evaluation_only": {
+      "<0.16": {
+        "n": 275,
+        "alpha_coverage90": 0.3527272727272727,
+        "beta_coverage90": 0.6566363636363637,
+        "alpha_rmse": 0.04465920152112949,
+        "beta_rmse": 0.1540783482803276
+      },
+      "0.16-0.20": {
+        "n": 761,
+        "alpha_coverage90": 0.9461235216819974,
+        "beta_coverage90": 0.8970762155059133,
+        "alpha_rmse": 0.022555525430272123,
+        "beta_rmse": 0.11869316000483399
+      },
+      "0.20-0.24": {
+        "n": 652,
+        "alpha_coverage90": 0.9723926380368099,
+        "beta_coverage90": 0.9125766871165644,
+        "alpha_rmse": 0.020871200719703217,
+        "beta_rmse": 0.12219794892671355
+      },
+      ">=0.24": {
+        "n": 360,
+        "alpha_coverage90": 0.4888888888888889,
+        "beta_coverage90": 0.6789583333333333,
+        "alpha_rmse": 0.05755464304199447,
+        "beta_rmse": 0.12993509350136964
+      }
+    },
+    "miss_direction": {
+      "alpha_true_below_interval": 0.10693359375,
+      "alpha_true_above_interval": 0.0986328125,
+      "beta_true_below_interval": 0.08512369791666667,
+      "beta_true_above_interval": 0.08349202473958334
+    }
+  }
+}

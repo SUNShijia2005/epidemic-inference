@@ -1,0 +1,3 @@
+Zero-curvature equivalence, moments/CDF, exact KL, unit Jacobian and gradients: PASS
+Nonzero-curvature compiled/autodiff likelihood and gradients: PASS
+Counts-only single encoder call and finite ordered intervals: PASS

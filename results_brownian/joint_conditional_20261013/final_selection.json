@@ -1,0 +1,16 @@
+{
+  "winner": "conditional",
+  "scores": {
+    "original": 319.44985485076904,
+    "continued": 319.35341358184814,
+    "conditional": 319.34958934783936
+  },
+  "hashes": {
+    "original": "3d59e66ec58144cb3cf0fa20d0c2f14fbf8001df7343a24a193bb2e142b0b98f",
+    "continued": "e897d832f750728d207ed31d1a3f0ec8141b619e716fa3fbbb35038c863d8928",
+    "conditional": "24e8aac1b9bfaf327d8be6f8e268f0e5ddd5ace89ac5e2750ea1a6f768b39523"
+  },
+  "test_generated": false,
+  "test_seed": 730001,
+  "size": 2048
+}

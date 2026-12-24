@@ -1,0 +1,10 @@
+{
+  "cases": "fixed first16 existing diagnostic cases",
+  "draws_per_case_per_repeat": 4096,
+  "repeats": 4,
+  "method": "joint proposal from frozen VAE, weights proportional to counts likelihood times prior divided by VAE density",
+  "truth_or_reference_for_weights": false,
+  "training": false,
+  "prediction_change": "extra joint sampling and SIR likelihood evaluation; retrospective smoothing, not particle filtering or one-pass VAE",
+  "source_sha256": "24e8aac1b9bfaf327d8be6f8e268f0e5ddd5ace89ac5e2750ea1a6f768b39523"
+}

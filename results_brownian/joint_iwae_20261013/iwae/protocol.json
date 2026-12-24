@@ -1,0 +1,28 @@
+{
+  "source": "results_brownian/joint_attention_20261013/attention/model.pt",
+  "source_sha256": "195d7cfccdb43f1ea028e85b0e42415a6899df9a0e4141ac8d0e5d9b19243e27",
+  "arm": "iwae",
+  "epochs": 80,
+  "train_seeds": [
+    1410000,
+    1410079
+  ],
+  "cases_per_epoch": 1024,
+  "validation_seed": 1420001,
+  "validation_size": 512,
+  "test_seed": 1430001,
+  "test_size": 2048,
+  "batch": 64,
+  "draws": 64,
+  "budget": "1280 updates with 64 likelihood draws per case for both arms; IWAE adds exact posterior density computations",
+  "learning_rate_heads": 0.0001,
+  "learning_rate_base": 2e-05,
+  "objective": "64-sample IWAE with DReG",
+  "selection": "common 128-sample validation IWAE including initialization; final 512-sample comparison before generating test",
+  "inputs": "observed cases only",
+  "parameter_labels": false,
+  "teacher": false,
+  "calibration": false,
+  "prediction": "unchanged original VAE posterior, single encoder pass, no weighting or local optimization",
+  "prior_and_decoder": "unchanged; fixed generative parameters"
+}

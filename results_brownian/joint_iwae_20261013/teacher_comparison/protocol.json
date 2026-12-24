@@ -1,0 +1,7 @@
+{
+  "data": "historical test set used in the user-provided teacher figure; seed 340001; retrospective comparison, not another fresh independent test",
+  "checkpoint": "results_brownian/joint_iwae_20261013/wake/model.pt",
+  "sha256": "94c6482c3e8ee5658d94d07e48d0d91e86fda5ff62fd680b9e9a66a0a4176e1f",
+  "no_training_or_selection": true,
+  "historical_predictions": "results_brownian/joint_alpha_repeat/current_predictions.npz"
+}

@@ -1,0 +1,6 @@
+{
+  "mathematical_tests": "zero-scale equivalence, Jacobian, MC KL, quadrature, moments and gradients passed",
+  "default_cli": "32 count series; finite positive ordered intervals; selected checkpoint hash verified",
+  "reference_samples_used_for_training": false,
+  "truth_calibration": false
+}

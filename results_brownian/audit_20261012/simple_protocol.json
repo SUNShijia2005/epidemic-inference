@@ -1,0 +1,12 @@
+{
+  "constant_checkpoint": "results_elbo/fresh_ablation/matched_fresh/model.pt",
+  "sha256": "05ea8ac38817a6b31d4a4ae30c907b583afb64f96ef458d895aaa1f248c882c7",
+  "constant_sir_new_test_seed": 519001,
+  "n": 512,
+  "grid_size": 501,
+  "grid_span": 6.0,
+  "grid_check_size": 751,
+  "grid_check_cases": "first32",
+  "reference_use": "evaluation only, same constant SIR model; not a reference for Brownian beta(t)",
+  "no_training_or_calibration": true
+}

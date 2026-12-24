@@ -1,0 +1,24 @@
+{
+  "arm": "conditional",
+  "source": "results_brownian/joint_end_to_end_20261012/joint/model.pt",
+  "source_sha256": "3d59e66ec58144cb3cf0fa20d0c2f14fbf8001df7343a24a193bb2e142b0b98f",
+  "epochs": 120,
+  "train_per_epoch": 1024,
+  "train_seeds": [
+    710000,
+    710119
+  ],
+  "validation_seed": 720001,
+  "validation_size": 512,
+  "reserved_test_seed": 730001,
+  "reserved_test_size": 2048,
+  "draws": 32,
+  "selection": "minimum validation counts ELBO including epoch zero; then common 256-draw validation comparison before test generation",
+  "input": "120 observed daily counts only",
+  "labels": false,
+  "teacher": false,
+  "calibration": false,
+  "unchanged": "SIR decoder, generative priors, observation ELBO and 90% quantiles",
+  "architecture": "joint_alpha_conditional",
+  "posterior_change": "conditional beta covariance varies smoothly with alpha via bounded invertible path scales"
+}

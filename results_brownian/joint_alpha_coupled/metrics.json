@@ -1,0 +1,22 @@
+{
+  "beta_rmse": 0.14509892463684082,
+  "beta_coverage90": 0.7265177369117737,
+  "beta_width90": 0.2259908765554428,
+  "beta_coverage_by_30days": [
+    0.7781575322151184,
+    0.7272298336029053,
+    0.6992838382720947,
+    0.7013997435569763
+  ],
+  "alpha_rmse": 0.037386149168014526,
+  "alpha_correlation": 0.4476284571970301,
+  "alpha_coverage90": 0.62158203125,
+  "alpha_width90": 0.06514596194028854,
+  "alpha_prior_mean_rmse": 0.04016903042793274,
+  "mean_abs_beta_alpha_log_correlation": 0.5665168166160583,
+  "fixed_alpha_old_model_on_same_variable_alpha_data": {
+    "beta_rmse": 0.14490172266960144,
+    "beta_coverage90": 0.6023030877113342,
+    "note": "misspecified alpha=.2 baseline, not an equal-information model comparison"
+  }
+}

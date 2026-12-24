@@ -1,0 +1,22 @@
+{
+  "before_center_rms_reference_sd": 0.4002826259860434,
+  "corrected_center_rms_reference_sd_each_repeat": [
+    0.09300722246483999,
+    0.08251863594316153,
+    0.06675382512332667,
+    0.058243263707262724
+  ],
+  "before_median_width_ratio": 0.8888912537405392,
+  "corrected_median_width_ratio_each_repeat": [
+    0.9839321886231147,
+    1.0101247546153749,
+    0.9769806386313189,
+    0.9674092263086496
+  ],
+  "ess_min": 16.364418350700877,
+  "ess_median": 579.7960194326778,
+  "max_single_weight": 0.2460931050666134,
+  "max_repeat_mean_sd_over_reference_sd": 0.16618441254831617,
+  "seconds": 14.13311505317688,
+  "scope": "16 reused diagnostic cases, not new generalization test; importance estimates finite-sample and may have unstable tails"
+}

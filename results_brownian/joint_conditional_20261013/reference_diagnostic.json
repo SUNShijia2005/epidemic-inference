@@ -1,0 +1,13 @@
+{
+  "original": {
+    "alpha_center_rms_reference_sd": 0.5085925001417478,
+    "median_alpha_interval_width_vs_reference": 0.8882222738537207
+  },
+  "conditional": {
+    "alpha_center_rms_reference_sd": 0.4851201584456082,
+    "median_alpha_interval_width_vs_reference": 0.8921225659981162,
+    "mean_abs_conditional_scale_coefficient": 0.007522851228713989,
+    "max_abs_conditional_scale_coefficient": 0.03779467195272446
+  },
+  "scope": "Same 32 earlier diagnostic cases, not independent population accuracy. No truths or reference samples used for training or selection; frozen comparison only."
+}

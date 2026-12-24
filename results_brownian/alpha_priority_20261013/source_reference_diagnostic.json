@@ -1,0 +1,8 @@
+{
+  "scope": "32 historical diagnostic cases only; reference samples never used for training or checkpoint selection",
+  "reference_alpha_rmse": 0.03770421738266638,
+  "current_alpha_rmse": 0.04246469730863671,
+  "current_vs_reference_mean_rmse": 0.012734671104449001,
+  "reference_alpha_r": 0.6877692090624707,
+  "current_alpha_r": 0.5691242889214557
+}

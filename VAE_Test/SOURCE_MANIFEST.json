@@ -1,0 +1,92 @@
+{
+  "src/brownian_beta_vae.py": {
+    "sha256": "3ab1cfae403311e1094429c646b75a8259952f5697664f9a5153d23bdac33e02"
+  },
+  "src/brownian_joint_attention.py": {
+    "sha256": "ec7d566882c5dedc71c3eb655b13132e52a65369a0eec8280e041e1378d1634d"
+  },
+  "src/brownian_joint_conditional.py": {
+    "sha256": "5c41016117e8c22a549e9947b6200b7c26c68e9c594a37ff0899d5a78bd0a4f0"
+  },
+  "src/brownian_joint_coupled.py": {
+    "sha256": "3a3a12fb52955e19a5c368160b62c8492a69a522d9965d4dd5a679abfef14bec"
+  },
+  "src/brownian_joint_curved.py": {
+    "sha256": "cf7ce813d9f958d82e0132fe4d11c421f63e1f5acb04dd8c7497bcdf088ff916"
+  },
+  "src/brownian_joint_elbo.py": {
+    "sha256": "30ef4a7e97e39c724963cdfc17b2c34c65c1c40150b3b0a47c8c7ec030786ca3"
+  },
+  "src/brownian_joint_flexible.py": {
+    "sha256": "2313cd0985c11dfd82b3dd44bf72db91bcb3ed65878e4afa220bb7c965ba3cfe"
+  },
+  "src/brownian_joint_vae.py": {
+    "sha256": "67ce31eb88d30e4741db48de44e5bdf4543173afeb6bb40a19ad05e83f7c5ee2"
+  },
+  "src/brownian_markov_vae.py": {
+    "sha256": "448903970212e53f5422719efdc344d8a684794f73d83a37f21dc672f13a0038"
+  },
+  "src/brownian_precision_vae.py": {
+    "sha256": "f379859c3ccc9038f4a67dddf9a04e5f12cf8b5e4f7d25ac5bd8360b05acdfd4"
+  },
+  "src/brownian_temporal_vae.py": {
+    "sha256": "cd6c07815cf26662b0d1ca6780a31a865b816c831c8c1e665600853b451b1368"
+  },
+  "src/evaluate_beta_shapes.py": {
+    "sha256": "942261602690333d85419016d03a053e95db296bf1e14050cef5d5a5d4f73452"
+  },
+  "src/evaluate_brownian_joint_upgrade.py": {
+    "sha256": "34b4926159ca51dd8944e5f7f8d53442b5dc5ac60f25555f10ca5378b2399626"
+  },
+  "src/plot_joint_parameter_summary.py": {
+    "sha256": "6865a60bdbb903ccbeaae7e33785f3c70d491c0d9195cf0e2be17bbf7309cf3e"
+  },
+  "src/plot_reproduction_recovery.py": {
+    "sha256": "6be8ad19a55c911f7cd1f860b3c28085e2c1e1ae0431ba095328cdab8f24872c"
+  },
+  "src/sir_hybrid_vae.py": {
+    "sha256": "7f334c443776f0daea6740e2daa19bd1b530b1f190f76223cfa1fa0c0a1246b5"
+  },
+  "src/train_joint_end_to_end.py": {
+    "sha256": "f9e6acaa3d5443cbdd79d952acedae85be0dc44c658700cc13e9824ecb7835b5"
+  },
+  "results_brownian/joint_iwae_20261013/wake/model.pt": {
+    "sha256": "94c6482c3e8ee5658d94d07e48d0d91e86fda5ff62fd680b9e9a66a0a4176e1f"
+  },
+  "results_brownian/alpha_priority_20261013/priority/model.pt": {
+    "sha256": "b3c61654538764475e632957fc783ac632568e0938e30a35d19e682fdba056ac"
+  },
+  "results_brownian/alpha_priority_20261013/confirmation/test_data.npz": {
+    "sha256": "2894e09ecf2347521943e398682459ea61040259862bcbd65a3452906012f4d7"
+  },
+  "results_brownian/alpha_priority_20261013/confirmation/metrics.json": {
+    "sha256": "03be8dd49488f9c1ffa858d6a9952572a28410cd066337ff50f63e8452bfc9cc"
+  },
+  "results_brownian/alpha_priority_20261013/confirmation/paired_comparisons.json": {
+    "sha256": "968d39dceca539d7ce6d2394009ec17a2b0940cd815d8f6a550048d3051763b8"
+  },
+  "results_brownian/alpha_priority_20261013/confirmation/decision.json": {
+    "sha256": "4a2767716a6414a2bc256d091ca259f7c80af5f89896071bec3936801ca8a374"
+  },
+  "results_brownian/alpha_priority_20261013/confirmation/reproduction/predictions.npz": {
+    "sha256": "f0232d226eb91e0adbf7b46066eb5c6209a621e84c3abd31760c9a928ec8ebf8"
+  },
+  "results_brownian/beta_shapes_20261014/test_data.npz": {
+    "sha256": "f1e59def56672714a9803368f52e82f91cecded44427424ba68f09f2bd6c8ca5"
+  },
+  "results_brownian/beta_shapes_20261014/predictions.npz": {
+    "sha256": "240c27495e1f993ed6941a1fdc8e3d862cff27ece32d6e84f52990e667b1866c"
+  },
+  "results_brownian/beta_shapes_20261014/metrics.json": {
+    "sha256": "ba6761c817a85b372d8b887b9f1feee226d12dda73426f6ae7ffed229a3d3e99"
+  },
+  "reference/current_first32_predictions.npz": {
+    "sha256": "d927d7c6609f28cea3909b994e6d01f926464d6c7f8480c298f1bed405e8d99a"
+  },
+  "reference/priority_first32_predictions.npz": {
+    "sha256": "f37526e29fda92cbbbd45ae2e50a219dea065c031a4010278e3d40af5ef23e5d"
+  },
+  "reference/prediction_fingerprints.json": {
+    "sha256": "19bee5cdbd4b3c8b92ce7cbc7aa66e7785dd4435856ef53e03ca1a9f667b3915"
+  }
+}

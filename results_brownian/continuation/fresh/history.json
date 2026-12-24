@@ -1,0 +1,80 @@
+[
+  {
+    "epoch": 1,
+    "train_negative_elbo": 426.72807788848877,
+    "validation_negative_elbo": 429.7266082763672,
+    "seconds": 1.4947168827056885
+  },
+  {
+    "epoch": 11,
+    "train_negative_elbo": 420.177640914917,
+    "validation_negative_elbo": 426.70658111572266,
+    "seconds": 14.989727973937988
+  },
+  {
+    "epoch": 21,
+    "train_negative_elbo": 414.06392192840576,
+    "validation_negative_elbo": 425.84246826171875,
+    "seconds": 28.235576152801514
+  },
+  {
+    "epoch": 31,
+    "train_negative_elbo": 412.7628917694092,
+    "validation_negative_elbo": 425.42215728759766,
+    "seconds": 41.70877695083618
+  },
+  {
+    "epoch": 41,
+    "train_negative_elbo": 415.3568477630615,
+    "validation_negative_elbo": 423.6664505004883,
+    "seconds": 55.354676961898804
+  },
+  {
+    "epoch": 51,
+    "train_negative_elbo": 411.9351110458374,
+    "validation_negative_elbo": 424.297119140625,
+    "seconds": 69.05384993553162
+  },
+  {
+    "epoch": 61,
+    "train_negative_elbo": 414.1417999267578,
+    "validation_negative_elbo": 422.3509750366211,
+    "seconds": 83.04840302467346
+  },
+  {
+    "epoch": 71,
+    "train_negative_elbo": 411.66598415374756,
+    "validation_negative_elbo": 421.37322998046875,
+    "seconds": 96.73125004768372
+  },
+  {
+    "epoch": 81,
+    "train_negative_elbo": 414.1844120025635,
+    "validation_negative_elbo": 421.8550796508789,
+    "seconds": 110.29296398162842
+  },
+  {
+    "epoch": 91,
+    "train_negative_elbo": 414.9430322647095,
+    "validation_negative_elbo": 419.73450469970703,
+    "seconds": 123.67241978645325
+  },
+  {
+    "epoch": 101,
+    "train_negative_elbo": 411.3314485549927,
+    "validation_negative_elbo": 419.5937042236328,
+    "seconds": 137.44827818870544
+  },
+  {
+    "epoch": 111,
+    "train_negative_elbo": 411.35074615478516,
+    "validation_negative_elbo": 419.27832794189453,
+    "seconds": 151.03958106040955
+  },
+  {
+    "epoch": 120,
+    "train_negative_elbo": 411.34343910217285,
+    "validation_negative_elbo": 419.52528381347656,
+    "seconds": 163.6062788963318
+  }
+]

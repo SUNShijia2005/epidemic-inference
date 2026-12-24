@@ -1,0 +1,33 @@
+{
+  "architecture": "joint_alpha_coupled",
+  "unknowns": [
+    "beta_0:119",
+    "alpha"
+  ],
+  "alpha_prior": "log(alpha) ~ N(log(0.2),0.2^2); one unknown constant per epidemic",
+  "beta_prior": "same Brownian log beta as previous",
+  "fixed": {
+    "rho": 0.1,
+    "k": 10,
+    "population": 100000,
+    "I0": 20,
+    "sigma_beta": 0.05
+  },
+  "posterior": "joint Gaussian with centered alpha-beta shear of rank24 precision base; exact Gaussian KL",
+  "epochs": 60,
+  "train_per_epoch": 2048,
+  "train_seeds": [
+    185000,
+    185059
+  ],
+  "validation_seed": 186001,
+  "validation_size": 512,
+  "test_seed": 186003,
+  "test_size": 2048,
+  "objective": "ordinary observation ELBO only",
+  "truth_labels": false,
+  "MCMC_teacher": false,
+  "calibration": false,
+  "inference": "one forward, no per-case optimization",
+  "warm_start": "previous joint encoder; add a determinant-one alpha-beta posterior shear"
+}

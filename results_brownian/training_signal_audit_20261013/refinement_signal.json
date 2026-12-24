@@ -1,0 +1,30 @@
+{
+  "eight_step_teacher_elbo_gain": {
+    "mean_gain": 0.029111862182617188,
+    "paired_mc_se": 0.002567195418195181
+  },
+  "distillation_gradient": {
+    "32": {
+      "median_norm": 123.71132278442383,
+      "median_pair_cosine": 0.9589985311031342,
+      "noise_to_mean_squared_norm": 0.05210322514176369
+    },
+    "256": {
+      "median_norm": 119.49333190917969,
+      "median_pair_cosine": 0.9947043657302856,
+      "noise_to_mean_squared_norm": 0.007685429882258177
+    }
+  },
+  "limits": "One fixed new32-case batch; diagnostic, not proof of the general failure cause. No source weights changed.",
+  "combined_objective_signal": {
+    "elbo_gradient_norm": 26.944263458251953,
+    "distillation_gradient_norm": 115.22679138183594,
+    "distillation_to_elbo_norm_ratio": 4.276486873626709,
+    "gradient_cosine": 0.7416086196899414,
+    "combined_clip_multiplier": 0.0733126699924469
+  },
+  "same_batch_256_step_teacher_elbo_gain": {
+    "mean_gain": 0.39759063720703125,
+    "paired_mc_se": 0.0033277987018360284
+  }
+}

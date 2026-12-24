@@ -1,0 +1,15 @@
+{
+  "case_seed": 107001,
+  "cases": 20,
+  "chains": 4,
+  "warmup": 1000,
+  "draws": 2000,
+  "seed": 107,
+  "target": "NB observation likelihood times standard normal Brownian increments",
+  "truth_for_sampling": false,
+  "calibration_used": false,
+  "preconditioner": "frozen uncalibrated VAE precision",
+  "diagnostics": "all log-beta, w and log target; rank folded split Rhat<1.01, bulk/tail ESS>=400, zero divergences",
+  "checkpoint_sha256": "893953bff06a26e4deeb269fda850ec0bdc4020f1efc5b5f494c4211407bceb8",
+  "observation_sha256": "0ab21ef8bf623759f3b77a99a46640b3a632e104b06aa311f5338449ad84fc6b"
+}

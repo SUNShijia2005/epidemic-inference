@@ -1,0 +1,16 @@
+{
+  "winner": "joint",
+  "scores": {
+    "original": 333.35840225219727,
+    "heads": 333.31558990478516,
+    "joint": 333.161940574646
+  },
+  "hashes": {
+    "original": "07c31fc6606c4a8cc264dcd2fe501e8994679cc44129d42b0b2f730e12276bf2",
+    "heads": "937b636b73f599fa87a534186f7e73fedad3c8305d384d741a9db378785ed65c",
+    "joint": "3d59e66ec58144cb3cf0fa20d0c2f14fbf8001df7343a24a193bb2e142b0b98f"
+  },
+  "test_generated": false,
+  "test_seed": 630001,
+  "size": 2048
+}

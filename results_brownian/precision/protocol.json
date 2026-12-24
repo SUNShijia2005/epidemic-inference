@@ -1,0 +1,18 @@
+{
+  "epochs": 100,
+  "train_per_epoch": 1024,
+  "fresh_seeds": [
+    95000,
+    95099
+  ],
+  "validation_seed": 96001,
+  "test_seed": 96003,
+  "test_size": 1024,
+  "model_seed": 93,
+  "draws": 8,
+  "batch_size": 32,
+  "objective": "ordinary observation ELBO, no truth supervision or interval rescaling",
+  "posterior": "Gaussian in whitened Brownian increments; precision I+UU.T, rank24",
+  "mean": "frozen old encoder mean plus trainable residual",
+  "selection": "validation negative ELBO only"
+}

@@ -1,0 +1,40 @@
+{
+  "validation_scores": {
+    "current": 326.52362632751465,
+    "ordinary": 326.5279722213745,
+    "iwae": 326.5054874420166,
+    "wake": 326.50371170043945
+  },
+  "winner": "wake",
+  "hashes": {
+    "current": "195d7cfccdb43f1ea028e85b0e42415a6899df9a0e4141ac8d0e5d9b19243e27",
+    "ordinary": "f0e558c90626a9fb1f39229c31c85562fd80f1c52b9449ed54abb009dfb07905",
+    "iwae": "4c4827b26cc3164f9f1d9e5cb8fb047821e51bb00097bca2943770caa3ad35bb",
+    "wake": "94c6482c3e8ee5658d94d07e48d0d91e86fda5ff62fd680b9e9a66a0a4176e1f"
+  },
+  "importance_diagnostics_training_validation_only": {
+    "current": {
+      "median_ess": 154.5301055908203,
+      "p10_ess": 35.96296310424805,
+      "min_ess": 1.922683835029602
+    },
+    "ordinary": {
+      "median_ess": 139.34213256835938,
+      "p10_ess": 34.231468200683594,
+      "min_ess": 2.0949246883392334
+    },
+    "iwae": {
+      "median_ess": 158.02066040039062,
+      "p10_ess": 65.05821990966797,
+      "min_ess": 7.925105094909668
+    },
+    "wake": {
+      "median_ess": 175.31173706054688,
+      "p10_ess": 65.3960189819336,
+      "min_ess": 2.6289303302764893
+    }
+  },
+  "test_generated": true,
+  "test_seed": 1430001,
+  "test_size": 2048
+}
