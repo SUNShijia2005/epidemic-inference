@@ -1,0 +1,5 @@
+10-day totals: gradient, worst relative error 4.4e-07
+  30 outbreaks: exact log-likelihood changes sd 5.28; error of the matched NB: rms 0.0221, max 0.0884
+5-day totals: gradient, worst relative error 9.4e-07
+  37 outbreaks: exact log-likelihood changes sd 3.47; error of the matched NB: rms 0.0091, max 0.0268
+PASS

@@ -1,0 +1,21 @@
+{
+  "written_before_running": true,
+  "sigmas": [
+    ".01",
+    ".02",
+    ".05",
+    ".1",
+    ".2"
+  ],
+  "cases": 64,
+  "latent_seed": 1620001,
+  "noise_seed": 1620002,
+  "chains": 4,
+  "warmup": 1000,
+  "draws": 1500,
+  "step_scale": 0.5,
+  "chain_seed": 1620101,
+  "gate": "Rhat<1.01, bulk/tail ESS>=400, no divergences",
+  "if_not_converged": "rerun failed cases with step scale 0.125 and 6000 draws",
+  "quantity": "root-mean-square posterior SD of the standardised log alpha, relative to its prior SD of 1; compared with the exact noise-free value on the same 64 outbreaks"
+}

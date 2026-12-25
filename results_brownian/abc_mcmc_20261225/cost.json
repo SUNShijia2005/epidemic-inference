@@ -1,0 +1,93 @@
+{
+ "machine": "Intel(R) Xeon(R) Processor @ 2.60GHz",
+ "timed_outbreaks": [
+  43,
+  1685,
+  5709,
+  7036,
+  7881,
+  8397,
+  9136,
+  9851
+ ],
+ "methods": {
+  "vae913": {
+   "seconds_per_outbreak": 0.04747991600015666,
+   "seconds_range": [
+    0.046965446999820415,
+    0.04903564599953825
+   ],
+   "encoder_only_seconds": 0.003983277500083204,
+   "batch_256_seconds": 12.827960119997442,
+   "start_seconds": 2.770874020003248,
+   "peak_mb": 609.21484375,
+   "peak_mb_batches_of_16": 1024.73046875,
+   "independent_draws": 4000,
+   "training_seconds": 2597.744684934616,
+   "training_seconds_five_seeds": 14365.761991977692,
+   "training_simulated_outbreaks": 430080,
+   "training_likelihood_evaluations": 12779520
+  },
+  "hmc": {
+   "seconds_per_outbreak": 12.596135237501585,
+   "seconds_range": [
+    12.514588101999834,
+    12.836664278998796
+   ],
+   "peak_mb": 6.671875,
+   "alpha_ess_per_second": 337.80625921690074,
+   "worst_ess_per_second": 162.80925953804513,
+   "seconds_for_worst_ess_400": 2.4568627185883636,
+   "gradient_evaluations": 560000,
+   "preconditioner_seconds": 0.10351407587495487,
+   "outbreaks_until_vae_is_cheaper": {
+    "one_seed": 207.01378899805496,
+    "five_seeds": 1144.804891354594
+   }
+  },
+  "S_h1.5": {
+   "seconds_per_outbreak": 19.317384764999588,
+   "seconds_range": [
+    18.04090898999857,
+    19.720953464006016
+   ],
+   "peak_mb": 88.3046875,
+   "alpha_ess_per_second": 193.00020866698404,
+   "worst_ess_per_second": 148.27115219636056,
+   "seconds_for_worst_ess_400": 2.697760110950418,
+   "simulated_outbreaks": 2158747.0,
+   "outbreaks_until_vae_is_cheaper": {
+    "one_seed": 134.80838153020258,
+    "five_seeds": 745.5024871450581
+   }
+  },
+  "S_h1": {
+   "seconds_per_outbreak": 30.206580190497334,
+   "seconds_range": [
+    27.19279266599915,
+    32.7223351260036
+   ],
+   "peak_mb": 88.3125,
+   "alpha_ess_per_second": 68.18680815828243,
+   "worst_ess_per_second": 24.613429311930574,
+   "seconds_for_worst_ess_400": 16.251290908338106,
+   "simulated_outbreaks": 4030464.5
+  },
+  "F_h0.5": {
+   "seconds_per_outbreak": 39.478672368502885,
+   "seconds_range": [
+    39.3663691460024,
+    39.68508523699711
+   ],
+   "peak_mb": 88.25,
+   "alpha_ess_per_second": 86.76563374305017,
+   "worst_ess_per_second": 60.71134261535897,
+   "seconds_for_worst_ess_400": 6.588554671475945,
+   "simulated_outbreaks": 14145536.0,
+   "outbreaks_until_vae_is_cheaper": {
+    "one_seed": 65.88044954673278,
+    "five_seeds": 364.32481744705353
+   }
+  }
+ }
+}

@@ -1,0 +1,15 @@
+exp   max relative error 2.2e-16
+expm1 max relative error 4.4e-16
+log   max absolute error 2.2e-16
+mean curve, max relative difference to joint_rk4.py: 4.0e-14
+normals: KS p = 0.244, mean -0.0012, sd 1.0000, kurtosis -0.0033
+lane independence, max |corr| between lanes: 0.0047
+NB mu=1e-06    mean 2e-06, var 2e-06 (exact 1e-06), chi-square p = 0.999, cells 1
+NB mu=0.05     mean 0.049968, var 0.050166 (exact 0.05025), chi-square p = 0.433, cells 3
+NB mu=1        mean 0.99986, var 1.0994 (exact 1.1), chi-square p = 0.918, cells 6
+NB mu=7.3      mean 7.2976, var 12.631 (exact 12.629), chi-square p = 0.911, cells 17
+NB mu=60       mean 59.989, var 420.01 (exact 420), chi-square p = 0.341, cells 56
+NB mu=900      mean 899.83, var 81898 (exact 81900), chi-square p = 0.349, cells 59
+NB mu=5000     mean 4999.1, var 2.5049e+06 (exact 2.505e+06), chi-square p = 0.305, cells 59
+per outbreak: curve 5.42 us, curve + counts 9.34 us
+PASS

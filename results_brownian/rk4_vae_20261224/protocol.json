@@ -1,0 +1,48 @@
+{
+  "written_before": "any final training, test data or HMC run",
+  "generative_model": "joint_rk4.py: priors and observation model unchanged, accurate SIR integrator",
+  "pilots": "pilot_warm (seed 900) and pilot_scratch (seed 901) set the budget using validation only; they are not final models",
+  "final_models": {
+    "seeds": [
+      911,
+      912,
+      913,
+      914,
+      915
+    ],
+    "recipe": "train_rk4_vae.py scratch --elbo-epochs 300 --wake-epochs 120",
+    "why_not_longer": "pilot validation had flattened to within 0.02 nats"
+  },
+  "main_model": "the seed with the lowest counts-only validation bound; all five are always reported",
+  "test": {
+    "n": 4096,
+    "seed": 1600001,
+    "opened": "once, after hashes are recorded"
+  },
+  "questions": {
+    "Q1_stability": "SD and range over seeds of alpha RMSE and beta RMSE; compared with the earlier single-seed 1.23% alpha-priority gain",
+    "Q2_vs_old": "main model versus the old default wake checkpoint on the same accurate-integrator test cases, paired bootstrap. Non-inferior if the upper 95% bound of the RMSE ratio is < 1.01 for both alpha and beta",
+    "Q3_gap_to_exact": "achievable RMSE reduction 1-sqrt(V/(V+D)) against HMC for every seed, as in reference_ceiling_20261224"
+  },
+  "secondary": [
+    "90% coverage of alpha, daily beta, daily R=beta/alpha",
+    "equal-weight mixture of the five posteriors (exploratory)"
+  ],
+  "hmc": {
+    "n": 256,
+    "data_seed": 1610001,
+    "chains": 4,
+    "warmup": 1000,
+    "draws": 1500,
+    "step_scale": 0.25,
+    "chain_seed": 1610101,
+    "gate": "Rhat<1.01, bulk/tail ESS>=400, no divergences",
+    "if_not_converged": "rerun those cases with step scale 0.125 and 6000 draws; report with and without any that still fail",
+    "why_shorter": "the 1500+3000 run had minimum ESS 2861, far above the gate"
+  },
+  "bootstrap": {
+    "resamples": 5000,
+    "seed": 1600002,
+    "unit": "outbreak"
+  }
+}

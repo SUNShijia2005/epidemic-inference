@@ -1,0 +1,59 @@
+{
+  "written_before": "any misspecified data were given to any model",
+  "models": "the five frozen rk4 VAEs (seeds 911-915); main model as chosen in rk4_vae_20261224/selection.json",
+  "scenarios": [
+    "baseline",
+    "reporting_5pct",
+    "reporting_20pct",
+    "delay_mean_3d",
+    "delay_mean_7d",
+    "dispersion_3",
+    "dispersion_30",
+    "I0_5",
+    "I0_100",
+    "population_50k",
+    "population_200k",
+    "weekend_dip",
+    "SEIR_latent_2d",
+    "stochastic_SIR",
+    "beta_drop",
+    "beta_jump"
+  ],
+  "definition": "src/misspecification.py; one assumption broken at a time; same latent draws in every scenario",
+  "n_per_scenario": 512,
+  "seed": 1630001,
+  "cases": "all kept, including stochastic outbreaks that die out",
+  "draws_per_posterior": 2000,
+  "metrics": "alpha bias, RMSE, 90% coverage; daily beta RMSE, coverage; daily R=beta/alpha RMSE, coverage; paired RMSE ratio to baseline with 95% bootstrap interval over outbreaks",
+  "labels_main_model": {
+    "usable": "coverage of alpha, beta and R all >= 85%",
+    "unreliable": "any of the three < 75%",
+    "affected": "otherwise"
+  },
+  "can_we_notice_from_counts": {
+    "method": "posterior predictive check, main model, 500 draws, realised discrepancies on Pearson residuals r=(y-m)/sqrt(m+m^2/10)",
+    "dispersion": "sum r^2, flagged if p<.025 or p>.975",
+    "autocorrelation": "sum r_t r_{t+1}, flagged if p<.025 or p>.975",
+    "weekly": "between-weekday sum of squares of mean r, flagged if p<.05",
+    "false_alarm_rate": "flag rate in baseline"
+  },
+  "model_error_or_VAE_error": {
+    "scenarios": [
+      "baseline",
+      "reporting_20pct",
+      "delay_mean_7d",
+      "dispersion_3",
+      "I0_100",
+      "weekend_dip",
+      "SEIR_latent_2d",
+      "beta_drop"
+    ],
+    "cases": "first 24 of each",
+    "hmc": "same (wrong) model, 4 chains, 1000+1500, step scale .25, seed 1630101, usual gate; failed cases rerun at 0.125 with 6000 draws",
+    "quantity": "root-mean-square of (VAE mean - HMC mean)/HMC SD versus (HMC mean - truth)/HMC SD for alpha and for daily beta"
+  },
+  "bootstrap": {
+    "resamples": 5000,
+    "seed": 1630002
+  }
+}

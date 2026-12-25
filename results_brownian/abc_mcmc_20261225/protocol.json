@@ -1,0 +1,171 @@
+{
+  "written_before": "any ABC run on the 256 formal outbreaks",
+  "question": "accuracy, uncertainty, shrinkage of alpha towards its prior, distance from the exact posterior and cost of VAE, HMC and ABC-MCMC on the same outbreaks",
+  "model": "joint_rk4.py unchanged: alpha prior, Brownian log beta, one RK4 step per day, 10% reporting, negative binomial kappa=10",
+  "data": {
+    "outbreaks": 256,
+    "seed": 1610001,
+    "file": "rk4_vae_20261224/hmc/observations.npy",
+    "sha256": "58436f4bd49b566b7fdc0872bf3b3704f2e989bc2966b9aec7b9e8f6cf09b960",
+    "history": "made and used in phase 2 for the VAE-HMC comparison; never used to choose any ABC setting"
+  },
+  "information": "inference sees observed counts only; true parameters are opened in the compare stage only",
+  "abc": {
+    "summaries": "twelve ten-day totals on the variance-stabilising scale of their own reporting noise",
+    "distance": "Euclidean on that scale",
+    "tolerance": "h in units of the reporting noise; ball radius h*sqrt(14) for the standard kernel, Gaussian SD h for the factorised kernel",
+    "standard": "one simulated data set per proposal, accepted only inside the ball (Marjoram et al. 2003)",
+    "factorised": "M simulated data sets per proposal, average Gaussian kernel per ten-day total, product over totals (pseudo-marginal)",
+    "adjusted": "standard draws after linear regression adjustment (Beaumont et al. 2002)",
+    "proposal": "gpCN in the at most 12 directions that move the summaries, pCN elsewhere; learned from simulations and counts in burn-in, then frozen",
+    "chains": 8
+  },
+  "pilot": {
+    "data": "32 new outbreaks, seed 1640001",
+    "rule": "main tolerance = smallest on the grid at which at least 90% of the pilot outbreaks pass the convergence gate that HMC has to pass; decided from counts, Rhat, ESS and time, truth never opened",
+    "results": "pilot/README.md"
+  },
+  "configurations": {
+    "S_h1.5": {
+      "kernel": 0,
+      "h": 1.5,
+      "burn": 60000,
+      "iters": 300000,
+      "L": 10,
+      "proposal": 2,
+      "keep": 500,
+      "seed": 1650100
+    },
+    "S_h1": {
+      "kernel": 0,
+      "h": 1.0,
+      "burn": 100000,
+      "iters": 600000,
+      "L": 10,
+      "proposal": 2,
+      "keep": 500,
+      "seed": 1650101
+    },
+    "S_h2": {
+      "kernel": 0,
+      "h": 2.0,
+      "burn": 60000,
+      "iters": 100000,
+      "L": 10,
+      "proposal": 2,
+      "keep": 500,
+      "seed": 1650102
+    },
+    "S_h3": {
+      "kernel": 0,
+      "h": 3.0,
+      "burn": 60000,
+      "iters": 100000,
+      "L": 10,
+      "proposal": 2,
+      "keep": 500,
+      "seed": 1650103
+    },
+    "F_h0.5": {
+      "kernel": 1,
+      "h": 0.5,
+      "M": 16,
+      "burn": 10000,
+      "iters": 100000,
+      "L": 10,
+      "proposal": 2,
+      "keep": 500,
+      "seed": 1650104
+    },
+    "F_h1": {
+      "kernel": 1,
+      "h": 1.0,
+      "M": 8,
+      "burn": 10000,
+      "iters": 40000,
+      "L": 10,
+      "proposal": 2,
+      "keep": 500,
+      "seed": 1650105
+    },
+    "F_h0.25": {
+      "kernel": 1,
+      "h": 0.25,
+      "M": 32,
+      "burn": 10000,
+      "iters": 40000,
+      "L": 10,
+      "proposal": 2,
+      "keep": 500,
+      "seed": 1650106
+    }
+  },
+  "main": {
+    "standard": "S_h1.5",
+    "improved": "F_h0.5"
+  },
+  "sensitivity": {
+    "standard": [
+      "S_h3",
+      "S_h2",
+      "S_h1.5",
+      "S_h1"
+    ],
+    "factorised": [
+      "F_h1",
+      "F_h0.5",
+      "F_h0.25"
+    ]
+  },
+  "hmc_totals": {
+    "what": "HMC on the ten-day totals only: the ABC posterior at tolerance zero",
+    "chains": 4,
+    "warmup": 1000,
+    "draws": 1500,
+    "step_scale": 0.25,
+    "seed": 1650201
+  },
+  "hmc_laplace": {
+    "what": "daily-count HMC repeated on outbreaks 0-63 with a preconditioner that owes nothing to a VAE",
+    "chains": 4,
+    "warmup": 1000,
+    "draws": 1500,
+    "step_scale": 0.25,
+    "seed": 1650202,
+    "outbreaks": 64
+  },
+  "gate": "max Rhat<1.01 and min bulk/tail ESS>=400 over 121 latent coordinates, 120 log beta and 120 log R; relaxed level Rhat<1.05 and ESS>=100 also reported",
+  "budget": "fixed; no reruns for ABC. Outbreaks that fail stay in every table and are counted; results on outbreaks where all methods passed are given as a check",
+  "hmc_not_converged": "rerun with step scale 0.125 and 6000 draws",
+  "vae": {
+    "main_seed": 913,
+    "others": "range over seeds 911-915",
+    "draws": 4000
+  },
+  "metrics": [
+    "RMSE, MAE, bias, correlation, CRPS of alpha, beta(t), R(t)",
+    "coverage of central 50, 80, 90, 95% intervals, width of 90%",
+    "log alpha: slope of estimate on truth = r^2 / slope of truth on estimate; posterior/prior variance",
+    "mean shift in posterior SDs, SD ratio, 1-Wasserstein to daily HMC and to totals-only HMC",
+    "acceptance, Rhat, ESS, simulations, seconds, memory"
+  ],
+  "bootstrap": {
+    "resamples": 5000,
+    "seed": 1650001,
+    "unit": "outbreak"
+  },
+  "examples": "six outbreaks at evenly spaced ranks (22nd to 235th) of total reports",
+  "timed_configurations": [
+    "S_h1.5",
+    "S_h1",
+    "F_h0.5"
+  ],
+  "timing": "eight outbreaks at evenly spaced ranks, one core, nothing else running",
+  "code_sha256": {
+    "abc_mcmc.cpp": "024df1d563a7a18acfe584d2d49a5555469d6d8c70a8354945ee88989fcf5eb7",
+    "abc_model.hpp": "61fd85e0e8857e690a5d9e29578735380f5da72d29b3421ffd8b141d65f6cce6",
+    "abc_simd.hpp": "8ec97e53e887bb39248d4fe535f8c24ebc8713d055ad01da86d40990cdce3c9f",
+    "joint_core_rk4_totals.cpp": "677238d6e1e66a43899f60a02ba57b74f16de041026e1c0d2c266d220bba867f",
+    "joint_hmc_rk4_totals.cpp": "51138520cbea057254c9702692664a5ba958b55294127fe98072f4aed930b65a"
+  }
+}

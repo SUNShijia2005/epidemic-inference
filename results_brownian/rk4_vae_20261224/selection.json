@@ -1,0 +1,18 @@
+{
+  "validation": {
+    "seed911": 325.3098020553589,
+    "seed912": 325.306517124176,
+    "seed913": 325.302707195282,
+    "seed914": 325.3171982765198,
+    "seed915": 325.31467628479004
+  },
+  "main_model": "seed913",
+  "sha256": {
+    "seed911": "d4914b223b5882fef8b2a97316ce6f28fff278687f3b517c609f9df0b4568223",
+    "seed912": "1011e300062e125806a07fe142230df47f1f0c09a7aee886b58af660739c0e91",
+    "seed913": "67e0be476f7881f6e1db23d7a1d994dd6dd68b0b624ccec2ba57bcbba5963d6e",
+    "seed914": "f0bd05f61de3ff9f79082ee76c976219b520cb453e36d4b9dce61e5ee6d0b6e4",
+    "seed915": "25bde15b6828d8ba17b24e320856ec602233a8eb3a33464a4093fd0f1042cc09"
+  },
+  "test_generated": false
+}

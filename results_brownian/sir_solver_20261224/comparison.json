@@ -1,0 +1,126 @@
+{
+  "seed": 1570001,
+  "prior_draws": 4096,
+  "stress_draws": 4096,
+  "reference_vs_dop853_max": 4.145516077081605e-12,
+  "solvers": {
+    "euler_2": {
+      "rhs_per_day": 2,
+      "curve_error_mean": 0.12172825193394765,
+      "curve_error_max": 0.45299812929683336,
+      "loglik_error_median": 5.084656578046946,
+      "loglik_error_max": 48.82017583219266,
+      "valid_including_stress": true,
+      "passes": false
+    },
+    "euler_4": {
+      "rhs_per_day": 4,
+      "curve_error_mean": 0.06128032523448469,
+      "curve_error_max": 0.23566082289561413,
+      "loglik_error_median": 1.297875822820373,
+      "loglik_error_max": 16.686793645724293,
+      "valid_including_stress": true,
+      "passes": false
+    },
+    "euler_8": {
+      "rhs_per_day": 8,
+      "curve_error_mean": 0.030714757481325294,
+      "curve_error_max": 0.11721775143622987,
+      "loglik_error_median": 0.4719330823939174,
+      "loglik_error_max": 6.53435533256129,
+      "valid_including_stress": true,
+      "passes": false
+    },
+    "euler_16": {
+      "rhs_per_day": 16,
+      "curve_error_mean": 0.015371645904933322,
+      "curve_error_max": 0.058053882095927635,
+      "loglik_error_median": 0.22543649836217128,
+      "loglik_error_max": 2.827103603509869,
+      "valid_including_stress": true,
+      "passes": false
+    },
+    "euler_64": {
+      "rhs_per_day": 64,
+      "curve_error_mean": 0.003845339503632583,
+      "curve_error_max": 0.014381002164593471,
+      "loglik_error_median": 0.05331470117459958,
+      "loglik_error_max": 0.6287124880086026,
+      "valid_including_stress": true,
+      "passes": false
+    },
+    "rk4_1": {
+      "rhs_per_day": 4,
+      "curve_error_mean": 6.755071283793878e-05,
+      "curve_error_max": 0.002003680004337409,
+      "loglik_error_median": 0.00028328876436489736,
+      "loglik_error_max": 0.04726961408846364,
+      "valid_including_stress": false,
+      "passes": false
+    },
+    "rk4_2": {
+      "rhs_per_day": 8,
+      "curve_error_mean": 4.876991447601525e-06,
+      "curve_error_max": 0.00015638481003027988,
+      "loglik_error_median": 1.9059463369330842e-05,
+      "loglik_error_max": 0.003624036139342479,
+      "valid_including_stress": true,
+      "passes": true
+    },
+    "rk4_4": {
+      "rhs_per_day": 16,
+      "curve_error_mean": 3.2792581882119714e-07,
+      "curve_error_max": 1.0938632475016534e-05,
+      "loglik_error_median": 1.2351380576092197e-06,
+      "loglik_error_max": 0.00025137970300193047,
+      "valid_including_stress": true,
+      "passes": true
+    },
+    "log_midpoint_1": {
+      "rhs_per_day": 2,
+      "curve_error_mean": 0.0031150283115733753,
+      "curve_error_max": 0.02790320613295071,
+      "loglik_error_median": 0.040321286443969484,
+      "loglik_error_max": 1.2898634953045587,
+      "valid_including_stress": true,
+      "passes": false
+    },
+    "log_midpoint_2": {
+      "rhs_per_day": 4,
+      "curve_error_mean": 0.0007850683972307117,
+      "curve_error_max": 0.007173063798797288,
+      "loglik_error_median": 0.010078859676042384,
+      "loglik_error_max": 0.2782479263447897,
+      "valid_including_stress": true,
+      "passes": false
+    },
+    "log_midpoint_4": {
+      "rhs_per_day": 8,
+      "curve_error_mean": 0.00019701272672927386,
+      "curve_error_max": 0.0018132331702192413,
+      "loglik_error_median": 0.0024653207109679443,
+      "loglik_error_max": 0.06598061276613976,
+      "valid_including_stress": true,
+      "passes": true
+    },
+    "log_rk4_1": {
+      "rhs_per_day": 4,
+      "curve_error_mean": 6.396628679047783e-06,
+      "curve_error_max": 0.0003460969055401323,
+      "loglik_error_median": 1.7531517528368568e-05,
+      "loglik_error_max": 0.006660951597666553,
+      "valid_including_stress": true,
+      "passes": true
+    },
+    "log_rk4_2": {
+      "rhs_per_day": 8,
+      "curve_error_mean": 3.989105257378341e-07,
+      "curve_error_max": 2.165416286881463e-05,
+      "loglik_error_median": 1.093719532718751e-06,
+      "loglik_error_max": 0.00040685549535623977,
+      "valid_including_stress": true,
+      "passes": true
+    }
+  },
+  "chosen": "log_rk4_1"
+}

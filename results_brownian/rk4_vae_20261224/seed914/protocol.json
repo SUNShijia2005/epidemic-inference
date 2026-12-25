@@ -1,0 +1,36 @@
+{
+  "mode": "scratch",
+  "seed": 914,
+  "phases": [
+    {
+      "objective": "elbo",
+      "epochs": 300,
+      "draws": 16,
+      "lr": 0.001,
+      "base_factor": 1.0,
+      "floor": 0.02,
+      "warmup": 200,
+      "validate_every": 20
+    },
+    {
+      "objective": "wake",
+      "epochs": 120,
+      "draws": 64,
+      "lr": 0.0002,
+      "base_factor": 1.0,
+      "floor": 0.02,
+      "validate_every": 10
+    }
+  ],
+  "cases_per_epoch": 1024,
+  "batch": 64,
+  "validation": {
+    "seed": 1590001,
+    "n": 512,
+    "draws": 128
+  },
+  "selection": "minimum counts-only validation bound",
+  "labels": false,
+  "teacher": false,
+  "calibration": false
+}

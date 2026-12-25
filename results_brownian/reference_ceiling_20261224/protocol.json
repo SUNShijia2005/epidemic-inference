@@ -1,0 +1,55 @@
+{
+  "question": "Of the VAE posterior-mean error in alpha, how much is removable by exact inference under the same model?",
+  "written_before_data": true,
+  "cases": 256,
+  "simulation_seed": 1560001,
+  "case_selection": "all cases kept, none replaced",
+  "frozen_models": {
+    "wake": {
+      "path": "results_brownian/joint_iwae_20261013/wake/model.pt",
+      "sha256": "94c6482c3e8ee5658d94d07e48d0d91e86fda5ff62fd680b9e9a66a0a4176e1f"
+    },
+    "alpha_priority": {
+      "path": "results_brownian/alpha_priority_20261013/priority/model.pt",
+      "sha256": "b3c61654538764475e632957fc783ac632568e0938e30a35d19e682fdba056ac"
+    }
+  },
+  "reference": {
+    "target": "unchanged prior x SIR negative-binomial likelihood, 121 latents",
+    "sampler": "src/joint_hmc.cpp",
+    "chains": 4,
+    "warmup": 1500,
+    "draws": 3000,
+    "production_step_scale": 0.25,
+    "seed": 1560101,
+    "preconditioner": "results_brownian/joint_alpha_curved/model.pt",
+    "preconditioner_sha256": "07c31fc6606c4a8cc264dcd2fe501e8994679cc44129d42b0b2f730e12276bf2",
+    "inputs": "counts only, truth never read"
+  },
+  "convergence": "same gate as 2026-10-12: rank/folded split Rhat<1.01, bulk and tail ESS>=400, zero divergences, all latents, log beta days, log(beta/alpha) days, log posterior",
+  "if_not_converged": "rerun only those cases with step scale 0.125 and 6000 draws; if still failing, report results with and without them",
+  "primary": {
+    "quantity": "achievable RMSE reduction for alpha = 1 - sqrt(V/(V+D))",
+    "V": "mean HMC posterior variance of alpha (error left under exact inference)",
+    "D": "mean squared difference between VAE and HMC posterior means of alpha",
+    "interval": "95% percentile bootstrap over outbreaks, 5000 resamples, seed 1560002",
+    "decision_wake": {
+      "upper bound < 10%": "mainly limited information: stop tuning the encoder for alpha",
+      "lower bound > 10%": "approximation matters: improve the encoder",
+      "otherwise": "undecided: report as such"
+    }
+  },
+  "secondary": [
+    "alpha RMSE, correlation, regression slope, 90% coverage for HMC and both VAEs on the same cases",
+    "same V/D decomposition for daily beta(t)",
+    "90% interval width ratio VAE/HMC",
+    "primary quantity by tertile of total cases and by peak day (1-40, 41-80, 81-120), descriptive only"
+  ],
+  "not_done": [
+    "training",
+    "calibration",
+    "model replacement",
+    "use of HMC as teacher"
+  ],
+  "limits": "simulated data from the same model; 2-step Euler SIR shared by simulator, HMC and VAE"
+}

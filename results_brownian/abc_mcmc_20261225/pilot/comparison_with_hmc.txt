@@ -1,0 +1,65 @@
+HMC daily: passed 32 /32, worst Rhat 1.0065, min ESS 1091
+HMC totals: passed 32
+exact given totals vs exact  alpha: shift 0.140 sd-ratio 1.019 W1 0.117 | beta: shift 0.174 sd-ratio 1.025 W1 0.125 | R shift 0.208 ratio 1.030
+
+F_h0.25: passed 19/32 | Rhat median 1.0058 max 1.055 | worst ESS median 745 min 32 | alpha ESS median 2130 min 129 | acceptance 21.62% (6.45-38.1) | 12.80 M sims | 33.3 s, max 48 s | inside True | 88 MB
+  vs exact (daily)           alpha: shift 0.143 sd-ratio 1.016 W1 0.120 | beta: shift 0.176 sd-ratio 1.027 W1 0.131 | R shift 0.211 ratio 1.037
+  vs exact given totals      alpha: shift 0.040 sd-ratio 1.002 W1 0.040 | beta: shift 0.035 sd-ratio 1.000 W1 0.034 | R shift 0.035 ratio 1.000
+   failed (case, Rhat, worst ESS, total reports): [(1, 1.024, 53, 7036), (3, 1.009, 372, 1271), (4, 1.021, 205, 6985), (5, 1.013, 165, 6241), (9, 1.011, 300, 3567), (11, 1.031, 95, 8279), (15, 1.011, 588, 3349), (16, 1.055, 31, 5718), (18, 1.012, 451, 7367), (20, 1.016, 179, 6292), (26, 1.013, 278, 6207), (29, 1.011, 578, 2974)]
+
+F_h0.5: passed 24/32 | Rhat median 1.0040 max 1.015 | worst ESS median 1680 min 229 | alpha ESS median 2554 min 586 | acceptance 26.06% (10.72-43.7) | 6.40 M sims | 18.7 s, max 30 s | inside True | 88 MB
+  vs exact (daily)           alpha: shift 0.170 sd-ratio 1.028 W1 0.143 | beta: shift 0.185 sd-ratio 1.035 W1 0.138 | R shift 0.228 ratio 1.065
+  vs exact given totals      alpha: shift 0.058 sd-ratio 1.016 W1 0.054 | beta: shift 0.053 sd-ratio 1.005 W1 0.045 | R shift 0.077 ratio 1.029
+   failed (case, Rhat, worst ESS, total reports): [(4, 1.01, 252, 6985), (6, 1.007, 382, 293), (11, 1.012, 267, 8279), (15, 1.008, 340, 3349), (16, 1.013, 307, 5718), (26, 1.011, 262, 6207), (29, 1.015, 228, 2974), (30, 1.013, 583, 7016)]
+
+F_h1: passed 30/32 | Rhat median 1.0033 max 1.010 | worst ESS median 2610 min 386 | alpha ESS median 3472 min 945 | acceptance 35.35% (22.99-52.9) | 3.20 M sims | 15.4 s, max 17 s | inside True | 88 MB
+  vs exact (daily)           alpha: shift 0.250 sd-ratio 1.060 W1 0.196 | beta: shift 0.243 sd-ratio 1.071 W1 0.176 | R shift 0.361 ratio 1.129
+  vs exact given totals      alpha: shift 0.162 sd-ratio 1.040 W1 0.134 | beta: shift 0.168 sd-ratio 1.036 W1 0.111 | R shift 0.279 ratio 1.097
+   failed (case, Rhat, worst ESS, total reports): [(0, 1.01, 412, 3249), (30, 1.006, 385, 7016)]
+
+S_h1.5: passed 30/32 | Rhat median 1.0032 max 1.012 | worst ESS median 2650 min 223 | alpha ESS median 3687 min 1443 | acceptance 18.82% (5.99-55.9) | 1.52 M sims | 21.1 s, max 29 s | inside True | 88 MB
+  vs exact (daily)           alpha: shift 0.391 sd-ratio 1.076 W1 0.313 | beta: shift 0.314 sd-ratio 1.101 W1 0.247 | R shift 0.517 ratio 1.238
+  vs exact given totals      alpha: shift 0.321 sd-ratio 1.062 W1 0.264 | beta: shift 0.255 sd-ratio 1.073 W1 0.206 | R shift 0.444 ratio 1.189
+  adjusted vs exact (daily)  alpha: shift 0.191 sd-ratio 1.032 W1 0.166 | beta: shift 0.212 sd-ratio 1.039 W1 0.170 | R shift 0.254 ratio 1.045
+  adjusted vs exact|totals   alpha: shift 0.115 sd-ratio 1.017 W1 0.098 | beta: shift 0.118 sd-ratio 1.021 W1 0.100 | R shift 0.136 ratio 1.012
+   failed (case, Rhat, worst ESS, total reports): [(11, 1.011, 668, 8279), (25, 1.012, 222, 1039)]
+
+S_h1: passed 19/32 | Rhat median 1.0064 max 1.078 | worst ESS median 710 min 18 | alpha ESS median 1805 min 81 | acceptance 3.59% (0.42-21.8) | 3.98 M sims | 44.5 s, max 54 s | inside True | 88 MB
+  vs exact (daily)           alpha: shift 0.285 sd-ratio 1.044 W1 0.221 | beta: shift 0.256 sd-ratio 1.058 W1 0.186 | R shift 0.383 ratio 1.131
+  vs exact given totals      alpha: shift 0.204 sd-ratio 1.034 W1 0.168 | beta: shift 0.183 sd-ratio 1.042 W1 0.126 | R shift 0.304 ratio 1.095
+  adjusted vs exact (daily)  alpha: shift 0.163 sd-ratio 1.012 W1 0.139 | beta: shift 0.192 sd-ratio 1.025 W1 0.150 | R shift 0.225 ratio 1.029
+  adjusted vs exact|totals   alpha: shift 0.073 sd-ratio 1.005 W1 0.062 | beta: shift 0.068 sd-ratio 1.006 W1 0.063 | R shift 0.070 ratio 1.003
+   failed (case, Rhat, worst ESS, total reports): [(0, 1.028, 82, 3249), (3, 1.015, 201, 1271), (4, 1.076, 46, 6985), (5, 1.012, 500, 6241), (11, 1.035, 143, 8279), (15, 1.011, 312, 3349), (16, 1.051, 31, 5718), (20, 1.022, 161, 6292), (21, 1.012, 289, 8874), (25, 1.009, 276, 1039), (26, 1.011, 570, 6207), (29, 1.035, 64, 2974)]
+src/brownian_mcmc.py:40: RuntimeWarning: invalid value encountered in divide
+  rho=1-(W[None]-acov.mean(0))/varplus[None];rho[0]=1
+
+S_h0.7: passed 6/32 | Rhat median 1.0713 max 1.514 | worst ESS median 57 min 9 | alpha ESS median 333 min 22 | acceptance 0.28% (0.02-4.6) | 3.79 M sims | 24.2 s, max 33 s | inside True | 88 MB
+  vs exact (daily)           alpha: shift 0.247 sd-ratio 1.035 W1 0.208 | beta: shift 0.243 sd-ratio 1.031 W1 0.182 | R shift 0.330 ratio 1.067
+  vs exact given totals      alpha: shift 0.166 sd-ratio 1.010 W1 0.142 | beta: shift 0.175 sd-ratio 1.005 W1 0.120 | R shift 0.248 ratio 1.036
+  adjusted vs exact (daily)  alpha: shift 0.202 sd-ratio 1.004 W1 0.177 | beta: shift 0.223 sd-ratio 1.001 W1 0.177 | R shift 0.245 ratio 1.004
+  adjusted vs exact|totals   alpha: shift 0.148 sd-ratio 0.981 W1 0.113 | beta: shift 0.142 sd-ratio 0.979 W1 0.107 | R shift 0.129 ratio 0.976
+   failed (case, Rhat, worst ESS, total reports): [(0, 1.299, 15, 3249), (1, 1.139, 19, 7036), (2, 1.012, 315, 10869), (3, 1.133, 13, 1271), (4, 1.18, 23, 6985), (5, 1.093, 22, 6241), (6, 1.096, 52, 293), (8, 1.012, 413, 7980), (9, 1.057, 109, 3567), (11, 1.514, 11, 8279), (13, 1.036, 113, 7463), (14, 1.015, 158, 9332)]
+HMC daily: passed 32 /32, worst Rhat 1.0065, min ESS 1091
+HMC totals: passed 32
+exact given totals vs exact  alpha: shift 0.140 sd-ratio 1.019 W1 0.117 | beta: shift 0.174 sd-ratio 1.025 W1 0.125 | R shift 0.208 ratio 1.030
+
+S_L20_h1.5: passed 30/32 | Rhat median 1.0034 max 1.015 | worst ESS median 2445 min 135 | alpha ESS median 3480 min 503 | acceptance 19.35% (10.26-51.7) | 1.51 M sims | 19.9 s, max 21 s | inside True | 88 MB
+  vs exact (daily)           alpha: shift 0.393 sd-ratio 1.107 W1 0.310 | beta: shift 0.351 sd-ratio 1.139 W1 0.273 | R shift 0.543 ratio 1.256
+  vs exact given totals      alpha: shift 0.327 sd-ratio 1.083 W1 0.271 | beta: shift 0.294 sd-ratio 1.108 W1 0.234 | R shift 0.474 ratio 1.220
+  adjusted vs exact (daily)  alpha: shift 0.273 sd-ratio 1.049 W1 0.224 | beta: shift 0.305 sd-ratio 1.084 W1 0.225 | R shift 0.380 ratio 1.107
+  adjusted vs exact|totals   alpha: shift 0.203 sd-ratio 1.037 W1 0.165 | beta: shift 0.235 sd-ratio 1.061 W1 0.174 | R shift 0.301 ratio 1.081
+   failed (case, Rhat, worst ESS, total reports): [(26, 1.013, 165, 6207), (30, 1.015, 135, 7016)]
+
+S_L5_h1.5: passed 29/32 | Rhat median 1.0033 max 1.046 | worst ESS median 2808 min 32 | alpha ESS median 3658 min 179 | acceptance 17.19% (7.21-62.5) | 1.51 M sims | 14.3 s, max 24 s | inside True | 88 MB
+  vs exact (daily)           alpha: shift 0.419 sd-ratio 1.085 W1 0.343 | beta: shift 0.331 sd-ratio 1.108 W1 0.268 | R shift 0.558 ratio 1.254
+  vs exact given totals      alpha: shift 0.361 sd-ratio 1.071 W1 0.300 | beta: shift 0.299 sd-ratio 1.092 W1 0.245 | R shift 0.512 ratio 1.214
+  adjusted vs exact (daily)  alpha: shift 0.188 sd-ratio 1.034 W1 0.165 | beta: shift 0.223 sd-ratio 1.044 W1 0.176 | R shift 0.270 ratio 1.037
+  adjusted vs exact|totals   alpha: shift 0.191 sd-ratio 1.033 W1 0.158 | beta: shift 0.243 sd-ratio 1.031 W1 0.188 | R shift 0.293 ratio 1.009
+   failed (case, Rhat, worst ESS, total reports): [(4, 1.01, 572, 6985), (16, 1.014, 234, 5718), (30, 1.046, 32, 7016)]
+
+S_L1_h1.5: passed 32/32 | Rhat median 1.0028 max 1.005 | worst ESS median 3214 min 1442 | alpha ESS median 3926 min 2985 | acceptance 44.63% (11.24-66.5) | 1.53 M sims | 15.9 s, max 16 s | inside True | 88 MB
+  vs exact (daily)           alpha: shift 0.570 sd-ratio 1.179 W1 0.482 | beta: shift 0.519 sd-ratio 1.250 W1 0.435 | R shift 0.906 ratio 1.484
+  vs exact given totals      alpha: shift 0.514 sd-ratio 1.159 W1 0.438 | beta: shift 0.483 sd-ratio 1.223 W1 0.410 | R shift 0.848 ratio 1.420
+  adjusted vs exact (daily)  alpha: shift 0.430 sd-ratio 1.041 W1 0.353 | beta: shift 0.492 sd-ratio 1.064 W1 0.372 | R shift 0.700 ratio 1.064
+  adjusted vs exact|totals   alpha: shift 0.425 sd-ratio 1.049 W1 0.343 | beta: shift 0.512 sd-ratio 1.041 W1 0.391 | R shift 0.703 ratio 1.034
+   failed (case, Rhat, worst ESS, total reports): []
