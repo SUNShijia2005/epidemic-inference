@@ -1,0 +1,30 @@
+{
+ "A": {
+  "vae_seconds": 0.1181478500366211,
+  "vae_posterior_only_seconds": 0.006276875734329224,
+  "vae_training_seconds": 966.0214629173279,
+  "hmc_seconds": 18.415815234184265,
+  "hmc_coordinates_seconds": 0.904231071472168
+ },
+ "B": {
+  "vae_seconds": 0.11566263437271118,
+  "vae_posterior_only_seconds": 0.006753891706466675,
+  "vae_training_seconds": 1034.6585886478424,
+  "hmc_seconds": 17.39971673488617,
+  "hmc_coordinates_seconds": 0.7065649330615997
+ },
+ "C": {
+  "vae_seconds": 0.11509251594543457,
+  "vae_posterior_only_seconds": 0.00700804591178894,
+  "vae_training_seconds": 1022.0134000778198,
+  "hmc_seconds": 17.428302437067032,
+  "hmc_coordinates_seconds": 0.7322632372379303
+ },
+ "D": {
+  "vae_seconds": 0.11680454015731812,
+  "vae_posterior_only_seconds": 0.006892770528793335,
+  "vae_training_seconds": 1006.1859366893768,
+  "hmc_seconds": 17.35244968533516,
+  "hmc_coordinates_seconds": 0.7025460004806519
+ }
+}

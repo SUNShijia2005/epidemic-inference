@@ -1,0 +1,18 @@
+[05:45:26] python3 tests/check_household_hmc.py 3000
+counts only: slice sampler 42 s, effective draws HMC 8850+, slice 20753+; HMC divergences 1
+   means, in standard errors of the difference: [-0.7 -0.1 -0.3  0.6  0.7 -1.5 -2.2 -2.8 -2.7 -1.9]
+   SDs, in standard errors of the difference:   [ 0.8 -0.8 -1.6 -0.9 -1.1 -1.1 -0.8 -0.5 -0.1  0. ]
+   SD ratio HMC/slice: [1.009 0.991 0.982 0.99  0.989 0.988 0.992 0.995 0.999 1.   ]
+counts + blood test: slice sampler 36 s, effective draws HMC 9584+, slice 16841+; HMC divergences 0
+   means, in standard errors of the difference: [ 0.   1.3  0.1 -0.6 -0.6 -0.7 -0.1 -1.  -0.9  0.2]
+   SDs, in standard errors of the difference:   [ 0.4  0.6  0.2 -0.6  0.6 -0.3  0.5 -0.7 -0.7 -1.1]
+   SD ratio HMC/slice: [1.005 1.007 1.002 0.994 1.007 0.996 1.006 0.991 0.991 0.987]
+counts + PCR: slice sampler 42 s, effective draws HMC 9497+, slice 32500+; HMC divergences 0
+   means, in standard errors of the difference: [-0.5  0.6 -0.8 -0.   0.1 -0.7 -0.8 -1.1 -1.4 -0.2]
+   SDs, in standard errors of the difference:   [ 0.8 -0.5 -1.5 -1.6 -0.1 -0.5 -0.3  0.7  0.8  0.5]
+   SD ratio HMC/slice: [1.009 0.994 0.982 0.981 0.999 0.994 0.997 1.008 1.009 1.006]
+counts + PCR and blood: slice sampler 39 s, effective draws HMC 9367+, slice 28194+; HMC divergences 0
+   means, in standard errors of the difference: [-0.  -0.3  0.1  0.2  0.9  1.2  0.4 -0.5 -1.1  0.2]
+   SDs, in standard errors of the difference:   [1.4 0.9 1.2 0.5 0.7 1.  0.7 1.3 1.1 0.1]
+   SD ratio HMC/slice: [1.017 1.011 1.013 1.005 1.008 1.012 1.008 1.015 1.013 1.001]
+PASS: alpha, SAR, psi and log beta_c on 7 days agree between the two samplers

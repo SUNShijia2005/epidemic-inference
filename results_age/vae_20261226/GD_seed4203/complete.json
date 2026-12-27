@@ -1,0 +1,8 @@
+{
+  "best": 2106.52783203125,
+  "seconds": 9761.24910402298,
+  "sha256": {
+    "stage1.pt": "75944a1ed0af399a3b04d1a3eec141bf44e0d2f4493cfbeee2f1e891bd17b53c",
+    "model.pt": "050367ee49f7ce05e97f2d993718763ac2d30bd162837ba2f6a4746e4f0ed86d"
+  }
+}

@@ -1,0 +1,16 @@
+{
+ "G": {
+  "vae_seconds": 0.9363595247268677,
+  "vae_training_seconds": 9350.87040901184,
+  "hmc_seconds": 54.47874337434769,
+  "hmc_coordinates_seconds": 3.457146644592285,
+  "outbreaks_until_vae_is_cheaper": 174.6442675259791
+ },
+ "GD": {
+  "vae_seconds": 0.8617489337921143,
+  "vae_training_seconds": 9086.84851884842,
+  "hmc_seconds": 52.67829170823097,
+  "hmc_coordinates_seconds": 2.414765238761902,
+  "outbreaks_until_vae_is_cheaper": 175.3657815112082
+ }
+}

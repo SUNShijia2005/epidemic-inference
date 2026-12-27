@@ -1,0 +1,173 @@
+[
+ {
+  "phase": "init",
+  "epoch": 0,
+  "train": null,
+  "bound": 1554.4298095703125,
+  "negative_elbo": 2145.294677734375,
+  "median_ess_fraction": 0.0078125,
+  "seconds": 1
+ },
+ {
+  "phase": "elbo",
+  "epoch": 10,
+  "train": 343.623046875,
+  "bound": 332.7908630371094,
+  "negative_elbo": 342.6201477050781,
+  "median_ess_fraction": 0.019296452403068542,
+  "seconds": 33
+ },
+ {
+  "phase": "elbo",
+  "epoch": 20,
+  "train": 333.5854263305664,
+  "bound": 325.0887145996094,
+  "negative_elbo": 329.2592468261719,
+  "median_ess_fraction": 0.04966617748141289,
+  "seconds": 65
+ },
+ {
+  "phase": "elbo",
+  "epoch": 30,
+  "train": 331.83137702941895,
+  "bound": 324.1195983886719,
+  "negative_elbo": 326.0595703125,
+  "median_ess_fraction": 0.09834805130958557,
+  "seconds": 98
+ },
+ {
+  "phase": "elbo",
+  "epoch": 40,
+  "train": 323.823299407959,
+  "bound": 323.9827575683594,
+  "negative_elbo": 325.3677978515625,
+  "median_ess_fraction": 0.15323032438755035,
+  "seconds": 130
+ },
+ {
+  "phase": "elbo",
+  "epoch": 50,
+  "train": 325.56645584106445,
+  "bound": 323.91839599609375,
+  "negative_elbo": 325.05755615234375,
+  "median_ess_fraction": 0.16512654721736908,
+  "seconds": 163
+ },
+ {
+  "phase": "elbo",
+  "epoch": 60,
+  "train": 322.8280029296875,
+  "bound": 323.883544921875,
+  "negative_elbo": 324.74688720703125,
+  "median_ess_fraction": 0.24176137149333954,
+  "seconds": 195
+ },
+ {
+  "phase": "elbo",
+  "epoch": 70,
+  "train": 324.3414497375488,
+  "bound": 323.8824768066406,
+  "negative_elbo": 324.7439880371094,
+  "median_ess_fraction": 0.23169642686843872,
+  "seconds": 226
+ },
+ {
+  "phase": "elbo",
+  "epoch": 80,
+  "train": 327.24794006347656,
+  "bound": 323.8314208984375,
+  "negative_elbo": 324.5504455566406,
+  "median_ess_fraction": 0.27423933148384094,
+  "seconds": 257
+ },
+ {
+  "phase": "elbo",
+  "epoch": 90,
+  "train": 320.1715450286865,
+  "bound": 323.8019714355469,
+  "negative_elbo": 324.4564208984375,
+  "median_ess_fraction": 0.31319138407707214,
+  "seconds": 290
+ },
+ {
+  "phase": "elbo",
+  "epoch": 100,
+  "train": 326.7208251953125,
+  "bound": 323.7913513183594,
+  "negative_elbo": 324.41180419921875,
+  "median_ess_fraction": 0.3213624060153961,
+  "seconds": 323
+ },
+ {
+  "phase": "elbo",
+  "epoch": 110,
+  "train": 318.90058517456055,
+  "bound": 323.7837829589844,
+  "negative_elbo": 324.3670349121094,
+  "median_ess_fraction": 0.3421432077884674,
+  "seconds": 354
+ },
+ {
+  "phase": "elbo",
+  "epoch": 120,
+  "train": 335.6467170715332,
+  "bound": 323.786376953125,
+  "negative_elbo": 324.35528564453125,
+  "median_ess_fraction": 0.3490678071975708,
+  "seconds": 387
+ },
+ {
+  "phase": "elbo2",
+  "epoch": 125,
+  "train": 322.69307708740234,
+  "bound": 323.740478515625,
+  "negative_elbo": 324.11932373046875,
+  "median_ess_fraction": 0.4881709814071655,
+  "seconds": 397
+ },
+ {
+  "phase": "elbo2",
+  "epoch": 130,
+  "train": 326.5797538757324,
+  "bound": 323.73419189453125,
+  "negative_elbo": 324.11590576171875,
+  "median_ess_fraction": 0.5105972290039062,
+  "seconds": 407
+ },
+ {
+  "phase": "elbo2",
+  "epoch": 135,
+  "train": 329.94871711730957,
+  "bound": 323.7332458496094,
+  "negative_elbo": 324.08404541015625,
+  "median_ess_fraction": 0.5064528584480286,
+  "seconds": 417
+ },
+ {
+  "phase": "elbo2",
+  "epoch": 140,
+  "train": 327.6443386077881,
+  "bound": 323.73358154296875,
+  "negative_elbo": 324.08221435546875,
+  "median_ess_fraction": 0.5090501308441162,
+  "seconds": 427
+ },
+ {
+  "phase": "wake2",
+  "epoch": 145,
+  "train": 160.53410625457764,
+  "bound": 323.7247619628906,
+  "negative_elbo": 324.1136779785156,
+  "median_ess_fraction": 0.5278745889663696,
+  "seconds": 443
+ },
+ {
+  "phase": "wake2",
+  "epoch": 150,
+  "train": 160.71370124816895,
+  "bound": 323.72467041015625,
+  "negative_elbo": 324.1147766113281,
+  "median_ess_fraction": 0.5280261039733887,
+  "seconds": 459
+ }
+]

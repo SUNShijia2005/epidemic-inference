@@ -1,0 +1,44 @@
+{
+  "design": "A",
+  "seed": 2101,
+  "phases": [
+    {
+      "objective": "elbo",
+      "epochs": 120,
+      "draws": 8,
+      "lr": 0.001,
+      "warmup": 200,
+      "clip": 10,
+      "validate_every": 10
+    },
+    {
+      "objective": "elbo2",
+      "epochs": 20,
+      "draws": 8,
+      "lr": 0.002,
+      "warmup": 50,
+      "clip": 5,
+      "validate_every": 5
+    },
+    {
+      "objective": "wake2",
+      "epochs": 10,
+      "draws": 64,
+      "lr": 0.0005,
+      "warmup": 1,
+      "clip": 5,
+      "validate_every": 5
+    }
+  ],
+  "outbreaks_per_epoch": 1024,
+  "batch": 64,
+  "validation": {
+    "seed": 1710001,
+    "n": 256,
+    "draws": 128
+  },
+  "selection": "smallest importance-weighted bound on simulated validation data, within each stage",
+  "labels": false,
+  "teacher": false,
+  "calibration": false
+}

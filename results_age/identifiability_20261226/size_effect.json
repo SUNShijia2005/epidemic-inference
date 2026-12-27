@@ -1,0 +1,14 @@
+{
+ "model": {
+  "correlation_without_age": -0.6926586981583465,
+  "correlation_with_age": -0.050114583852006206,
+  "slope_without_age": -0.6988217704491029
+ },
+ "exact": {
+  "correlation_without_age": -0.6320551297840328,
+  "correlation_with_age": -0.08278303638962357,
+  "slope_without_age": -0.7001580963924755
+ },
+ "share_of_children_in_households_of_4_or_more": 0.7301338936618079,
+ "share_of_adults_in_households_of_4_or_more": 0.29304972839860677
+}

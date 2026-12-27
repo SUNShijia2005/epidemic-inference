@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 .DS_Store
 ~$*
+results_household/build/
+results_age/build_marks/
