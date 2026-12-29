@@ -1,16 +1,16 @@
-# 正弦与阶梯 β(t) 测试 · 2026-10-14
+# Sinusoidal and step tests of β(t) · 2026-10-14
 
-使用默认 wake 模型，未训练、未更换默认；仅把病例作为推断输入。k=0.5，120天。正弦为半波，阶梯在30天升高、90天降为0。α从原分布一次抽取为0.2351745，两例共享；并未告知编码器。随机种子1550001，未筛选或重抽样。
+The default wake model is used; nothing was trained and the default was not replaced. Only the cases are given as input for inference. k=0.5, 120 days. The sinusoid is a half wave; the step rises on day 30 and falls to 0 on day 90. α was drawn once from the original distribution, 0.2351745, and is shared by both examples; the encoder was not told. Random seed 1550001; no selection and no redraws.
 
-| 单个固定例子 | β路径RMSE | 120天逐点90%区间覆盖 | α估计 | 报告病例总数 |
+| One fixed example | RMSE of the β path | Pointwise 90% interval coverage over 120 days | Estimate of α | Total reported cases |
 |---|---:|---:|---:|---:|
-| 正弦 | 0.124552 | 70.00% | 0.245952 | 7534 |
-| 阶梯 | 0.174998 | 16.67% | 0.248016 | 3606 |
+| Sinusoidal | 0.124552 | 70.00% | 0.245952 | 7534 |
+| Step | 0.174998 | 16.67% | 0.248016 | 3606 |
 
-这只是每种形状一个例子，不是总体准确率评估。原模型训练先验是正值log-Brownian路径，精确零值不在支持内，阶梯大跳变也不符合原先验的典型变化幅度。所有零值天的正值后验区间必然不覆盖0，覆盖率不能和原分布测试直接相比。
+This is only one example of each shape, not an assessment of overall accuracy. The prior used in training is a positive log-Brownian path: exact zeros are outside its support, and the large jumps of the step do not match its typical changes. On all days with zero, a positive posterior interval necessarily misses 0, so the coverage cannot be compared directly with tests on the original distribution.
 
-正弦部分趋势被恢复，但起点和终点高估；阶梯的上升被平滑且延后，下降方向可见但不能回到0。这不能单凭两例分清先验限制、摊销推断误差和病例信息不足各自的贡献。初始和末尾病例少时β的信息尤其有限。
+Part of the sinusoidal trend is recovered, but the start and the end are overestimated; the rise of the step is smoothed and delayed, and its fall is visible but does not return to 0. Two examples alone cannot separate the contributions of the prior, the amortization error, and the limited information in the cases. When there are few cases, at the beginning and the end, the information about β is especially limited.
 
-数据沿用现有确定性SIR（N=100000，I0=20，每日2子步）、报告率0.1和负二项dispersion10；没有引入新感染者或改变初始条件。确定性SIR允许感染人数为小数，阶梯等待期即使I很小也不会像随机个体过程那样发生整数灭绝。沿用原观测均值下限1e-6；真实β仍精确为0，没有用epsilon替换。
+The data use the existing deterministic SIR (N=100000, I0=20, 2 substeps per day), reporting rate 0.1, and negative binomial dispersion 10; no infections were imported and the initial conditions were not changed. The deterministic SIR allows fractional numbers of infections, so during the waiting period of the step the epidemic cannot die out as in a stochastic process of individuals, even when I is very small. The original lower bound 1e-6 of the observation mean is kept; the true β is still exactly 0 and was not replaced by an epsilon.
 
-已核对显式β生成入口与原生成器在原先验路径上逐值一致；输出有限、区间顺序正确、权重哈希未变，图已目视检查。脚本：src/evaluate_beta_shapes.py（从根目录运行，已有输出目录时拒绝覆盖）。协议、原始病例、真值、预测与指标均在本目录。
+Checked: the entry point with explicit β agrees value by value with the original simulator on paths from the original prior; outputs are finite, interval bounds are in order, the hash of the weights is unchanged, and the figures were inspected by eye. Script: src/evaluate_beta_shapes.py (run from the root; it refuses to overwrite an existing output folder). The protocol, raw cases, true values, predictions, and metrics are in this folder.

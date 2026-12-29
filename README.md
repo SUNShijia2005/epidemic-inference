@@ -80,8 +80,8 @@ These studies assume that every test result is correct.
 - [Comparison with HMC and ABC-MCMC](results_brownian/abc_mcmc_20261225/REPORT.md) covers the one-stage VAE, with figures for [recovery](results_brownian/abc_mcmc_20261225/figures/recovery.pdf), [shrinkage of α](results_brownian/abc_mcmc_20261225/figures/alpha_shrinkage.pdf), and [speed](results_brownian/abc_mcmc_20261225/figures/efficiency.pdf).
 - Households: [what the data can reveal](results_household/identifiability_20261226/REPORT.md) and [comparison of the VAE, HMC, and ABC-MCMC](results_household/vae_20261226/REPORT.md).
 - Two age groups: [what the data can reveal](results_age/identifiability_20261226/REPORT.md) and [comparison of the VAE and HMC](results_age/vae_20261226/REPORT.md).
-- The [report index](results_brownian/SUMMARY_20261224.md) lists all studies since December 24, 2026. These reports are in Chinese.
+- The [report index](results_brownian/SUMMARY_20261224.md) lists all studies since December 24, 2026.
 - [Recovery-rate comparison](CURRENT/figures/03_alpha_before_after.png) compares estimates of α against the simulated values.
 - [Parameter estimates](CURRENT/figures/01_all_parameters.png) and [R(t) trajectories](CURRENT/figures/02_R_trajectories.png) show the α-priority variant. Here R(t) is defined as β(t)/α.
-- [Source code](src/), [tests](tests/), and the [experiment index](CURRENT/EXPERIMENTS.md) document the implementation and experiments. Some research notes are in Chinese.
+- [Source code](src/), [tests](tests/), and the [experiment index](CURRENT/EXPERIMENTS.md) document the implementation and experiments.
 - [Figure and model records](CURRENT/models_and_figures.json) identify the source files for each figure.

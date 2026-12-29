@@ -1,49 +1,49 @@
-# 第二轮改进：更灵活的后验
+# Second round: a more flexible posterior
 
-## 结论
+## Conclusion
 
-验证集选中：**弯曲后验继续训练**。在相同的全新 2,000 条测试曲线上，β(t) RMSE 相对上一轮变化为降低 2.46%；90% 区间实际覆盖率为 83.88%。不能仅根据验证损失下降就宣称参数恢复明显改善，具体见配对评价。
+Chosen on the validation set: **Curved posterior, continued training**. On the same 2,000 completely new test curves, the RMSE of β(t) is 2.46% lower than in the previous round; the actual coverage of the 90% intervals is 83.88%. A lower validation loss alone does not show that the recovery of the parameters is clearly better; see the paired evaluation.
 
-## 本轮改变
+## What changed in this round
 
-保持温度公式、SIR 生成器和解码器、先验、噪声以及输入数据类型不变。从上一轮 fresh 权重开始，同时训练高斯后验对照和弯曲后验候选，各 100 轮，每轮 8,000 条新病例。两者训练数据和优化设置相同。候选增加三个系数，让参数后验中的关系可以弯曲；零系数时严格等于原高斯后验。
+The temperature formula, the SIR simulator and decoder, the priors, the noise, and the kind of input stay the same. Starting from the fresh weights of the previous round, a control with a Gaussian posterior and a candidate with a curved posterior are trained side by side, 100 epochs each with 8,000 new case series per epoch. Both have the same training data and optimizer settings. The candidate adds three coefficients that let the relations in the posterior of the parameters bend; with zero coefficients it equals the original Gaussian posterior exactly.
 
-新变换的雅可比行列式为 1，因此可以保持精确的熵计算，并用高斯四阶矩计算普通 ELBO 的 KL 项。独立数值密度检查验证了公式；没有用参数真值或其他后验教模型。
+The Jacobian determinant of the new transformation is 1, so the entropy stays exact and the KL term of the ordinary ELBO follows from the fourth moments of a Gaussian. An independent numerical check of the density confirmed the formula; the model was not taught with true parameters or other posteriors.
 
-验证集只使用病例与温度。选择及权重哈希保存后，才生成新测试（种子62003）。没有用先前测试集调参，也没有测试时优化或手工放大区间。所有结果都是观测温度、已知温度关系的合成设置；没有加入原 Hybrid 的自由神经残差。
+The validation set uses only cases and temperature. The new test (seed 62003) was generated only after the choice and the hashes of the weights had been stored. Earlier test sets were not used for tuning, and there is no optimization at test time and no widening of intervals by hand. All results are for simulations with an observed temperature and a known temperature relation; the free neural residual of the original hybrid is not included.
 
-## 同一批新测试结果
+## Results on the same new tests
 
-本轮测试集与上一轮不同，不能把这里的绝对 RMSE 和上一份报告直接比较。这一批有少数误差很大的曲线，均保留在评价里。
+The test set differs from that of the previous round, so the absolute RMSE here cannot be compared directly with the previous report. This batch has a few curves with very large errors; all are kept in the evaluation.
 
-| 方案 | 验证损失↓ | β(t) RMSE↓ | β(t) 90%覆盖率 | α相关性 | κ相关性 |
+| Version | Validation loss↓ | β(t) RMSE↓ | β(t) 90% coverage | α correlation | κ correlation |
 |---|---:|---:|---:|---:|---:|
-| 上一轮模型 | 334.08779 | 0.07570 | 79.99% | 0.7788 | 0.9378 |
-| 高斯后验继续训练 | 333.97261 | 0.07385 | 81.07% | 0.7876 | 0.9403 |
-| 弯曲后验继续训练 | 333.91802 | 0.07384 | 83.88% | 0.7878 | 0.9403 |
+| Model of the previous round | 334.08779 | 0.07570 | 79.99% | 0.7788 | 0.9378 |
+| Gaussian posterior, continued training | 333.97261 | 0.07385 | 81.07% | 0.7876 | 0.9403 |
+| Curved posterior, continued training | 333.91802 | 0.07384 | 83.88% | 0.7878 | 0.9403 |
 
-区间平均宽度由 0.08211 增至 0.08858；变宽来自 ELBO 学到的后验，没有事后按答案放大。
-本批最差五条曲线贡献了上一轮模型总平方误差的 70.0%。每条曲线 RMSE 的中位数从 0.01938 变为 0.01900。这些是评价后的描述性检查，不用于删数据或选模型。
+The mean interval width rises from 0.08211 to 0.08858; the wider intervals come from the posterior learned with the ELBO and were not enlarged afterwards with the answers.
+The five worst curves of this batch contribute 70.0% of the total squared error of the previous model. The median RMSE per curve goes from 0.01938 to 0.01900. These are descriptive checks after the evaluation and are not used to remove data or choose a model.
 
-## 配对误差比较
+## Paired comparison of the errors
 
-下列差值均为候选减去上一轮，负的均方误差差值表示改善；按整条曲线配对自助抽样，不能把相邻日期当作独立样本。
+All differences are candidate minus previous round; a negative difference of the mean squared error means an improvement. The paired bootstrap resamples whole curves, since neighboring days are not independent samples.
 
-- 高斯后验继续训练：均方误差差值 -0.0002764，95% 区间 [-0.0007250403068610467, -3.7646138662239546e-05]；58.30% 的曲线误差更低。
-- 弯曲后验继续训练：均方误差差值 -0.0002790，95% 区间 [-0.0007333522939006798, -3.862414714603809e-05]；57.80% 的曲线误差更低。
+- Gaussian posterior, continued training: difference of the mean squared error -0.0002764, 95% interval [-0.0007250403068610467, -3.7646138662239546e-05]; lower error on 58.30% of the curves.
+- Curved posterior, continued training: difference of the mean squared error -0.0002790, 95% interval [-0.0007333522939006798, -3.862414714603809e-05]; lower error on 57.80% of the curves.
 
-弯曲后验减去同预算高斯对照的均方误差差值：-0.0000026，配对 95% 区间：[-1.7075639789254637e-05, 8.110985186249309e-06]。若区间包含0，不能把改善明确归因于后验弯曲。
+Difference of the mean squared error, curved posterior minus Gaussian control with the same budget: -0.0000026, paired 95% interval: [-1.7075639789254637e-05, 8.110985186249309e-06]. If the interval contains 0, the improvement cannot be attributed clearly to the curved posterior.
 
-## 数值和解释限制
+## Numerical limits and limits of interpretation
 
-弯曲后验用固定的 4,096 个 Sobol 正态样本计算均值与区间，编码器只运行一次。测试前在前 16 条验证病例上与 16,384 个样本比较，具体差异见 integration_check.json。高斯模型仍用解析均值和区间。后验抽样不是用真实参数拟合答案。
+For the curved posterior, means and intervals are computed from 4,096 fixed Sobol normal draws; the encoder runs only once. Before the test they were compared with 16,384 draws on the first 16 validation series; for the differences see integration_check.json. The Gaussian model still uses analytic means and intervals. Posterior draws do not fit the answer with true parameters.
 
-区间是逐日边缘区间，不是同时覆盖整条曲线的保证。只有一个继续训练随机种子，测试自助抽样不包含训练波动。若覆盖率明显低于90%，仍不能称为准确后验。旧权重与旧报告均保留。
+The intervals are marginal by day and do not guarantee simultaneous coverage of the whole curve. There is only one seed of continued training, and the bootstrap over the test does not include the variation from training. If the coverage is clearly below 90%, the posterior still cannot be called accurate. The old weights and reports are all kept.
 
-## 对照图
+## Comparison figure
 
-黑线是真实值、橙色虚线是上一轮模型、蓝线为验证选中的模型。始终展示新测试集前六条，不按效果挑选。
+Black line: truth; orange dashed line: model of the previous round; blue line: model chosen by validation. The first six curves of the new test set are always shown, not picked by how they look.
 
-![新旧估计对照](comparison.png)
+![Old and new estimates](comparison.png)
 
-复现入口：`python run.py train-temperature-curved --mode gaussian` 与 `--mode curved`，然后 `python run.py evaluate-temperature-curved`、`python run.py plot-temperature-curved`。已有冻结评价时评估脚本会停止，避免覆盖。预测：`python run.py predict-temperature-curved observations.npz`；输入仅含 y 和 temperature。
+To reproduce: `python run.py train-temperature-curved --mode gaussian` and `--mode curved`, then `python run.py evaluate-temperature-curved`, `python run.py plot-temperature-curved`. If a frozen evaluation exists, the evaluation script stops so that nothing is overwritten. Prediction: `python run.py predict-temperature-curved observations.npz`; the input contains only y and temperature.

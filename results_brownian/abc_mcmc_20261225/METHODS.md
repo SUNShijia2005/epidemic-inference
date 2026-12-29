@@ -1,124 +1,124 @@
-# 数学原理与算法
+# Mathematics and algorithms
 
-只讲这次比较用到的内容。模型和上一阶段完全一样，没有为 ABC 做任何简化。
+This covers only what the comparison uses. The model is exactly that of the previous stage, with no simplification for ABC.
 
-## 1. 模型
+## 1. Model
 
-未知量是 121 个标准正态变量 z：
+The unknowns are 121 standard normal variables z:
 
-- α：log α = log 0.2 + 0.2·z₁₂₀
-- 初始 β：log β₁ = log 0.35 + 0.25·z₀
-- 每日变化：log β(t+1) = log β(t) + 0.05·z(t)，t = 1，…，119
+- α: log α = log 0.2 + 0.2·z₁₂₀
+- Initial β: log β₁ = log 0.35 + 0.25·z₀
+- Daily change: log β(t+1) = log β(t) + 0.05·z(t), t = 1, …, 119
 
-给定 z，用 RK4（每天一步）解 SIR，得到每日期望报告数 μ(t) = 0.1 × 当天新增感染；观测 y(t) 服从均值 μ(t)、κ = 10 的负二项分布，各天独立。
+Given z, the SIR model is solved with RK4 (one step per day), which gives the expected daily reports μ(t) = 0.1 × new infections of that day; the observations y(t) follow a negative binomial distribution with mean μ(t) and κ = 10, independently for each day.
 
-三种方法要回答的是同一个问题：看到 y 以后，z 的后验分布是什么。
+All three methods answer the same question: given y, what is the posterior distribution of z.
 
 p(z | y) ∝ N(z; 0, I) · p(y | z)
 
-## 2. 三种方法的区别
+## 2. How the three methods differ
 
-| | 需要什么 | 得到什么 |
+| | Needs | Gives |
 |---|---|---|
-| HMC | 似然和它的梯度 | 精确后验的抽样，作为参考答案 |
-| VAE | 训练时用似然；推断时只算一次网络 | 近似分布 q(z \| y) |
-| ABC-MCMC | 只要能模拟，不用似然 | ABC 后验的抽样，不是精确后验 |
+| HMC | the likelihood and its gradient | draws from the exact posterior, used as the reference |
+| VAE | the likelihood in training; one pass of the network at inference | an approximate distribution q(z \| y) |
+| ABC-MCMC | only the ability to simulate, no likelihood | draws from the ABC posterior, not the exact posterior |
 
-ABC 的目标分布是
+ABC has the target distribution
 
-p_h(z | y) ∝ N(z; 0, I) · P( ‖S(y*) − S(y)‖ ≤ ε | z )，y* 是用 z 模拟出来的数据。
+p_h(z | y) ∝ N(z; 0, I) · P( ‖S(y*) − S(y)‖ ≤ ε | z ), where y* is data simulated with z.
 
-它和精确后验有两处不同：
+It differs from the exact posterior in two ways:
 
-1. **摘要损失：** 用摘要 S(y) 代替全部数据 y。
-2. **容差误差：** 用“接近”代替“相等”。ε → 0 时这一项消失，剩下的是 p(z | S(y))。
+1. **Loss from the summaries:** the summaries S(y) replace the full data y.
+2. **Error from the tolerance:** "close" replaces "equal". It vanishes as ε → 0, and p(z | S(y)) remains.
 
-## 3. 摘要和距离
+## 3. Summaries and distance
 
-S 是 12 个“十天病例合计”，再做方差稳定变换：
+S holds 12 ten-day case totals after a variance-stabilizing transformation:
 
-T(s) = 2√(k − ½) · asinh √( (s + 3/8) / (k − ¾) )，k = 100（十天，κ = 10）
+T(s) = 2√(k − ½) · asinh √( (s + 3/8) / (k − ¾) ), k = 100 (ten days, κ = 10)
 
-变换以后，每个合计的报告噪声标准差都约等于 1。所以距离直接用欧氏距离，容差也有清楚的含义：**h 就是容差相当于几倍的报告噪声**。对标准版，ε = h√14（12 维球在每个方向上的方差正好是 h²）。
+After the transformation, the standard deviation of the reporting noise is about 1 for every total. The distance is therefore simply Euclidean, and the tolerance has a clear meaning: **h is the tolerance in multiples of the reporting noise**. For the standard version ε = h√14 (a ball in 12 dimensions then has variance exactly h² in every direction).
 
-为什么用十天合计：
+Why ten-day totals:
 
-- 每例疫情里，数据真正能改变的方向大约只有 5 个（10%–90%：3–7 个），12 个合计足够。
-- 理论分析里，十天合计对 α 的信息和逐日数据几乎一样；逐日比较的距离有 120 维，大部分是噪声，pilot 里结果明显更差。
+- In each outbreak the data really inform only about 5 directions (10%–90%: 3–7), so 12 totals are enough.
+- In the theoretical analysis, ten-day totals carry almost the same information about α as the daily data; a distance on the daily values has 120 dimensions, mostly noise, and was clearly worse in the pilot.
 
-## 4. 标准 ABC-MCMC
+## 4. Standard ABC-MCMC
 
-Marjoram 等（2003）。每一步：
+Marjoram et al. (2003). In each step:
 
-1. 从提议分布 q(z′ | z) 产生 z′；
-2. 用 z′ 模拟一份数据 y*；
-3. 如果 ‖S(y*) − S(y)‖ > ε，拒绝；
-4. 否则以概率 min{1, N(z′)q(z | z′) / [N(z)q(z′ | z)]} 接受。
+1. draw z′ from the proposal distribution q(z′ | z);
+2. simulate one data set y* with z′;
+3. if ‖S(y*) − S(y)‖ > ε, reject;
+4. otherwise accept with probability min{1, N(z′)q(z | z′) / [N(z)q(z′ | z)]}.
 
-它是对的，原因是：把 (z, y*) 一起当作状态，目标是 N(z)·p(y* | z)·1{距离 ≤ ε}，提议是 q(z′ | z)·p(y* | z′)。算接受率时 p(y* | z) 上下抵消，所以不需要知道似然。z 的边缘分布就是 p_h(z | y)。
+Why it is correct: treat (z, y*) together as the state, with target N(z)·p(y* | z)·1{distance ≤ ε} and proposal q(z′ | z)·p(y* | z′). In the acceptance ratio p(y* | z) cancels, so the likelihood need not be known. The marginal distribution of z is p_h(z | y).
 
-### 提议分布
+### Proposal distribution
 
-121 维里直接随机游走不行：步子大就几乎全被拒绝，步子小就走不动。这里的做法是：
+121 dimensions are too many for a plain random walk: large steps are almost always rejected, small steps hardly move. What is done here:
 
-- **数据能影响的方向（最多 12 个）：** 在当前估计附近反复模拟，用线性回归找出哪些方向会改变摘要，再在 burn-in 里学习它们的均值和协方差，之后固定不变。这些方向用以多元 t 分布为参考的 pCN 提议。
-- **其余方向：** 用普通 pCN，z′ = √(1−δ²)·z + δ·ξ，它保持先验不变，所以这些方向不影响接受率。
+- **Directions that the data can inform (at most 12):** simulate repeatedly near the current estimate, find by linear regression which directions change the summaries, then learn their mean and covariance during burn-in and keep them fixed afterwards. These directions use a pCN proposal with a multivariate t distribution as reference.
+- **All other directions:** ordinary pCN, z′ = √(1−δ²)·z + δ·ξ. It leaves the prior invariant, so these directions do not affect the acceptance ratio.
 
-设 w 是前一类方向上的坐标，参考分布是 t_ν(m, C)，那么第 4 步的接受率变成
+Let w be the coordinates along the first kind of directions and t_ν(m, C) the reference distribution. The acceptance ratio in step 4 becomes
 
 min{ 1, [N(w′)/t_ν(w′)] / [N(w)/t_ν(w)] }
 
-依据：Rudolf 和 Sprungk（2018）的 gpCN，Cui、Law 和 Marzouk（2016）的“似然信息子空间”。整个过程只用观测病例数和模拟。
+Based on the gpCN of Rudolf and Sprungk (2018) and the likelihood-informed subspace of Cui, Law, and Marzouk (2016). The whole procedure uses only the observed case counts and simulations.
 
-## 5. 改进版：每个合计分开比较
+## 5. Improved version: compare each total separately
 
-标准版要求 12 个合计**同时**接近，容差一小就几乎不可能。但给定 z 后各天的报告噪声是独立的，所以“同时接近”的概率可以拆开：
+The standard version requires all 12 totals to be close **at the same time**, which is almost impossible with a small tolerance. But given z, the reporting noise of different days is independent, so the probability of being close at the same time factorizes:
 
-E[ ∏ₖ K_h(Sₖ* − Sₖ) | z ] = ∏ₖ E[ K_h(Sₖ* − Sₖ) | z ]，K_h(u) = exp(−u²/2h²)
+E[ ∏ₖ K_h(Sₖ* − Sₖ) | z ] = ∏ₖ E[ K_h(Sₖ* − Sₖ) | z ], K_h(u) = exp(−u²/2h²)
 
-每步用同一条疫情曲线模拟 M 份报告数据，对每个合计分别求平均，再相乘：
+In each step, M sets of reports are simulated from the same epidemic curve, averaged separately for each total, and multiplied:
 
 L̂(z) = ∏ₖ (1/M) Σⱼ K_h(Sₖ*⁽ʲ⁾ − Sₖ)
 
-各合计独立，所以 L̂ 的期望正好等于左边，没有偏差。把它放进 MCMC（保留当前状态的 L̂，不重新估计）就是 pseudo-marginal 方法，得到的仍然是高斯核下的 ABC 后验，**没有引入新的近似**（Andrieu 和 Roberts，2009）。
+The totals are independent, so the expectation of L̂ equals the left-hand side exactly, without bias. Used in MCMC (keeping L̂ of the current state, without estimating it again), this is the pseudo-marginal method. The result is still the ABC posterior with a Gaussian kernel, **without any new approximation** (Andrieu and Roberts, 2009).
 
-代价是它用到了“各天报告噪声独立”这一条结构，比标准版多用了一点模型信息，但仍然不计算似然。
+The price is that it relies on the independence of the reporting noise between days. It uses slightly more knowledge of the model than the standard version but still computes no likelihood.
 
-## 6. 回归校正
+## 6. Regression correction
 
-容差让抽样里混进了“摘要不完全相等”的 z。Beaumont 等（2002）的做法是在接受的抽样上做加权线性回归，把 z 平移到“摘要正好相等”的位置：
+Because of the tolerance, the draws include values of z whose summaries are not exactly equal. Beaumont et al. (2002) run a weighted linear regression on the accepted draws and shift z to where the summaries would be exactly equal:
 
 θ⁎ = θ − B̂ᵀ(S(y*) − S(y))
 
-这一步是后处理，几乎不花时间。报告里单独列出，不和未校正的结果混在一起。
+This step is post-processing and takes almost no time. The report lists it separately and does not mix it with the uncorrected results.
 
-## 7. 为什么 α 会向先验收缩
+## 7. Why α shrinks toward the prior
 
-设 a = log α，â 是后验均值。对任何**精确**的后验，不管用什么数据、什么算法，都有 E[a | 数据] = â，于是
+Let a = log α and let â be the posterior mean. For any **exact** posterior, whatever the data or the algorithm, E[a | data] = â, hence
 
-Cov(a, â) = Var(â)，所以
+Cov(a, â) = Var(â), so
 
-- â 对 a 的回归斜率 = Var(â)/Var(a) = r² = 1 − E[后验方差]/先验方差
-- a 对 â 的回归斜率 = 1
+- â regressed on a: slope = Var(â)/Var(a) = r² = 1 − E[posterior variance]/prior variance
+- a regressed on â: slope = 1
 
-第一条说明：**数据信息有限时，斜率小于 1 是正确推断的必然结果，不是算法的毛病。** 数据完全没有信息时斜率是 0，完全确定时是 1。
+The first line says: **with limited information in the data, a slope below 1 is a necessary result of correct inference, not a fault of the algorithm.** The slope is 0 if the data contain no information and 1 if they determine the value completely.
 
-第二条给出了一个判断标准：如果 a 对 â 的斜率大于 1，说明估计比信息允许的更靠近先验，这才是**过度收缩**。于是任何方法的收缩都可以拆成两部分：
+The second line gives a criterion: if the slope of a on â is greater than 1, the estimates are closer to the prior than the information warrants, and only this is **excess shrinkage**. The shrinkage of any method therefore splits into two parts:
 
-收缩斜率 = r² ÷（a 对 â 的斜率）
+shrinkage slope = r² ÷ (slope of a on â)
 
-r² 低是信息少，分母大于 1 是算法带来的过度收缩。
+r² is low when there is little information; a denominator above 1 is excess shrinkage caused by the algorithm.
 
-### 容差一定会加重收缩
+### A tolerance always increases shrinkage
 
-把摘要近似写成 S = Jz + e，e ~ N(0, I)。容差 h 的作用等于把噪声方差从 1 当成 1 + h²，于是
+Write the summaries approximately as S = Jz + e, e ~ N(0, I). A tolerance h has the same effect as treating the noise variance 1 as 1 + h², hence
 
-- â = G·S，G = e_αᵀJᵀ(JJᵀ + (1+h²)I)⁻¹
-- a 对 â 的斜率 = 1 + h²·GGᵀ / [G(JJᵀ + I)Gᵀ] > 1
+- â = G·S, G = e_αᵀJᵀ(JJᵀ + (1+h²)I)⁻¹
+- a regressed on â: slope = 1 + h²·GGᵀ / [G(JJᵀ + I)Gᵀ] > 1
 
-用 200 例模拟疫情（种子 1639001）代入，在正式运行之前得到的预测是：
+With 200 simulated outbreaks (seed 1639001), the predictions made before the main runs are:
 
-| 容差 h | 收缩斜率 | r² | 过度收缩 | 后验 SD ÷ h=0 时 | 90% 区间覆盖率 | RMSE ÷ h=0 时 |
+| Tolerance h | Shrinkage slope | r² | Excess shrinkage | Posterior SD ÷ that at h=0 | 90% interval coverage | RMSE ÷ that at h=0 |
 |---|---|---|---|---|---|---|
 | 0 | 0.40 | 0.40 | 1.00 | 1.000 | 90.0% | 1.000 |
 | 0.25 | 0.40 | 0.40 | 1.01 | 1.004 | 90.1% | 1.000 |
@@ -129,7 +129,7 @@ r² 低是信息少，分母大于 1 是算法带来的过度收缩。
 | 2 | 0.27 | 0.35 | 1.27 | 1.102 | 91.4% | 1.057 |
 | 3 | 0.23 | 0.30 | 1.32 | 1.137 | 91.3% | 1.096 |
 
-## 文献
+## References
 
 - Andrieu C, Roberts GO (2009). *Annals of Statistics* 37(2):697–725.
 - Beaumont MA, Zhang W, Balding DJ (2002). *Genetics* 162(4):2025–2035.

@@ -1,14 +1,14 @@
-# Brownian β：轨迹后验结构实验
+# Brownian β: experiment on the posterior structure of the path
 
-直接在标准化 log β 轨迹上使用高斯后验，精度矩阵为 Brownian 先验精度加神经网络输出的非负对角信息。协方差通过 Cholesky 分解计算，保持完整的时间相关性。均值由旧编码器（冻结）加新的可学习残差给出。该后验仍为受限高斯族，不是精确后验。
+A Gaussian posterior is placed directly on the standardized log β path. Its precision matrix is the Brownian prior precision plus non-negative diagonal information returned by a neural network. The covariance comes from a Cholesky factorization and keeps the full correlation over time. The mean is the old encoder (frozen) plus a new learnable residual. This is still a restricted Gaussian family, not the exact posterior.
 
-物理模型、波动幅度、SIR解码器不变。不使用温度。只优化普通病例ELBO，不用 β 标签、不调整区间分位数。100轮，每轮1024条新模拟数据。验证集种子93001选择第100轮后，生成独立1024曲线测试集（93003）。旧模型在同一测试集上重新评价。
+The physical model, the size of the fluctuations, and the SIR decoder are unchanged. No temperature is used. Only the ordinary ELBO of the cases is optimized, without β labels and without adjusting interval quantiles. 100 epochs with 1024 newly simulated series each. The validation set (seed 93001) chose epoch 100; then an independent test set of 1024 curves (93003) was generated. The old model was evaluated again on the same test set.
 
-|方法|β RMSE|90%逐日覆盖率|区间平均宽度|
+|Method|β RMSE|Daily 90% coverage|Mean interval width|
 |---|---:|---:|---:|
 |previous|0.13498|73.82%|0.19562|
 |markov|0.12424|63.58%|0.13705|
 
-详细分时段覆盖率和按整条曲线bootstrap的95%置信区间见metrics.json。图展示固定前6条测试曲线。这里比较的是新候选与旧模型，未做相同额外训练预算的旧结构对照，不能将全部收益归因于结构变化。只做单模型种子、同机制模拟检验；仍需重复种子、粒子平滑参考和误设实验。覆盖率平均接近90%也不等于每个病例或每个时段均已校准。
+For the coverage by period and 95% confidence intervals from a bootstrap over whole curves, see metrics.json. The figure shows the first 6 test curves, fixed in advance. This compares the new candidate with the old model; there was no control of the old structure with the same extra training, so the gain cannot be attributed to the structure alone. Only one model seed and simulations with the same mechanism were tested; repeated seeds, a particle smoother as reference, and misspecification experiments are still needed. An average coverage near 90% would not mean that every outbreak or every period is calibrated.
 
-结论：本轮结构未解决欠覆盖，覆盖率73.82%→63.58%，平均区间变窄；不作为改善候选采用。点估计改善不能证明不确定性估计可靠。
+Conclusion: this structure does not solve the low coverage. The coverage goes 73.82%→63.58% and the mean interval gets narrower, so it is not adopted. Better point estimates do not show that the uncertainty is reliable.

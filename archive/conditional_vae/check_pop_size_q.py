@@ -1,22 +1,22 @@
 """
-验证：把单次模拟的『人口规模』放大，能否提升高龄 q 的可识别性？
+Check: does a larger population in each simulation make q of the older groups more identifiable?
 ================================================================================
-背景：BASE2 里 q[60+] corr=0.29、q[40-59]=0.41，弱。诊断认为根因是
-「高龄组感染事件少 -> 泊松噪声相对大 -> 数据里高龄信号弱」。
+Background: in BASE2, q[60+] has corr=0.29 and q[40-59] has 0.41, which is weak. The suspected root cause is
+"few infections in the older groups -> relatively large Poisson noise -> weak signal of the older groups in the data".
 
-若真如此，则加『训练样本数』没用（可识别性天花板），但加『单次模拟人口规模』
-可能有用：高龄绝对病例数增多 -> 随机噪声相对变小 -> 高龄 attack 信号增强。
+If so, more training samples do not help (ceiling of identifiability), but a larger population in each simulation
+may help: more cases in the older groups in absolute terms -> relatively smaller random noise -> stronger attack signal of the older groups.
 
-本脚本不重训 VAE，只用先验预测的 signal-to-noise 验证：
-  对每个 q[k]，扫它在先验范围内取几档值，每档多种子，看
-    separability = Var_between(跨档均值) / Mean(档内跨种子方差)
-  在 N=20000 vs N=80000 两档人口下的变化。
-  · 大人口下 separability 明显上升 -> 加人口有用，值得重新生成数据。
-  · 基本不动               -> 高龄就是推不准，死心。
+This script does not retrain the VAE. It checks this with the prior predictive signal-to-noise ratio only:
+  for each q[k], take several values within the prior range with several seeds each, and see how
+    separability = Var_between(mean over levels) / Mean(variance across seeds within a level)
+  changes between populations of N=20000 and N=80000.
+  · separability clearly rises with the larger population -> a larger population helps and the data are worth generating again.
+  · almost no change       -> the older groups cannot be inferred well, and that is final.
 
-保持训练分布逻辑：扫 q[k] 时 R0 固定（重算 beta_c）。
-用法：
-  python check_pop_size_q.py                       # 默认 q[20-39],q[40-59],q[60+]，20k vs 80k
+Follows the logic of the training distribution: R0 stays fixed while q[k] varies (beta_c is computed again).
+Usage:
+  python check_pop_size_q.py                       # default q[20-39],q[40-59],q[60+], 20k vs 80k
   python check_pop_size_q.py --pops 20000 120000 --levels 7 --reps 6
 """
 
@@ -34,9 +34,9 @@ def summaries(theta, pop, M0, rng, tau=0.25, t_max=180.0):
     t, new_inf_by_age, ever_inf = es.simulate(
         theta["beta_c"], theta["beta_h"], theta["psi_H"], theta["q"],
         theta["alpha"], M, age, hh, n_k, N_by_age, I0_idx, tau=tau, t_max=t_max, rng=rng)
-    # 潜在各年龄 attack rate（6维）——q[k] 的主战场
+    # Latent attack rate by age (6 dimensions), where q[k] acts most
     age_attack = np.bincount(age[ever_inf], minlength=es.A).astype(float) / np.maximum(N_by_age, 1)
-    # 观测各年龄剖面（含噪，6维）
+    # Observed profile by age (with noise, 6 dimensions)
     delay_pmf = es.gamma_delay_pmf(theta["delay_mean"])
     _, rep = es.observation_model(new_inf_by_age, tau, theta["rho"], delay_pmf, theta["nb_size"], rng)
     tot = rep.sum()
@@ -45,7 +45,7 @@ def summaries(theta, pop, M0, rng, tau=0.25, t_max=180.0):
 
 
 def sep_scalar(stacked):
-    """stacked (levels,reps,dim) -> 单个 overall separability。"""
+    """stacked (levels,reps,dim) -> one overall separability."""
     lvl_mean = stacked.mean(axis=1)
     vb = lvl_mean.var(axis=0).sum()
     vw = stacked.var(axis=1).mean(axis=0).sum()
@@ -53,7 +53,7 @@ def sep_scalar(stacked):
 
 
 def sep_dim(stacked, d):
-    """只看第 d 维（改 q[k] 主要动第 k 组 attack）。"""
+    """Looks at dimension d only (changing q[k] mainly moves the attack rate of group k)."""
     lvl_mean = stacked.mean(axis=1)[:, d]
     vb = lvl_mean.var()
     vw = stacked.var(axis=1)[:, d].mean()
@@ -82,7 +82,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--pops", type=int, nargs="+", default=[20000, 80000])
     ap.add_argument("--kidx", type=int, nargs="+", default=[3, 4, 5],
-                    help="扫哪些 q 分量(0=0-5参考..5=60+)；默认 q[20-39],q[40-59],q[60+]")
+                    help="which components of q to vary (0=0-5 reference..5=60+); default q[20-39],q[40-59],q[60+]")
     ap.add_argument("--levels", type=int, default=6)
     ap.add_argument("--reps", type=int, default=5)
     ap.add_argument("--qlo", type=float, default=0.20)
@@ -91,10 +91,10 @@ def main():
     args = ap.parse_args()
 
     labels = es.AGE_LABELS
-    print(f"[setup] pops={args.pops}  扫 q{[labels[k] for k in args.kidx]}  "
-          f"{args.levels}档×{args.reps}种子  q∈[{args.qlo},{args.qhi}]  R0固定\n")
+    print(f"[setup] pops={args.pops}  scanning q{[labels[k] for k in args.kidx]}  "
+          f"{args.levels} levels × {args.reps} seeds  q∈[{args.qlo},{args.qhi}]  R0 fixed\n")
 
-    # 每个人口规模建一次人口 + 一组稳定 baseline
+    # One population for each population size + one stable baseline
     results = {}   # (n_pop, k) -> (sep_attack_kdim, sep_obs_kdim, sep_attack_all)
     for n_pop in args.pops:
         rng = np.random.default_rng(args.seed)
@@ -105,31 +105,31 @@ def main():
         base["psi_M"] = np.array([0.0, 0.0]); base["R0"] = 1.7
         base["beta_c"] = es.beta_c_for_target_R0(
             base["R0"], base["q"], base["alpha"], es.build_M_shape(base["psi_M"], es.M_WALLINGA), N_by_age)
-        print(f"[pop N={len(age)}] 各年龄人口数 = {dict(zip(labels, N_by_age))}")
+        print(f"[pop N={len(age)}] population by age = {dict(zip(labels, N_by_age))}")
         for k in args.kidx:
             attk, obsv = scan_q(k, base, pop, es.M_WALLINGA, args.qlo, args.qhi,
                                 args.levels, args.reps, args.seed + k * 131)
             results[(n_pop, k)] = (sep_dim(attk, k), sep_dim(obsv, k), sep_scalar(attk))
         print()
 
-    # 对比表
+    # Comparison table
     print("=" * 74)
-    print("separability（越大=信号越盖过噪声=越可识别）。看大人口下高龄 q 是否上升")
+    print("separability (larger = signal exceeds noise = more identifiable). Check whether q of the older groups rises with the larger population")
     print("=" * 74)
     p0, p1 = args.pops[0], args.pops[-1]
-    print(f"\n  {'q 分量':12s} | {'潜在attack(该组维)':>22s} | {'观测剖面(该组维,含噪)':>24s}")
-    print(f"  {'':12s} | N={p0:<7d} N={p1:<7d} 倍 | N={p0:<7d} N={p1:<7d} 倍")
+    print(f"\n  {'q component':12s} | {'latent attack rate':>22s} | {'observed share (noisy)':>24s}")
+    print(f"  {'':12s} | N={p0:<7d} N={p1:<7d} ratio | N={p0:<7d} N={p1:<7d} ratio")
     print("  " + "-" * 70)
     for k in args.kidx:
         a0, o0, _ = results[(p0, k)]
         a1, o1, _ = results[(p1, k)]
         print(f"  q[{labels[k]:8s}] | {a0:8.2f} {a1:8.2f} {a1/max(a0,1e-9):4.1f}x | "
               f"{o0:8.2f} {o1:8.2f} {o1/max(o0,1e-9):4.1f}x")
-    print("\n[读表] 关注 q[40-59]/q[60+] 的『潜在attack』列：")
-    print("  · 若 N 从 %d→%d 使 separability 明显放大(>2x)且绝对值进入可识别区(>~3)," % (p0, p1))
-    print("    则加人口有效 -> 值得用大人口重新生成训练数据重训。")
-    print("  · 若基本不动或仍<~2，则高龄 q 是硬限制，加人口也救不了。")
-    print("  · 观测列通常远低于潜在列(报告噪声压制)，这是 VAE 实际面对的上限。")
+    print("\n[how to read] look at the latent attack column for q[40-59]/q[60+]:")
+    print("  · if N from %d→%d clearly raises separability (>2x) and brings it into the identifiable range (>~3)," % (p0, p1))
+    print("    a larger population helps -> worth generating the training data again with the larger population and retraining.")
+    print("  · if it hardly changes or stays <~2, q of the older groups is a hard limit that a larger population cannot remove.")
+    print("  · the observed column is usually far below the latent one (suppressed by reporting noise); this is the ceiling that the VAE really faces.")
 
 
 if __name__ == "__main__":

@@ -10,41 +10,41 @@ import matplotlib.pyplot as plt
 def main():
     out=Path('results_elbo/diagnosis')
     d=json.loads((out/'diagnosis.json').read_text())
-    names={'matched_gaussian':'纯 SIR + 普通高斯','matched_curved':'纯 SIR + 可弯曲后验','hybrid_curved':'Hybrid + 可弯曲后验'}
-    text=['# α 后验问题定位','',
-          '## 结论','',
-          '**当前版本不能再简单归因为“区间太窄”。** 在严格同模型的纯 SIR 对照中，可弯曲后验的区间宽度中位数已达到参考的 99.6%，但中心仍有误差。',
-          '这里的“中心”是 log(α) 后验均值；比较参考后验不等于要求每次估计都等于生成真值。',
-          '', '## 冻结权重后的比较','',
-          '| 模型 | α RMSE | 90% 覆盖率 | 区间宽度/参考（中位数） | 中心误差（参考标准差单位，RMS） |',
+    names={'matched_gaussian':'Pure SIR + ordinary Gaussian','matched_curved':'Pure SIR + curved posterior','hybrid_curved':'Hybrid + curved posterior'}
+    text=['# α posterior: where the problem lies','',
+          '## Conclusion','',
+          '**The current version can no longer be explained by intervals that are too narrow.** In the strict comparison under the same pure SIR model, the median interval width of the curved posterior already reaches 99.6% of the reference, but the center still has an error.',
+          'The center here is the posterior mean of log(α); comparing with the reference posterior does not mean that every estimate should equal the true generating value.',
+          '', '## Comparison with frozen weights','',
+          '| Model | α RMSE | 90% coverage | Interval width/reference (median) | Center error (in reference standard deviations, RMS) |',
           '|---|---:|---:|---:|---:|']
     for n,label in names.items():
         s=d['models'][n]['all']
         text.append(f"| {label} | {s['rmse']:.5f} | {s['coverage']:.1%} | {s['median_width_ratio']:.3f} | {s['center_error_in_reference_sd']:.3f} |")
-    text += ['', '纯 SIR 数值参考在这 1,000 条曲线上的覆盖率为 88.5%。它不是完整 Hybrid 的精确后验；Hybrid 行只作辅助比较。',
-             '', '## 区分中心和宽度','',
-             '以下为纯 SIR 可弯曲后验的诊断性替换，**不进入训练或实际推断**：','',
-             '- 原始覆盖率：86.8%。',
-             '- 仅把 log(α) 中心换为参考中心，保留编码器标准差：88.1%。',
-             '- 保留编码器中心，换用参考区间的宽度与不对称形状：87.1%。',
-             '', '这支持优先调查中心误差；不能据此证明某一个训练因素是唯一原因，也不能用参考中心修补测试预测。',
-             '', '## 是否只发生在信息少的曲线','',
-             '| 观测病例总数分组（各 250 条） | 纯 SIR 可弯曲覆盖率 | 同组参考覆盖率 |',
+    text += ['', 'On these 1,000 curves the coverage of the numerical reference for the pure SIR is 88.5%. It is not the exact posterior of the complete hybrid; the hybrid row is only an additional comparison.',
+             '', '## Center and width separately','',
+             'The following replacements for the curved posterior of the pure SIR are diagnostic and **never enter training or actual inference**:','',
+             '- Original coverage: 86.8%.',
+             '- Only the center of log(α) replaced by the reference center, encoder standard deviation kept: 88.1%.',
+             '- Encoder center kept, width and asymmetric shape of the reference interval used: 87.1%.',
+             '', 'This supports looking at the center error first. It does not prove that one training factor is the only cause, and the reference center must not be used to patch test predictions.',
+             '', '## Does it happen only for curves with little information','',
+             '| Groups by total observed cases (250 curves each) | Coverage, curved pure SIR | Coverage, reference in the same group |',
              '|---|---:|---:|']
     for i in range(4):
         s=d['models']['matched_curved'][f'case_count_quartile_{i+1}']
-        text.append(f"| 第 {i+1} 四分位（从少到多） | {s['coverage']:.1%} | {s['reference_coverage']:.1%} |")
-    text += ['', '误差并不只集中在病例最少的一组。按最后 30 天是否占总病例 10% 以上分组，两组也都有差距。',
-             '这个比例只是观测窗口末期活动的粗略指标，不等于确定疫情是否结束。分组结果是描述性诊断，不宜逐组追求恰好 90%。',
-             '', '## 下一项单因素对照','',
-             '只改变是否每轮生成新的训练曲线，保留结构、ELBO、训练批数、输入标准化和推断方式。',
-             '同时跑继续训练固定数据的对照，防止混淆训练时长与数据更新。没有参数标签或后验教师。',
-             '', '## 核查与边界','',
-             '- 网格：751×751，标准化潜变量范围 ±6；最大边界概率质量小于 10⁻⁶。',
-             '- 新实现的 α 后验均值与此前保存的网格均值最大差异小于 10⁻⁶。',
-             '- 权重冻结，预测仍为一次编码器前向传播。诊断没有更改模型。',
-             '- 种子 11103 此后属于开发数据；新改动必须使用新的最终测试集。',
-             '- 两参数、已知 ρ/k 的诊断不能直接解释原三参数 Colab 的全部误差。']
+        text.append(f"| Quartile {i+1} (from few to many) | {s['coverage']:.1%} | {s['reference_coverage']:.1%} |")
+    text += ['', 'The error is not limited to the group with the fewest cases. When the curves are split by whether the last 30 days hold more than 10% of all cases, both groups show a gap as well.',
+             'This share is only a rough measure of activity at the end of the observation window and does not settle whether the epidemic is over. The groups are a descriptive diagnosis; exactly 90% should not be the goal in every group.',
+             '', '## Next single-factor comparison','',
+             'Only one thing changes, whether new training curves are generated in every epoch; the structure, the ELBO, the number of training batches, the input standardization, and the inference stay the same.',
+             'A control with continued training on fixed data runs alongside, so that the training time is not confused with the new data. No parameter labels and no posterior teacher.',
+             '', '## Checks and limits','',
+             '- Grid: 751×751, standardized latent variables in ±6; largest boundary probability mass below 10⁻⁶.',
+             '- The α posterior means from the new code differ from the grid means saved before by less than 10⁻⁶.',
+             '- The weights are frozen and a prediction is still one forward pass of the encoder. The diagnosis did not change the model.',
+             '- Seed 11103 counts as development data from now on; new changes need a new final test set.',
+             '- A two-parameter diagnosis with known ρ/k cannot directly explain all errors of the original three-parameter Colab.']
     (out/'REPORT.md').write_text('\n'.join(text)+'\n')
     ref=np.load(out/'reference.npz')
     fig,axs=plt.subplots(1,3,figsize=(13,3.8))

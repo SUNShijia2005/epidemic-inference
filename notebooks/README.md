@@ -1,8 +1,8 @@
-# 历史 Colab
+# Earlier Colab
 
-这里保留三参数 Colab 对齐基准及配套说明，不是当前两参数 Python 实验的 notebook 版本。
+This folder keeps the baseline aligned with the three-parameter Colab and its notes. It is not a notebook version of the current two-parameter Python experiments.
 
-- `Hybrid_SIR_VAE_report.ipynb`：可运行的三参数基准。
-- `SIR_VAE_report_revised.ipynb`：配套报告。
+- `Hybrid_SIR_VAE_report.ipynb`: three-parameter baseline that can be run.
+- `SIR_VAE_report_revised.ipynb`: accompanying report.
 
-当前两参数入口与最新结果请看项目根目录 README。桌面上原始 notebook 文件没有移动。
+For the current two-parameter entry point and the latest results, see the README in the project root. The original notebook files on the desktop were not moved.

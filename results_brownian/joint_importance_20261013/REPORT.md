@@ -1,34 +1,34 @@
-# VAE 加联合重要性修正：实验结果
+# VAE with a joint importance correction: results
 
-这次不重训 VAE。用冻结的 VAE 提出完整 α–β(t) 组合，再按“病例似然 × 原先验 ÷ 提议密度”计算权重。为减少尾部遗漏，提议分布是原 VAE 与 alpha 基底标准差扩大1.5倍版本的各半混合；权重分母使用完整混合密度，因此扩大提议范围不等于人为扩大后验区间。样本、权重及方法选择均不使用目标参数真值或数值参考答案。
+The VAE is not trained again here. The frozen VAE proposes complete α–β(t) combinations, and the weights are likelihood of the cases × original prior ÷ proposal density. So that the tails are not missed, the proposal is an equal mixture of the original VAE and a version with the base standard deviation of alpha enlarged 1.5 times. The denominator of the weights uses the complete mixture density, so a wider proposal does not widen the posterior intervals artificially. The draws, the weights, and the choice of the method never use the true target parameters or the numerical reference.
 
-这是 VAE 辅助的联合重要性推断，额外调用 SIR 解码器。它使用完整120天病例作回顾性推断，不是逐日 particle filtering，也不能称为单次前向 VAE 的性能提升。
+This is joint importance inference assisted by the VAE, with additional calls of the SIR decoder. It uses the complete 120 days of cases for retrospective inference, is not daily particle filtering, and cannot be called an improvement of the single-pass VAE.
 
-## 固定16例诊断
+## Diagnosis on 16 fixed outbreaks
 
-先在已存在、通过收敛检查的16例数值参考上诊断。原始提议存在集中权重，改为上述混合提议后，用4个随机种子检查。α物理后验均值的标准化中心误差约从0.400降至0.051–0.058；但个别重复仍有低ESS，不能声称所有尾部都已可靠。
+The first diagnosis uses the existing numerical references for 16 outbreaks that passed the convergence checks. The original proposal had concentrated weights; after the change to the mixture above it was checked with 4 random seeds. The standardized error of the posterior mean of α falls from about 0.400 to 0.051–0.058; but some repetitions still have a low ESS, so not all tails can be called reliable.
 
-## 新512例的配对测试
+## Paired test on 512 new outbreaks
 
-在读取新测试真值前固定方法，测试种子1041001，每例4096组联合样本。没有删掉权重不稳定的病例。
+The method was fixed before the true values of the new test were read; test seed 1041001, 4096 joint draws per outbreak. Outbreaks with unstable weights were not removed.
 
-|参数|RMSE 前→后|90%区间覆盖 前→后|平均宽度 前→后|区间评分 前→后|
+|Parameter|RMSE before→after|90% interval coverage before→after|Mean width before→after|Interval score before→after|
 |---|---|---|---|---|
 |alpha|0.03456 → 0.03234|80.08% → 88.09%|0.08819 → 0.10015|0.15008 → 0.13165|
 |beta|0.13404 → 0.12450|82.71% → 88.65%|0.26478 → 0.28615|0.42759 → 0.37759|
 
-α覆盖率提高8.01个百分点（配对bootstrap95%区间5.08–11.33）；β提高5.94个百分点（4.98–7.04）。区间评分同时惩罚过宽和漏掉真值，也有改善。β为逐日边际覆盖，不是整条轨迹同时覆盖。512例只是一轮小规模同机制测试，不能声称已达到总体90%校准。
+The coverage of α rises by 8.01 percentage points (paired bootstrap 95% interval 5.08–11.33), that of β by 5.94 percentage points (4.98–7.04). The interval score, which penalizes both excessive width and misses, improves as well. For β this is marginal coverage by day, not simultaneous coverage of the whole path. The 512 outbreaks are one small test with the same mechanism, so overall calibration at 90% cannot be claimed.
 
-## 重要限制与使用
+## Important limitations and use
 
-512例中46例触发 ESS<100 或最大单样本权重>0.1 的诊断标记。最低ESS约1.86，最大权重约0.732，提示部分结果可能很不稳定；未触发标记也不是可靠性证明。完整结果见fresh_metrics.json。加权推断耗时约103.4秒（本机512例，非跨机器速度保证）。
+Of the 512 outbreaks, 46 trigger the diagnostic flag ESS<100 or largest single weight >0.1. The lowest ESS is about 1.86 and the largest weight about 0.732, so some results may be very unstable; an outbreak without a flag is not proven reliable either. For complete results see fresh_metrics.json. The weighted inference took about 103.4 seconds (512 outbreaks on this computer; no guarantee for other machines).
 
-默认 VAE 及其权重保持不变。可选实验入口：
+The default VAE and its weights are unchanged. Optional experimental entry point:
 
 ```bash
 python run.py predict-brownian counts.npy --importance-draws 4096 --output weighted.npz
 ```
 
-额外输出 importance_ess、importance_max_weight、importance_unstable；不能忽略这些标记后直接把区间当作可信结果。当前仍需解决集中权重，不能凭此直接替代默认预测。没有新增参数标签、后验教师、真值校准或已知真实α/β。
+It also returns importance_ess, importance_max_weight, importance_unstable; the intervals must not be trusted while these flags are ignored. The concentrated weights still have to be solved, so this cannot replace the default prediction directly. No parameter labels, posterior teacher, calibration with the truth, or known true α/β were added.
 
-逆变换密度、扩大α提议的密度及加权分位数检查通过。正式模型文件未修改。
+The checks of the density under the inverse transformation, the density of the widened α proposal, and the weighted quantiles passed. The files of the main model were not changed.

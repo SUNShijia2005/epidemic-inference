@@ -1,18 +1,18 @@
-# VAE编码器正式改进：一次前向推断
+# VAE encoder improvement: inference with one forward pass
 
-保留Brownian log β先验、固定其他物理参数、SIR解码器、秩24精度高斯后验和普通ELBO。新增膨胀卷积时序编码器，读取病例水平、相邻变化、局部平滑值、累计病例、时间位置以及旧编码器初值，直接输出轨迹中心与精度因子的修正。所有附加输入均由病例或固定时间网格计算，无额外观测信息。
+The Brownian log β prior, the fixed values of the other physical parameters, the SIR decoder, the Gaussian posterior with rank-24 precision, and the ordinary ELBO are kept. New is a time-series encoder with dilated convolutions. It reads the level of the cases, changes between neighboring days, locally smoothed values, cumulative cases, the position in time, and the initial output of the old encoder, and it directly returns corrections of the path center and the precision factor. All additional inputs are computed from the cases or the fixed time grid, without extra observations.
 
-旧权重作为冻结初始网络；新时序网络由普通ELBO训练。预测只是固定计算图的一次前向传播，不运行SIR、不做优化、不读取MCMC或真值、不使用校准器。训练中的C++函数仅加速原SIR似然和梯度，已与PyTorch逐项核对，不做采样或教师指导。
+The old weights serve as a frozen initial network; the new time-series network is trained with the ordinary ELBO. A prediction is one forward pass through a fixed computation graph: no SIR run, no optimization, no reading of MCMC results or true values, no calibrator. The C++ function used in training only speeds up the original SIR likelihood and gradient, was checked against PyTorch element by element, and does no sampling or teaching.
 
-同预算对照：原MLP继续训练与新时序网络各100轮，每轮同一批2048条新病例、相同排列和Monte Carlo流、16次抽样、批量64。优化设置相同；参数数量和墙钟时间不同。验证集512条（130001）只按负ELBO选权重，并包括原模型。验证分数：{'original': 326.72237396240234, 'continued_mlp': 325.20736503601074, 'temporal': 324.11327362060547}；选中：temporal。之后才生成2048条新测试曲线（130003），真实β仅用于评价。
+Comparison with the same budget: continued training of the original MLP and the new time-series network, 100 epochs each, with the same 2048 new case series per epoch, the same permutations and Monte Carlo streams, 16 draws, and batch size 64. The optimizer settings are the same; the number of parameters and the wall-clock time differ. The validation set of 512 series (130001) chooses the weights by the negative ELBO only and includes the original model. Validation scores: {'original': 326.72237396240234, 'continued_mlp': 325.20736503601074, 'temporal': 324.11327362060547}; selected: temporal. The 2048 new test curves (130003) were generated only afterwards, and the true β is used only for the evaluation.
 
-|模型|β RMSE↓|90%原始区间覆盖率|平均宽度|
+|Model|β RMSE↓|Raw 90% interval coverage|Mean width|
 |---|---:|---:|---:|
 |original|0.13080|78.23%|0.17958|
 |continued_mlp|0.12763|81.22%|0.18832|
 |temporal|0.12127|84.14%|0.19376|
 
-所有结果均来自一次编码器推断。没有真值校准、MCMC后处理或逐病例优化。图固定显示前6条测试曲线。结果仍是单训练种子、同机制模拟，不能证明真实数据表现或准确后验。参见metrics.json中的分时段覆盖率、曲线bootstrap区间及批量推断时间。
+All results come from inference with one pass of the encoder, without calibration on true values, MCMC post-processing, or optimization for individual outbreaks. The figure always shows the first 6 test curves. The results rest on one training seed and simulations with the same mechanism and prove neither performance on real data nor an accurate posterior. For coverage by period, bootstrap intervals over curves, and batch inference times, see metrics.json.
 
 ## Previously used reference cases (diagnostic only)
 

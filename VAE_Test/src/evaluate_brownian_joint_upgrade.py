@@ -95,35 +95,35 @@ def main():
         for parameter in ['alpha','beta']:
             r=results[name][parameter]
             rows.append(f"|{name}|{parameter}|{r['rmse']:.5f}|{r['coverage90']:.2%}|{r['mean_interval_width']:.5f}|{r['interval_score90']:.5f}|")
-    report="""# 未知 α 与 β(t)：不使用参数真值的 VAE 改进
+    report="""# Unknown α and β(t): improving the VAE without true parameter values
 
-α 是每条疫情内恒定的未知恢复率，β(t) 是120天 Brownian log 轨迹。没有温度输入。仍固定 rho=0.1、负二项 k=10、人口100000、I0=20、log-beta 日波动0.05；这不是同时估计全部疫情参数的模型。
+α is the unknown recovery rate, constant within each outbreak. β(t) is a 120-day path whose logarithm is a Brownian motion. There is no temperature input. Fixed as before: rho=0.1, negative binomial k=10, population 100000, I0=20, daily step of log-beta 0.05. The model therefore does not estimate all epidemic parameters at once.
 
-## 改进内容
+## What changed
 
-flexible：新增整段病例全局编码器，学习后验均值、对角精度及 alpha-beta 相关方向。精度基底从 I+UUᵀ 放宽为 diag(d(y))+UUᵀ，仍为联合高斯。
+flexible: adds an encoder that reads the whole case series and learns the posterior mean, the diagonal precision, and the direction of the alpha-beta correlation. The base precision is relaxed from I+UUᵀ to diag(d(y))+UUᵀ, still a joint Gaussian.
 
-curved：进一步加入 alpha 到 beta 的中心化二次剪切，表达弯曲的参数相关关系。变换雅可比行列式为1，KL仍精确计算。没有改变 SIR 解码器、先验、ELBO权重或区间分位数。
+curved: also adds a centered quadratic shear from alpha to beta, which expresses curved relations between the parameters. The Jacobian determinant of the transformation is 1, so the KL is still computed exactly. The SIR decoder, the priors, the ELBO weights, and the interval quantiles did not change.
 
-## 信息隔离与模型选择
+## Separation of information and model selection
 
-编码器只读取病例。训练、验证只使用病例似然及预先定义的先验，不读取真 alpha/beta、隐藏感染人数、无噪声病例均值、MCMC教师或校准结果。输入标准化来自旧训练病例；旧权重也是病例ELBO训练所得。预测使用120天完整病例，属于回顾性平滑，不是在线滤波。
+The encoder reads case counts only. Training and validation use only the likelihood of the cases and the priors fixed in advance. They never read the true alpha/beta, the hidden number of infections, the noise-free mean of the cases, an MCMC teacher, or calibration results. The input scaling comes from the earlier training cases, and the earlier weights were also trained with the ELBO of the cases. Predictions use the complete 120-day series, so this is retrospective smoothing, not online filtering.
 
-两候选各160轮，每轮2048条新模拟病例（种子200000–200159），使用同一验证病例集210001，以64抽样的验证ELBO选择各自权重。再以256抽样的验证ELBO在原模型及两候选间选择。锁定权重哈希及选择结果后才生成2048条新测试疫情220001。真实参数只由此评估脚本算分和绘图，不用于训练、调区间或选择模型。
+Both candidates were trained for 160 epochs with 2048 new simulated case series per epoch (seeds 200000–200159). The weights of each were chosen on the same validation set, 210001, with the validation ELBO from 64 draws. The original model and the two candidates were then compared with the validation ELBO from 256 draws. The 2048 new test outbreaks, 220001, were generated only after the hash of the weights and the selection had been locked. Only this evaluation script uses the true parameters, for scores and figures; they were not used to train, to adjust intervals, or to select a model.
 
-## 同一新测试集结果
+## Results on the same new test set
 
-|模型|参数|RMSE↓|90%区间覆盖率|平均宽度|90%区间评分↓|
+|Model|Parameter|RMSE↓|90% interval coverage|Mean width|90% interval score↓|
 |---|---|---:|---:|---:|---:|
 """+'\n'.join(rows)+f"""
 
-验证负 ELBO（越低越好）：{scores}。选中 {winner}。
+Validation negative ELBO (lower is better): {scores}. Selected: {winner}.
 
-区间评分同时惩罚过宽与漏掉真值；beta覆盖率为逐日边际覆盖，并非整条轨迹同时覆盖。覆盖率95%bootstrap区间按整条疫情计算，见metrics.json。图固定展示前3条beta轨迹。
+The interval score penalizes both intervals that are too wide and intervals that miss the truth. The beta coverage is marginal coverage by day, not simultaneous coverage of the whole path. The 95% bootstrap intervals of the coverage resample whole outbreaks; see metrics.json. The figure always shows the first 3 beta paths.
 
-曲线后验的均值使用解析公式，分位数通过一维数值积分计算，没有运行SIR或逐病例优化。128/256阶积分的验证差异：{numerical}。相关的KL、梯度、变换雅可比、零曲率退化关系均有数值检查。
+The mean of the curved posterior has a closed form and its quantiles come from one-dimensional numerical integration. No SIR run and no optimization for individual outbreaks is needed. Differences between quadrature of order 128 and 256 on the validation set: {numerical}. The KL, the gradients, the Jacobian of the transformation, and the limit of zero curvature were all checked numerically.
 
-仅单训练种子、同机制模拟；新增网络和额外训练共同作用，不能把收益全部归因于结构。仍需如实看待未达90%的覆盖率，不代表精确后验或真实数据性能。
+One training seed only, and simulations from the same mechanism. The new network and the extra training act together, so the gain cannot be credited to the architecture alone. Coverage below 90% has to be reported as it is, and it does not represent the exact posterior or performance on real data.
 """
     (out/'REPORT.md').write_text(report)
 

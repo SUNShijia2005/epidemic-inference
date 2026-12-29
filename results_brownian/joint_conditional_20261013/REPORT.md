@@ -1,16 +1,16 @@
-# β(t) 与未知 α：随 α 改变的条件协方差
+# β(t) and unknown α: conditional covariance that changes with α
 
-本轮新后验保留原来的 α–β 二次均值关系，并允许给定 α 时 log β 轨迹的剩余不确定性随 α 改变。标准化 α 为 z，每天的条件残差乘 exp(s_t(y) tanh(z))；s_t 由观测病例网络输出且限制在 ±0.5。该变换可逆，计算相应雅可比；KL 的新项用 32 点高斯积分计算，并通过独立 Monte Carlo 与 128 点积分检查。传播模型、先验、病例噪声、ELBO 权重和区间分位数均不改变。
+The new posterior keeps the quadratic α–β relation of the mean and lets the remaining uncertainty of the log β path, given α, change with α. With z the standardized α, the conditional residual of each day is multiplied by exp(s_t(y) tanh(z)); s_t is returned by a network from the observed cases and limited to ±0.5. The transformation is invertible and its Jacobian is computed; the new term of the KL uses Gaussian quadrature with 32 points and was checked by independent Monte Carlo and quadrature with 128 points. The transmission model, the priors, the case noise, the ELBO weights, and the interval quantiles are unchanged.
 
-## 公平对照
+## Fair comparison
 
-original 是前一轮默认联合训练模型；continued 使用原结构继续训练；conditional 为新后验。两训练组预算相同：120 轮，每轮 1024 条新模拟病例，32 个似然样本，均端到端训练。训练种子 710000–710119，验证种子 720001。输入仅病例，不使用真实参数、隐藏状态、无噪声均值、参考后验教师或区间校准。没有逐病例优化，仍是整段病例的回顾性推断。
+original is the default jointly trained model of the previous round; continued trains the original structure further; conditional is the new posterior. Both training arms have the same budget: 120 epochs, 1024 newly simulated case series per epoch, 32 likelihood draws, trained end to end. Training seeds 710000–710119, validation seed 720001. The input is the cases only: no true parameters, hidden states, noise-free means, reference posterior as teacher, or interval calibration. No outbreak is optimized separately, and inference is still retrospective on the whole case series.
 
-先通过验证病例 ELBO 选各组 checkpoint，再用 256 抽样验证目标选择最终版本；锁定哈希后才生成种子 730001 的 2048 条新测试疫情。真值仅用于评价和图。
+The checkpoint of each arm is chosen by the ELBO on the validation cases, then the final version by the validation objective with 256 draws; the 2048 new test outbreaks with seed 730001 were generated only after the hashes had been locked. The true values are used only for the evaluation and the figures.
 
-## 同一新测试集
+## Same new test set
 
-|版本|参数|RMSE↓|90%区间覆盖|平均区间宽度|区间评分↓|
+|Version|Parameter|RMSE↓|90% interval coverage|Mean interval width|Interval score↓|
 |---|---|---:|---:|---:|---:|
 |original|alpha|0.03483|80.62%|0.08667|0.15765|
 |original|beta|0.13273|83.78%|0.26489|0.43739|
@@ -19,16 +19,16 @@ original 是前一轮默认联合训练模型；continued 使用原结构继续�
 |conditional|alpha|0.03454|81.59%|0.08749|0.15454|
 |conditional|beta|0.13193|84.26%|0.26671|0.43085|
 
-验证负 ELBO：{'original': 319.44985485076904, 'continued': 319.35341358184814, 'conditional': 319.34958934783936}；选中 **conditional**。
+Validation negative ELBO: {'original': 319.44985485076904, 'continued': 319.35341358184814, 'conditional': 319.34958934783936}; selected: **conditional**.
 
-数值积分检查：{'marginal_max_relative_change_128_256': 3.0144664124753974e-10}。覆盖率 bootstrap 按整条疫情计算，β 为逐日边际覆盖，不是同时覆盖。配对 RMSE 变化置信区间见 metrics.json。单训练种子、同机制模拟的结果不能直接代表真实疫情性能。图固定展示前 3 个测试病例。
+Check of the numerical integration: {'marginal_max_relative_change_128_256': 3.0144664124753974e-10}. The bootstrap of the coverage resamples whole outbreaks; for β it is marginal coverage by day, not simultaneous coverage. For confidence intervals of the paired RMSE changes, see metrics.json. Results from one training seed and simulations with the same mechanism do not directly represent performance on real epidemics. The figure always shows the first 3 test outbreaks.
 
-## 如何解释这轮结果
+## How to read these results
 
-相对上一版，conditional 的 α 覆盖率从 80.62% 到 81.59%，β 从 83.78% 到 84.26%，RMSE 和区间评分下降；但原结构继续训练也达到 α 81.40%、β 84.28%。因此不能把本轮改善主要归功于新增条件协方差，额外训练解释了大部分观察到的收益。验证目标仅有很小差距。结构相对继续训练的配对 RMSE 比较见 structure_vs_continuation.json。
+Compared with the previous version, conditional raises the coverage of α from 80.62% to 81.59% and of β from 83.78% to 84.26%, with lower RMSE and interval score; but further training of the original structure also reaches 81.40% for α and 84.28% for β. The improvement can therefore not be credited mainly to the new conditional covariance; the extra training explains most of it. The validation objectives differ only slightly. For the paired RMSE comparison of the structure against continued training, see structure_vs_continuation.json.
 
-固定 32 病例的同模型参考诊断中，α 中心误差从 0.509 降至 0.485 个参考标准差，区间宽度比中位数从 0.888 到 0.892，仍存在明显近似误差。该参考仅评价，不参与训练或选模；它也不是新的总体覆盖率测试。
+In the reference diagnosis under the same model on 32 fixed outbreaks, the error of the α center falls from 0.509 to 0.485 reference standard deviations and the median ratio of interval widths goes from 0.888 to 0.892, so a clear approximation error remains. The reference is used only for evaluation, not for training or model choice, and it is not a new test of overall coverage.
 
-同一生成模型排除了模型设定不一致这一类原因，但不等于观测病例能够唯一确定潜在参数，也不等于 VAE 学到的近似后验就是正确后验。目前不能把欠覆盖简单归结为数据噪声：本次对照仍显示 VAE 后验与数值参考存在差距。
+Using the same generative model rules out a mismatch of the models as a cause. It does not mean that the observed cases determine the latent parameters uniquely, nor that the approximate posterior learned by the VAE is the correct one. The low coverage cannot simply be put down to noise in the data: this comparison still shows a gap between the VAE posterior and the numerical reference.
 
-默认预测已切换到验证选中的 conditional/model.pt，旧版本保留。数学检查与默认入口的 32 病例预测检查通过；该切换不表示已经解决欠覆盖。
+The default prediction now uses conditional/model.pt, chosen on the validation set; the old version is kept. The mathematical checks and the prediction check of the default entry point on 32 outbreaks passed. This switch does not mean that the low coverage is solved.

@@ -1,116 +1,116 @@
-# 家庭模型：VAE、HMC、ABC-MCMC 的比较
+# Household model: comparison of the VAE, HMC, and ABC-MCMC
 
-2026-12-26。方案在 `PROTOCOL.md`（正式运行前写好），方法在 `METHODS.md`，全部数字在 `results.json`。
+2026-12-26. The protocol is in `PROTOCOL.md` (written before the main runs), the methods are in `METHODS.md`, all numbers in `results.json`.
 
-## 结论
+## Conclusion
 
-1. **VAE 和 HMC 基本一样。** 四种数据都达到事先定好的标准：后验均值差不到 0.2 个标准差，后验宽度差不到 10%。
-2. **ABC-MCMC 只在“只有病例数”时够准。** 加上家庭检测以后，它的误差比 HMC 大 16%–35%。
-3. **VAE 快约 150 倍。** 每例 0.12 秒，HMC 18 秒，ABC 17–38 秒。训练一次要 16–17 分钟。
-4. **关键是第二步修正。** 有血检数据时，只用第一步的网络会把 SAR 和 ψ 估偏 1 个多标准差。
+1. **VAE and HMC are nearly the same.** All four kinds of data meet the criteria set in advance: the posterior means differ by less than 0.2 standard deviations and the posterior widths by less than 10%.
+2. **ABC-MCMC is accurate enough only with case counts alone.** Once household tests are added, its error is 16%–35% larger than that of HMC.
+3. **VAE inference is about 150 times faster.** 0.12 s per outbreak, against 18 s for HMC and 17–38 s for ABC. One training run takes 16–17 minutes.
+4. **The correction in the second stage is the key.** With blood tests, the network of the first stage alone is off by more than 1 standard deviation for SAR and ψ.
 
-## VAE 离 HMC 有多远
+## VAE vs HMC: how far apart
 
-32 例模拟疫情。表里是后验均值和 HMC 的差，单位是 HMC 的后验标准差（RMS）。事先定的标准是小于 0.2。
+32 simulated outbreaks. The table shows the difference of the posterior means from HMC, in units of the HMC posterior standard deviation (RMS). The criterion set in advance is less than 0.2.
 
-| 数据 | 方法 | α | SAR | ψ | βc(t) |
+| Data | Method | α | SAR | ψ | βc(t) |
 |---|---|---:|---:|---:|---:|
-| A 只有病例数 | **VAE** | 0.14 | 0.08 | 0.04 | 0.09 |
+| A case counts only | **VAE** | 0.14 | 0.08 | 0.04 | 0.09 |
 | | ABC-MCMC | 0.14 | 0.08 | 0.06 | 0.16 |
-| | VAE 只有第一步 | 0.21 | 0.12 | 0.07 | 0.14 |
-| B + 最后血检 | **VAE** | 0.14 | 0.07 | 0.05 | 0.11 |
-| | VAE 只有第一步 | 0.22 | 1.26 | 1.29 | 0.21 |
-| C + 核酸 8 轮 | **VAE** | 0.10 | 0.10 | 0.07 | 0.10 |
-| | VAE 只有第一步 | 0.37 | 0.56 | 0.33 | 0.38 |
-| D + 核酸和血检 8 轮 | **VAE** | 0.09 | 0.05 | 0.06 | 0.06 |
+| | VAE first stage only | 0.21 | 0.12 | 0.07 | 0.14 |
+| B + blood tests at the end | **VAE** | 0.14 | 0.07 | 0.05 | 0.11 |
+| | VAE first stage only | 0.22 | 1.26 | 1.29 | 0.21 |
+| C + PCR tests, 8 rounds | **VAE** | 0.10 | 0.10 | 0.07 | 0.10 |
+| | VAE first stage only | 0.37 | 0.56 | 0.33 | 0.38 |
+| D + PCR and blood tests, 8 rounds | **VAE** | 0.09 | 0.05 | 0.06 | 0.06 |
 | | ABC-MCMC | 0.40 | 0.48 | 0.79 | 0.73 |
-| | VAE 只有第一步 | 0.38 | 1.64 | 1.56 | 0.34 |
+| | VAE first stage only | 0.38 | 1.64 | 1.56 | 0.34 |
 
-HMC 自己的抽样误差约 0.01–0.02。VAE 的后验标准差是 HMC 的 0.95–1.06 倍；ABC 在 D 上是 1.15–1.32 倍，也就是偏宽。
+HMC itself has a sampling error of about 0.01–0.02. The posterior standard deviations of the VAE are 0.95–1.06 times those of HMC; for ABC under D they are 1.15–1.32 times, i.e. too wide.
 
-图（PDF）：[离 HMC 的距离](figures/distances.pdf)
+Figure (PDF): [distance from HMC](figures/distances.pdf)
 
-图（PDF）：[后验均值对比](figures/agreement.pdf)
+Figure (PDF): [comparison of the posterior means](figures/agreement.pdf)
 
-## 离真值有多远
+## Distance from the truth
 
-D 组，后验均值的 RMSE ÷ 先验标准差：
+For D, RMSE of the posterior mean ÷ prior standard deviation:
 
-| 方法 | α | SAR | ψ | βc(t) |
+| Method | α | SAR | ψ | βc(t) |
 |---|---:|---:|---:|---:|
 | HMC | 0.247 | 0.358 | 0.489 | 0.316 |
 | VAE | 0.246 | 0.357 | 0.489 | 0.316 |
 | ABC-MCMC | 0.287 | 0.424 | 0.663 | 0.407 |
 
-32 例太少，所以另外用 256 例新疫情比较 VAE 和精确后验（精确后验用重要性抽样算，只作参考答案；参考答案够可靠的有 221–250 例）：
+32 outbreaks are too few, so the VAE is also compared with the exact posterior on 256 new outbreaks (computed by importance sampling and used only as a reference answer; the reference is reliable enough for 221–250 of them):
 
-| 数据 | VAE 的 RMSE ÷ 精确后验的 RMSE：α | SAR | ψ | βc(t) |
+| Data | RMSE of the VAE ÷ RMSE of the exact posterior: α | SAR | ψ | βc(t) |
 |---|---:|---:|---:|---:|
 | A | 1.027 | 1.005 | 0.997 | 1.013 |
 | B | 1.028 | 0.998 | 1.011 | 1.015 |
 | C | 1.013 | 0.998 | 1.000 | 1.007 |
 | D | 1.013 | 0.997 | 1.003 | 1.015 |
 
-也就是说，VAE 最多比精确后验差 3%。90% 区间在这 256 例上的覆盖率是 87%–93%。
+So the VAE is at most 3% worse than the exact posterior. On these 256 outbreaks the 90% intervals have a coverage of 87%–93%.
 
-## 换成随机模拟的疫情
+## Outbreaks from the stochastic simulation
 
-用逐人随机模拟生成的 32 例，VAE 和 HMC 的差是 0.07–0.19 个标准差，仍在标准以内。最差的一例是 SAR 真值高达 0.69 的疫情：D 组里 VAE 的 SAR 比 HMC 低 0.87 个标准差。这种参数在训练数据里很少见。
+On the 32 outbreaks from the stochastic simulation of individuals, the VAE differs from HMC by 0.07–0.19 standard deviations, still within the criterion. The worst is an outbreak with a true SAR as high as 0.69: under D, the SAR of the VAE is 0.87 standard deviations below HMC. Such parameters are very rare in the training data.
 
-## 换随机种子重新训练
+## Training again with other seeds
 
-A 和 D 各另外训练了两次。同一批 32 例上，和 HMC 的差几乎不变：
+A and D were each trained two more times. On the same 32 outbreaks the difference from HMC hardly changes:
 
-| 数据 | α | SAR | ψ | βc(t) |
+| Data | α | SAR | ψ | βc(t) |
 |---|---:|---:|---:|---:|
-| A，三个种子 | 0.14–0.14 | 0.08–0.08 | 0.04–0.05 | 0.09–0.10 |
-| D，三个种子 | 0.09–0.12 | 0.05–0.09 | 0.05–0.09 | 0.05–0.07 |
+| A, three seeds | 0.14–0.14 | 0.08–0.08 | 0.04–0.05 | 0.09–0.10 |
+| D, three seeds | 0.09–0.12 | 0.05–0.09 | 0.05–0.09 | 0.05–0.07 |
 
-后验标准差之比在 0.95–1.05 之间。
+The ratios of the posterior standard deviations lie within 0.95–1.05.
 
-## 时间
+## Time
 
-两个 CPU 核，没有显卡。
+Two CPU cores, no GPU.
 
-| | 每例 | 事先要做的 |
+| | Per outbreak | Beforehand |
 |---|---:|---:|
-| VAE（4,000 个抽样） | 0.12 秒 | 训练 16–17 分钟 |
-| HMC | 18 秒 | 无 |
-| ABC-MCMC，A | 17 秒 | 无 |
-| ABC-MCMC，D | 38 秒 | 训练摘要网络约 1 分钟 |
+| VAE (4,000 draws) | 0.12 s | training, 16–17 minutes |
+| HMC | 18 s | none |
+| ABC-MCMC, A | 17 s | none |
+| ABC-MCMC, D | 38 s | training the summary network, about 1 minute |
 
-疫情数超过约 53–60 例时，VAE 连训练时间一起算也比 HMC 省时间。
+Beyond about 53–60 outbreaks, the VAE saves time over HMC even with its training included.
 
-## ABC 为什么在 D 上差
+## Why ABC is worse under D
 
-ABC 要先把家庭检测压缩成少数几个数，再比较“像不像”。这里压缩成 3 个数（分别对应 α、SAR、ψ）。压缩丢掉了一部分信息，尤其是关于 βc(t) 的；容差又让后验再宽一点。换更好的摘要也许能改进，这里没有试。
+ABC first has to reduce the household tests to a few numbers and then compares how similar they are. Here they are reduced to 3 numbers (for α, SAR, ψ). This loses part of the information, especially about βc(t), and the tolerance makes the posterior a little wider still. Better summaries might help; this was not tried here.
 
-**不是容差的问题。** 方案之外又试了一次：容差减半（h = 0.25），模拟份数加倍。后验均值离 HMC 的距离没有变（0.41、0.48、0.76、0.73），宽度从 1.15–1.32 倍降到 1.07–1.27 倍，但只有 1/32 例达到收敛标准，每例用时也加倍以上。所以主要的损失来自摘要。
+**The tolerance is not the problem.** One more trial outside the protocol: half the tolerance (h = 0.25) and twice the number of simulations. The distance of the posterior means from HMC did not change (0.41, 0.48, 0.76, 0.73), and the widths fell from 1.15–1.32 times to 1.07–1.27 times, but only 1/32 converged and the time per outbreak more than doubled. So the main loss comes from the summaries.
 
-收敛也是问题。在现在的步数下，按 HMC 的标准（R-hat < 1.01，ESS ≥ 400），ABC 在 A 上只有 8/32 例合格，D 上 19/32 例。放宽到 R-hat < 1.05、ESS ≥ 100，是 25/32 和 26/32。只看合格的例子，结论不变。步数加倍能改善合格率，时间也会加倍。
+Convergence is a problem too. With the present number of steps and the criteria for HMC (R-hat < 1.01, ESS ≥ 400), ABC passes for only 8/32 outbreaks under A and 19/32 under D. With R-hat < 1.05 and ESS ≥ 100, it is 25/32 and 26/32. Restricted to the outbreaks that pass, the conclusions do not change. Twice the steps would raise the pass rate but also double the time.
 
-## 罕见的失败，和一条保护规则
+## A rare failure and a safeguard
 
-把同样的方法用在原来的模型上时，4,096 例里有 1 例被第二步改坏了（见 `results_brownian/two_stage_vae_20261226/REPORT.md`）。所以又在 2,048 例新的家庭疫情上检查每种数据的网络：
+When the same method was used on the original model, the second stage made 1 of 4,096 outbreaks worse (see `results_brownian/two_stage_vae_20261226/REPORT.md`). The networks for each kind of data were therefore checked on another 2,048 new household outbreaks:
 
-- B 和 D 没有这种情况；A 有 26 例（1.3%）修正后 ELBO 比修正前低 1 以上，大多只低一点；C 有 2 例，其中 1 例低得离谱。
-- 上面和 HMC 比较的 32 例都没有碰到这种情况，所以主要结果不受影响。
+- B and D have no such case; under A, the ELBO is lower by more than 1 after the correction for 26 outbreaks (1.3%), mostly only slightly; under C this happens for 2 outbreaks, for 1 of them by a huge amount.
+- None of the 32 outbreaks compared with HMC above is affected, so the main results do not change.
 
-现在加了一条规则（`guarded`）：用观测数据估计修正前后的 ELBO，如果修正后低了 1 以上，就退回修正前的答案。它对整体误差几乎没有影响，只是防止个别例子出大错。以后使用时应该打开。这条规则是在主要比较之后加的，上面的正式结果都没有用它。
+A rule was added (`guarded`): the ELBO before and after the correction is estimated from the observed data, and if it is lower by more than 1 after the correction, the answer from before is kept. It hardly affects the overall error and only prevents large errors in single outbreaks. It should be on from now on. The rule was added after the main comparison; none of the main results above use it.
 
-## 限制
+## Limitations
 
-- VAE 的好成绩只在“模型是对的”时成立。真实数据和模型不一致时，VAE 和 HMC 会一起错。
-- 训练用的先验和测试用的先验相同。参数很极端时（上面 SAR = 0.69 的例子）VAE 会变差。
-- 每种数据要单独训练一个网络。户数、检测日期变了，也要重新训练。
-- 第二步在推断时要用到似然。对没有似然的模型，这个办法不能直接用。
-- 家庭模型的简化见 `../identifiability_20261226/REPORT.md`。
+- VAE results are this good only when the model is right. If real data do not match the model, the VAE and HMC will both be wrong.
+- Training and testing use the same prior. With very extreme parameters (the example with SAR = 0.69 above) the VAE gets worse.
+- Each kind of data needs its own trained network. A different number of households or different test dates also require new training.
+- The second stage needs the likelihood at inference, so this approach cannot be used directly for models without a likelihood.
+- For the simplifications of the household model, see `../identifiability_20261226/REPORT.md`.
 
-## 怎么核对的
+## How it was checked
 
-- VAE 的密度用正反两个方向各算一遍，相差 10⁻¹³；梯度和有限差分一致（`tests/check_household_vae.py`）。
-- ABC 的模拟器和另写的 Python 程序一致：15 个摘要的均值、标准差和相关系数，6 例疫情各 4 万次模拟（`tests/check_household_abc.py`）。所以它在 D 上较差不是程序错误。
-- HMC 用不需要梯度的切片抽样核对：四种数据各一例，后验均值和标准差一致，标准差相差不到 2%（`check_hmc.txt`）。
-- 所有网络只在模拟数据上训练，训练代码里没有读取真实参数或 HMC 结果。
-- 测试用的 32 例疫情在方案写好之后才第一次给 VAE 和 ABC 使用。
-- 训练 B 和 C 时程序第一次报错：有些统计量恒定不变（比如血检看不出谁有传染性），除以零了。改掉以后重新训练。这个改动不影响 A 和 D。
+- VAE density computed in both directions, difference 10⁻¹³; gradients agree with finite differences (`tests/check_household_vae.py`).
+- ABC simulator agrees with a separately written Python program: means, standard deviations, and correlations of the 15 summaries, for 6 outbreaks with 40,000 simulations each (`tests/check_household_abc.py`). So its weaker results under D are not a bug.
+- HMC was checked against slice sampling, which needs no gradients: on one outbreak for each of the four kinds of data, the posterior means and standard deviations agree, the latter within 2% (`check_hmc.txt`).
+- All networks were trained on simulated data only; the training code reads neither true parameters nor HMC results.
+- The 32 test outbreaks were given to the VAE and ABC for the first time only after the protocol had been written.
+- The first training of B and C stopped with an error: some statistics are constant (blood tests, for example, do not show who is infectious), which led to a division by zero. This was fixed and the training repeated. The change does not affect A and D.

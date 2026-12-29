@@ -1,19 +1,19 @@
-# Brownian β：轨迹后验结构实验
+# Brownian β: experiment on the posterior structure of the path
 
-在标准化 Brownian 增量上使用高斯后验，精度矩阵为 I+UUᵀ，其中 U 有24列。只收缩24维子空间，其他方向保持先验方差。协方差通过 Cholesky 分解计算，保持完整的时间相关性。均值由旧编码器（冻结）加新的可学习残差给出。该后验仍为受限高斯族，不是精确后验。
+A Gaussian posterior is used on the standardized Brownian increments, with precision matrix I+UUᵀ where U has 24 columns. Only a 24-dimensional subspace shrinks; all other directions keep the prior variance. The covariance comes from a Cholesky factorization and keeps the full correlation over time. The mean is the old encoder (frozen) plus a new learnable residual. This is still a restricted Gaussian family, not the exact posterior.
 
-物理模型、波动幅度、SIR解码器不变。不使用温度。只优化普通病例ELBO，不用 β 标签、不调整区间分位数。100轮，每轮1024条新模拟数据。验证集种子96001选择第100轮后，生成独立1024曲线测试集（96003）。旧模型在同一测试集上重新评价。
+The physical model, the size of the fluctuations, and the SIR decoder are unchanged. No temperature is used. Only the ordinary ELBO of the cases is optimized, without β labels and without adjusting interval quantiles. 100 epochs with 1024 newly simulated series each. The validation set (seed 96001) chose epoch 100; then an independent test set of 1024 curves (96003) was generated. The old model was evaluated again on the same test set.
 
-|方法|β RMSE|90%逐日覆盖率|区间平均宽度|
+|Method|β RMSE|Daily 90% coverage|Mean interval width|
 |---|---:|---:|---:|
 |previous|0.14164|73.99%|0.20158|
 |precision|0.12915|77.88%|0.18699|
 
-详细分时段覆盖率和按整条曲线bootstrap的95%置信区间见metrics.json。图展示固定前6条测试曲线。这里比较的是新候选与旧模型，未做相同额外训练预算的旧结构对照，不能将全部收益归因于结构变化。只做单模型种子、同机制模拟检验；仍需重复种子、粒子平滑参考和误设实验。覆盖率平均接近90%也不等于每个病例或每个时段均已校准。
+For the coverage by period and 95% confidence intervals from a bootstrap over whole curves, see metrics.json. The figure shows the first 6 test curves, fixed in advance. This compares the new candidate with the old model; there was no control of the old structure with the same extra training, so the gain cannot be attributed to the structure alone. Only one model seed and simulations with the same mechanism were tested; repeated seeds, a particle smoother as reference, and misspecification experiments are still needed. An average coverage near 90% would not mean that every outbreak or every period is calibrated.
 
-## 冻结模型后的独立确认
+## Independent confirmation of the frozen model
 
-额外2048条新曲线（96005），不再改模型、不据此选模或调区间。
+Another 2048 new curves (96005); the model no longer changes, and they are not used to choose a model or adjust intervals.
 
 ```json
 {
@@ -58,16 +58,16 @@
 }
 ```
 
-## 独立模拟校准：解决覆盖区间，不等于修好后验
+## Calibration on independent simulations: fixes the interval coverage, not the posterior
 
-模型冻结后，使用2048条独立校准曲线（96006）的真实模拟 β。每个固定日分别计算绝对标准化 log误差，取第 ceil((2048+1)×0.9)=1845 个顺序统计量 q_t。区间为 exp(log中心 ± q_t×log标准差)。不混合不同天当作独立样本；独立单位为流行曲线。校准系数先落盘，再生成4096条最终测试曲线（96007）。
+After the model was frozen, the true simulated β of 2048 independent calibration curves (96006) is used. For each fixed day, the absolute standardized log errors are computed and the order statistic number ceil((2048+1)×0.9)=1845 is taken as q_t. The interval is exp(log center ± q_t×log standard deviation). Different days are not pooled as independent samples; the independent unit is the epidemic curve. The calibration factors were written to disk before the 4096 final test curves (96007) were generated.
 
-|方法|逐日90%覆盖率|平均宽度|β RMSE|
+|Method|Daily 90% coverage|Mean width|β RMSE|
 |---|---:|---:|---:|
 |previous|73.55%|0.19655|0.13992|
 |raw_precision|77.84%|0.18162|0.12830|
 |calibrated|89.93%|0.29636|0.12830|
 
-该方法为逐日 split conformal 校准：在校准曲线与新曲线可交换时，对每个固定日给出跨曲线的边际覆盖保证；不保证整条轨迹同时覆盖，不保证给定某条病例的条件覆盖，更不能将同模拟机制的结果直接推广到真实数据。校准明确使用了模拟 β 真值；VAE训练仍然未用 β 标签。区间不是后验可信区间，也没有修改后验分布或点估计。该校准器以SHA256绑定指定模型，不能跨模型复用。
+This is split conformal calibration by day. If calibration curves and new curves are exchangeable, it guarantees marginal coverage over curves for each fixed day. It guarantees neither simultaneous coverage of the whole path nor conditional coverage for a given case series, and results from the same simulation mechanism do not carry over directly to real data. The calibration openly uses the true simulated β; the training of the VAE still uses no β labels. The intervals are not posterior credible intervals, and neither the posterior distribution nor the point estimates were changed. The calibrator is tied to the given model by SHA256 and cannot be reused for another model.
 
-方法参考：[Angelopoulos & Bates, A Gentle Introduction to Conformal Prediction](https://arxiv.org/abs/2107.07511)。
+Reference for the method: [Angelopoulos & Bates, A Gentle Introduction to Conformal Prediction](https://arxiv.org/abs/2107.07511).

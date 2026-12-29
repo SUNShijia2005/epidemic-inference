@@ -1,66 +1,66 @@
-# 温度驱动 β(t) 恢复实验
+# Recovery experiment with temperature-driven β(t)
 
-## 本轮结论
+## Conclusion of this round
 
-在温度可观测、响应公式已知的合成设置下，模型恢复了部分传播率变化信号，轨迹误差小于把真实 β(t) 压成常数的诊断对照。但标称 90% 的逐日区间仅覆盖约 77.5%，存在明显欠覆盖，不能说后验已准确。α 的恢复也比此前不同任务中的结果弱。
-两个训练种子的结果相近；验证均值差异非常小，不应把选中种子解释成稳定优于另一个种子。
+In simulations with an observed temperature and a known response formula, the model recovers part of the changes of the transmission rate, with a path error below that of the diagnostic control which replaces the true β(t) by a constant. But the nominal 90% daily intervals cover only about 77.5%, clearly too little, so the posterior cannot be called accurate. The recovery of α is also weaker than in the earlier, different task.
+The two training seeds give similar results; their validation means differ very little, so the chosen seed should not be read as reliably better than the other.
 
-## 实验回答的问题
+## Question of the experiment
 
-给定病例曲线和已观测温度，在生成与拟合使用同一温度关系时，模型能否恢复随时间变化的 β(t)？
-这不是“仅凭病例恢复任意 β(t)”的实验。温度函数形式预先指定，不是让网络发现未知温度机制。
+Given the case curve and the observed temperature, and with the same temperature relation in simulation and fitting, can the model recover a time-varying β(t)?
+This is not an experiment on recovering any β(t) from cases alone. The form of the temperature function is given in advance; the network does not discover an unknown temperature mechanism.
 
-## 采用的模型
+## Model used
 
-β(t) = β0 × exp[κ × (T(t) − T(0)) / 10]。模型同时估计 β0、α 和温度效应 κ；ρ=0.10、k=10 为已知值。
-温度上升时，κ>0 对应传播率上升，κ<0 对应下降。这只是合成设定，不是现实疾病的温度规律。
-神经网络编码器输出三维相关高斯后验，温度公式与 SIR 构成可微解码器；本对照没有原 Hybrid 的自由神经残差，也不是逐日潜变量 z_t 模型。
+β(t) = β0 × exp[κ × (T(t) − T(0)) / 10]. The model estimates β0, α, and the temperature effect κ together; ρ=0.10, k=10 are known.
+When the temperature rises, κ>0 means a higher transmission rate and κ<0 a lower one. This is only a setting of the simulation, not a temperature law of real diseases.
+The neural network encoder returns a correlated three-dimensional Gaussian posterior; the temperature formula and the SIR model form a differentiable decoder. This control has no free neural residual as in the original hybrid and is not a model with daily latent variables z_t.
 
-## 数据与训练隔离
+## Data and separation in training
 
-- 8,000 条训练曲线，800 条验证曲线；使用两个训练随机种子，各训练 200 轮。
-- 训练只使用病例与温度，通过普通 ELBO 学习，没有参数标签或后验教师。
-- 验证集选择训练种子 11 的模型；记录选择后才生成 1,000 条新测试曲线，种子 41003。
-- 测试一次编码器推断，通过解析变换获得 β(t) 的均值和逐日 90% 边缘区间，不做测试时优化。
+- 8,000 training curves, 800 validation curves; two training seeds with 200 epochs each.
+- Training uses only cases and temperature and learns with the ordinary ELBO, without parameter labels or a posterior teacher.
+- The validation set chose the model with training seed 11; the 1,000 new test curves, seed 41003, were generated only after the choice had been recorded.
+- The test uses one pass of the encoder; the mean of β(t) and its daily marginal 90% intervals follow from an analytic transformation, without optimization at test time.
 
-## β(t) 的新测试结果
+## β(t) results on the new test
 
-- 所有测试日点的 RMSE：0.04277；合并相关性：0.9558。
-- 按整条曲线自助抽样的 RMSE 95% 区间：[0.03887, 0.04717]。
-- 逐日 90% 区间实际覆盖率：77.52%。
-- 每条曲线相对 RMSE 的中位数：5.54%（曲线 RMSE 除以真实平均 β）。
-- 每条曲线 RMSE 的中位数及第 90 百分位：0.02037、0.05939。
-- 相对第一天的 log β 变化量 RMSE：0.08455。
-- 当日观测病例至少为 5 的日点 RMSE：0.03018。
-- 温度影响方向判断正确率：91.40%；真实 |κ|≥0.15 的 679 条曲线中为 97.35%。
+- RMSE over all test days: 0.04277; pooled correlation: 0.9558.
+- 95% interval of the RMSE from a bootstrap over whole curves: [0.03887, 0.04717].
+- Actual coverage of the daily 90% intervals: 77.52%.
+- Median relative RMSE per curve: 5.54% (RMSE of the curve divided by the true mean β).
+- Median and 90th percentile of the RMSE per curve: 0.02037, 0.05939.
+- RMSE of the change of log β relative to the first day: 0.08455.
+- RMSE on days with at least 5 observed cases: 0.03018.
+- Direction of the temperature effect correct: 91.40%; among the 679 curves with true |κ|≥0.15, 97.35%.
 
-合并相关性会同时反映不同曲线的基准水平和时间变化，不能单独作为“时变恢复成功”的证据；需结合 κ、变化量误差和轨迹图。
-真实 β(t) 的最佳常数近似，其整体 RMSE 为 0.06784。这个常数通过真值计算，仅用于评价，不是模型收到的答案或可部署的预测。
-模型与最佳常数近似的 MSE 差异，按曲线自助抽样的 95% 区间为 [-0.004062, -0.001631]；小于零表示时变预测误差更小。这是测试样本的不确定性，不包含重新训练的全部波动。
+The pooled correlation reflects both the level of different curves and the change over time, so it is not evidence on its own that the time variation was recovered; κ, the error of the changes, and the figure of the paths are needed as well.
+The best constant approximation of the true β(t) has an overall RMSE of 0.06784. This constant is computed from the truth and used only in the evaluation; it is neither an answer given to the model nor a usable prediction.
+The 95% interval of the MSE difference between the model and the best constant approximation, from a bootstrap over curves, is [-0.004062, -0.001631]; below zero means that the time-varying prediction has the smaller error. This is the uncertainty of the test sample and does not include all the variation from training again.
 
-## 三个未知量的恢复
+## Recovery of the three unknowns
 
-| 参数 | 相关性 | RMSE | 偏差 | 90% 覆盖率 |
+| Parameter | Correlation | RMSE | Bias | 90% coverage |
 |---|---:|---:|---:|---:|
 | beta0 | 0.9625 | 0.02492 | -0.00070 | 79.40% |
 | alpha | 0.7581 | 0.02573 | -0.00023 | 78.20% |
 | kappa | 0.9377 | 0.12257 | -0.00283 | 78.10% |
 
-## 两个训练随机种子的结果
+## Results of the two training seeds
 
-| 训练种子 | β(t) RMSE | β(t) 覆盖率 | α 相关性 | κ 相关性 |
+| Training seed | β(t) RMSE | β(t) coverage | α correlation | κ correlation |
 |---|---:|---:|---:|---:|
 | 11 | 0.04277 | 77.52% | 0.7581 | 0.9377 |
 | 29 | 0.04242 | 77.59% | 0.7614 | 0.9363 |
 
-## 图与解释边界
+## Figures and limits of the interpretation
 
-- [温度如何生成病例](../generation_example.png)：原训练集前两条，展示温度、真实 β(t) 和病例。
-- [β(t) 轨迹恢复](beta_time_recovery.png)：测试集前六条，不按效果挑选。
-- [参数真值与估计散点图](parameter_recovery.png)：β0、α、κ。
-- [病例重建](case_reconstruction.png)：同一观测窗口的后验预测检查，不是未来预测。
-- 轨迹图的阴影是逐日边缘可信区间，不保证整条曲线以 90% 概率同时落入；各时间点相关。
-- 温度在整个窗口可观测，关系形式已知；没有验证真实数据、未知温度机制或只有病例的情形。
-- 没有把原有两参数结果当成本次实验成绩，原默认权重未替换。
+- [How the temperature generates the cases](../generation_example.png): the first two series of the original training set, with the temperature, the true β(t), and the cases.
+- [β(t) recovery of the paths](beta_time_recovery.png): the first six of the test set, not picked by how they look.
+- [Scatter plots of true and estimated parameters](parameter_recovery.png): β0, α, κ.
+- [Reconstruction of the cases](case_reconstruction.png): posterior predictive check in the same observation window, not a forecast.
+- The shading in the figure of the paths shows marginal credible intervals by day; it does not guarantee that the whole curve lies inside at once with 90% probability, and the time points are correlated.
+- The temperature is observed over the whole window and the form of the relation is known; real data, unknown temperature mechanisms, and cases alone were not tested.
+- The earlier two-parameter results are not presented as results of this experiment, and the original default weights were not replaced.
 
-具体代码与预先设定见 [实验记录](../PROTOCOL.md)，原始指标见 evaluation.json。
+For the code and the settings fixed in advance, see the [experiment record](../PROTOCOL.md); for the raw metrics, see evaluation.json.

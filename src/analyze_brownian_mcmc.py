@@ -44,6 +44,6 @@ def main():
     protocol['observation_sha256']=hashlib.sha256((OUT/'observations.npy').read_bytes()).hexdigest()
     (OUT/'protocol.json').write_text(json.dumps(protocol,indent=2))
     with (OUT/'REPORT.md').open('a') as f:
-        f.write('\n## 不使用真实beta的中心/尺度归因\n\n直接计算VAE区间包含多少MCMC参考后验样本；随后只在诊断中替换中心、只替换标准差、或同时替换，比较参考后验质量。这里没有读取真实beta，没有训练或修改VAE。不能把这些参考矩替换视为一次编码器推断的改进。\n\n```json\n'+json.dumps(summary,indent=2)+'\n```\n')
+        f.write('\n## Attribution to center/scale without the true beta\n\nThe share of MCMC reference draws inside the VAE intervals is computed directly; then, for diagnosis only, the center alone, the standard deviation alone, or both are replaced, and the reference posterior mass is compared. The true beta was not read, and the VAE was neither trained nor changed. Replacing moments by those of the reference is not an improvement of inference with one pass of the encoder.\n\n```json\n'+json.dumps(summary,indent=2)+'\n```\n')
 
 if __name__=='__main__':main()

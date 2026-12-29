@@ -1,11 +1,13 @@
-# 历史内容
+# Earlier work
 
-这些内容保留用于回溯，不属于当前默认训练流程。
+This material is kept for reference and is not part of the current default training.
 
-- `conditional_vae/`：早期 conditional VAE、模拟数据和相关图。原 `vae_full.py` 的已有修改完整保留。
-- `unused_inference/`：停用的后验教师训练和逐曲线优化，以及各自结果。
-- `pre_colab_alignment/`：与 Colab 对齐前的原始备份；当前对齐检查仍使用其中的 notebook。
-- 其他目录：更早的原型与运行记录。
+- `conditional_vae/`: early conditional VAE, simulated data, and the related figures. The existing changes to the original `vae_full.py` are fully kept.
+- `unused_inference/`: posterior-teacher training and curve-by-curve optimization, both discontinued, with their results.
+- `pre_colab_alignment/`: original backup from before the alignment with Colab; the current alignment check still uses the notebook in it.
+- Other folders: older prototypes and run records.
 
-旧 conditional VAE 的相对路径按其原目录结构保留。运行旧脚本时先进入 `archive/conditional_vae/`。
-当前模型与结果见根目录 README。
+The relative paths of the old conditional VAE follow its original folder structure. Enter `archive/conditional_vae/` before running the old scripts.
+For the current model and results, see the README in the root folder.
+
+On 2026-12-28 the Chinese comments, notes, and printed text in this repository were translated into English; the computations did not change. The SHA-256 values in `docs/organization_manifest.json` are those of October 13, 2026, before the translation. The Chinese versions are in the Git history (commit c81f645).

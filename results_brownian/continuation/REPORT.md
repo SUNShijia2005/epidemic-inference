@@ -1,22 +1,22 @@
-# Brownian β：继续训练与新数据对照
+# Brownian β: continued training against new data
 
-固定所有物理参数、随机过程先验和后验结构，从同一首轮权重开始。两组都继续训练120轮，每轮2048曲线、每批8次抽样，优化设置一致。fixed 重用原训练数据；fresh 每轮使用新模拟病例。只使用病例 ELBO，无真值监督或事后区间放大。
+All physical parameters, the prior of the stochastic process, and the posterior structure are fixed, and both arms start from the same first-round weights. Both are trained for another 120 epochs with 2048 curves per epoch, 8 draws per batch, and the same optimizer settings. fixed uses the original training data again; fresh uses newly simulated cases in every epoch. Only the ELBO of the cases is used, without supervision by true values and without widening the intervals afterwards.
 
-两组验证分数（负ELBO，越小越好）：{'fixed': 420.8318405151367, 'fresh': 419.27832794189453}；原模型：425.538。验证选择：fresh。包含原始权重作为每组的候选，选择后才生成新测试集（种子81003，1024曲线）。模型种子仅一个，验证集仍沿用原始验证集。
+Validation scores of the two arms (negative ELBO, smaller is better): {'fixed': 420.8318405151367, 'fresh': 419.27832794189453}; original model: 425.538. Chosen on the validation set: fresh. The original weights are a candidate in each arm, and the new test set (seed 81003, 1024 curves) was generated only after the choice. There is only one model seed, and the validation set is still the original one.
 
-|模型|β RMSE|逐日90%覆盖率|平均区间宽度|
+|Model|β RMSE|Daily 90% coverage|Mean interval width|
 |---|---:|---:|---:|
 |pilot|0.15577|70.13%|0.19599|
 |fixed|0.14308|74.31%|0.20216|
 |fresh|0.14382|74.17%|0.19792|
 
-所有数字为同一新测试集上的配对比较，不能直接与首轮不同测试集的数字相减。metrics.json 包含以整条曲线为单位的bootstrap覆盖率区间和每30天分段覆盖率。图为固定前6条曲线。
+All numbers are paired comparisons on the same new test set and cannot be subtracted directly from the first-round numbers on another test set. metrics.json contains bootstrap intervals of the coverage that resample whole curves, and the coverage for each block of 30 days. The figure shows the first 6 curves, fixed in advance.
 
-该对照检查更充分训练和训练数据多样性的影响；不单独证明某一种因素是欠覆盖的唯一原因。两组抽样数都从首轮4增加至8，不能把相对首轮的差异完全归因于训练轮数。仍未比较粒子平滑器或精确后验，未验证数值离散误差与模型误设。
+This comparison examines the effect of longer training and of more varied training data; it does not prove that one factor is the only cause of the low coverage. Both arms use 8 draws instead of the 4 of the first round, so the difference from the first round cannot be attributed to the number of epochs alone. Particle smoothers and exact posteriors have still not been compared, and numerical discretization error and model misspecification have not been tested.
 
-## 局部后验诊断
+## Local diagnosis of the posterior
 
-另用32条新曲线（种子85004），从选中编码器输出开始，分别优化原rank8高斯后验和完整协方差高斯后验200步。仅优化病例ELBO；真值只在前后评价使用。这是逐曲线优化的诊断，不是一次编码器推断，也不是精确后验参考。
+On another 32 new curves (seed 85004), starting from the output of the chosen encoder, the original rank8 Gaussian posterior and a full-covariance Gaussian posterior were each optimized for 200 steps. Only the ELBO of the cases is optimized; the true values are used only in the evaluation before and after. This is a diagnosis by curve-by-curve optimization, not inference with one pass of the encoder, and not an exact posterior reference.
 
 ```json
 {
@@ -47,14 +47,14 @@
 }
 ```
 
-## 结论与限制
+## Conclusions and limitations
 
-- 原数据继续训练和每轮新数据的覆盖率分别为74.31%与74.17%，相对同测试集原模型70.13%有所改善；两者没有明显差别。验证集选择fresh（不是按测试集覆盖率选择）。
-- 选中候选的覆盖率bootstrap 95%区间为73.10%–75.10%，明显低于90%。前30天覆盖率仅57.26%。
-- 32条独立诊断曲线上，原后验形式的局部优化覆盖率78.67%→83.23%，但负ELBO438.35→438.85没有改善，不能据此认定优化已收敛或单纯归因于编码器误差。
-- 完整协方差局部优化的负ELBO438.45→403.47显著降低，RMSE也降低，但覆盖率78.67%→78.13%没有改善。这支持原后验形式限制了变分目标的优化，但不支持“放宽协方差即可解决校准”的结论。两种后验的Monte Carlo评价抽样不同，小幅ELBO差异不应过度解读。
-- 局部诊断仅32条曲线，不能与1024条主测试的覆盖率直接比较。没有精确后验参考，不能区分所有近似误差来源，也不应宣称Brownian模型本身有问题。
+- Continued training on the original data and new data in every epoch give coverages of 74.31% and 74.17%, better than the 70.13% of the original model on the same test set; the two do not differ clearly. The validation set chose fresh (the choice was not made by test coverage).
+- The 95% bootstrap interval for the coverage of the chosen candidate is 73.10%–75.10%, clearly below 90%. Over the first 30 days the coverage is only 57.26%.
+- 32 independent diagnostic curves: local optimization with the original posterior form raises the coverage 78.67%→83.23%, but the negative ELBO 438.35→438.85 does not improve, so this does not show that the optimization converged or that the encoder error alone is to blame.
+- Local optimization with the full covariance lowers the negative ELBO 438.45→403.47 considerably and the RMSE as well, but the coverage 78.67%→78.13% does not improve. This supports the view that the original posterior form limits the optimization of the variational objective, but not the conclusion that a wider covariance solves the calibration. The two posteriors were evaluated with different Monte Carlo draws, so small ELBO differences should not be overinterpreted.
+- The local diagnosis has only 32 curves and cannot be compared directly with the coverage on the 1024 curves of the main test. Without an exact posterior reference, the sources of the approximation error cannot all be separated, and no fault of the Brownian model itself should be claimed.
 
-下一步应在固定小规模病例集上建立粒子平滑或其他可信的后验参考，检查时间相关性、区间宽度和数值稳定性，再设计更合适的时序变分后验。当前结果不宜直接用于声称可信的90%区间。
+The next step is a particle smoother or another trustworthy posterior reference on a small fixed set of cases, to check the correlation over time, the interval widths, and the numerical stability, and then a better variational posterior for time series. The present results should not be used to claim trustworthy 90% intervals.
 
-数学检查、原模型回归检查和选中权重重载预测一致性检查均通过。
+The mathematical checks, the regression check of the original model, and the check that the reloaded chosen weights give the same predictions all passed.

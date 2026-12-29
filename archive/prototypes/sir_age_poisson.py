@@ -1,19 +1,19 @@
 """
-第 2 步：引入年龄结构 age-structured Poisson tau-leap 隨機 SIR
+Step 2: adds the age structure, age-structured Poisson tau-leaping, stochastic SIR
 ================================================================
 
-【方法無關、保留的改進】
-- S/I/R 與人口用 int64（離散隨機模型）。
-- 初始感染者按人口比例播種，避免小年齡組初期患病率偏高。
-- FOI 維持 frequency-dependent（除以 N_b），與 socialmixr/SOCRATES 慣例一致。
+[Improvements that do not depend on the method and are kept]
+- S/I/R and the population use int64 (discrete stochastic model).
+- Initial infections are seeded in proportion to the population, so that small age groups do not start with a prevalence that is too high.
+- FOI stays frequency-dependent (divided by N_b), as is usual in socialmixr/SOCRATES.
 
-【數值來源】
-- 接觸矩陣 M：Wallinga, Teunis & Kretzschmar (2006) [提案參考文獻 6]，
-  Appendix Table 2，Utrecht 1986，reciprocity-corrected（對稱）。
-- 易感性 q：Zhao et al. (2026) [提案參考文獻 8]，<5歲=1.0，其餘=0.38。
-- 恢復率 alpha：Boëlle et al. (2011) [提案參考文獻 37]，感染期~3天 -> alpha=1/3。
-- 目標 R0：Boëlle [37] 中位數約 1.5；Wallinga [6] 流感 R0=1.73 佐證。
-- N_BY_AGE：示意（最終用普查+UN資料[38]）。
+[Sources of the values]
+- Contact matrix M: Wallinga, Teunis & Kretzschmar (2006) [reference 6 of the proposal],
+  Appendix Table 2, Utrecht 1986, reciprocity-corrected (symmetric).
+- Susceptibility q: Zhao et al. (2026) [reference 8 of the proposal], <5 years=1.0, others=0.38.
+- Recovery rate alpha: Boëlle et al. (2011) [reference 37 of the proposal], infectious period ~3 days -> alpha=1/3.
+- Target R0: median about 1.5 in Boëlle [37]; supported by R0=1.73 for influenza in Wallinga [6].
+- N_BY_AGE: illustrative (the final version uses census + UN data [38]).
 """
 
 import numpy as np
@@ -38,7 +38,7 @@ N_BY_AGE = np.array([6000, 8000, 9000, 30000, 27000, 20000], dtype=np.int64)
 
 
 def compute_R0(beta_c, q, alpha, M, N):
-    """R0 = K 最大特徵值。K[a,b] = beta_c*q[a]*M[a,b]*(N[a]/N[b])/alpha。"""
+    """R0 = largest eigenvalue of K. K[a,b] = beta_c*q[a]*M[a,b]*(N[a]/N[b])/alpha."""
     A = len(q)
     Nf = N.astype(float)
     K = np.empty((A, A))
@@ -53,7 +53,7 @@ def beta_c_for_target_R0(target_R0, q, alpha, M, N):
 
 
 def seed_proportional(total_seed, N_by_age, rng):
-    """按人口比例分配初始感染者（整數，總和=total_seed），最大餘數法。"""
+    """Allocates the initial infections in proportion to the population (integers, sum=total_seed) with the largest-remainder method."""
     frac = total_seed * N_by_age / N_by_age.sum()
     base = np.floor(frac).astype(np.int64)
     remainder = int(total_seed - base.sum())
@@ -64,8 +64,8 @@ def seed_proportional(total_seed, N_by_age, rng):
 
 def tau_leap_sir_age(beta_c, q, alpha, M, N_by_age, I0_by_age,
                      tau=0.25, t_max=200.0, rng=None):
-    """年齡結構版隨機 SIR，Poisson tau-leap（提案指定）。
-    S/I/R/new_inf 形狀 (n_steps+1, A)，dtype int64。"""
+    """Stochastic SIR with age structure, Poisson tau-leaping (as specified in the proposal).
+    S/I/R/new_inf have shape (n_steps+1, A), dtype int64."""
     if rng is None:
         rng = np.random.default_rng()
 
@@ -84,15 +84,15 @@ def tau_leap_sir_age(beta_c, q, alpha, M, N_by_age, I0_by_age,
     for k in range(n_steps):
         s, i, r = S[k], I[k], R[k]
 
-        # FOI（frequency-dependent；/N_b）：lambda_a = beta_c*q_a*sum_b M_ab*I_b/N_b
+        # FOI (frequency-dependent; /N_b): lambda_a = beta_c*q_a*sum_b M_ab*I_b/N_b
         prevalence = i / N_by_age
         lam = beta_c * q * (M @ prevalence)
 
-        # Poisson tau-leap：每種事件數 ~ Poisson(rate * tau)（提案 §3.2）
-        n_inf = rng.poisson(lam * s * tau) # 新增感染人数
-        n_rec = rng.poisson(alpha * i * tau) # 新增康复人数
+        # Poisson tau-leap: number of events of each kind ~ Poisson(rate * tau) (proposal §3.2)
+        n_inf = rng.poisson(lam * s * tau) # new infections
+        n_rec = rng.poisson(alpha * i * tau) # new recoveries
 
-        # 安全截斷：新增感染不能超过现有易感人数
+        # Safety cap: new infections cannot exceed the current susceptibles
         n_inf = np.minimum(n_inf, s)
         n_rec = np.minimum(n_rec, i)
 
@@ -108,12 +108,12 @@ if __name__ == "__main__":
     rng = np.random.default_rng(seed=42)
 
     beta_c = beta_c_for_target_R0(TARGET_R0, Q_ZHAO, ALPHA, M_WALLINGA, N_BY_AGE)
-    print(f"方法 = Poisson tau-leap (對齊 proposal §3.2),  tau = 0.25")
-    print(f"alpha = {ALPHA:.4f}  (感染期 {1/ALPHA:.1f} 天, Boelle 2011)")
-    print(f"beta_c = {beta_c:.5f},  檢查 R0 = {compute_R0(beta_c, Q_ZHAO, ALPHA, M_WALLINGA, N_BY_AGE):.3f}")
+    print(f"method = Poisson tau-leaping (follows proposal §3.2),  tau = 0.25")
+    print(f"alpha = {ALPHA:.4f}  (infectious period {1/ALPHA:.1f} days, Boelle 2011)")
+    print(f"beta_c = {beta_c:.5f},  check R0 = {compute_R0(beta_c, Q_ZHAO, ALPHA, M_WALLINGA, N_BY_AGE):.3f}")
 
     I0_by_age = seed_proportional(30, N_BY_AGE, rng)
-    print(f"按人口比例播種 I0 = {dict(zip(AGE_LABELS, I0_by_age.tolist()))}")
+    print(f"seeded in proportion to the population I0 = {dict(zip(AGE_LABELS, I0_by_age.tolist()))}")
 
     t, S, I, R, new_inf = tau_leap_sir_age(
         beta_c, Q_ZHAO, ALPHA, M_WALLINGA, N_BY_AGE, I0_by_age,
@@ -121,7 +121,7 @@ if __name__ == "__main__":
     )
 
     final_attack = R[-1] / N_BY_AGE
-    print("\n各年齡層最終攻擊率：")
+    print("\nfinal attack rate by age group:")
     for a, lab in enumerate(AGE_LABELS):
         print(f"  {lab:>6}: attack {final_attack[a]*100:5.1f}%   q={Q_ZHAO[a]:.2f}")
 
@@ -145,4 +145,4 @@ if __name__ == "__main__":
     plt.rcParams["axes.unicode_minus"] = False
     plt.tight_layout()
     plt.savefig("sir_age_poisson_demo.png", dpi=130)
-    print("\n圖已存成 sir_age_poisson_demo.png")
+    print("\nfigure saved as sir_age_poisson_demo.png")

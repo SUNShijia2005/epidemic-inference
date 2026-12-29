@@ -1,31 +1,31 @@
-# 温度驱动的 β(t) 实验
+# Experiment with temperature-driven β(t)
 
-## 一句话说明
+## In one sentence
 
-先假定温度可观测，传播率随温差按一个明确函数变化，再检验模型能否根据病例与温度反推出 β(t)。生成与拟合的机制保持相同。
+Assume that the temperature is observed and that the transmission rate follows the temperature difference by an explicit function, then test whether the model can recover β(t) from cases and temperature. Simulation and fitting use the same mechanism.
 
 `β(t) = β0 × exp[κ × (T(t) − T(0)) / 10]`
 
-例如 β0=0.35、κ=-0.30 时，温度比第一天高 10°C，传播率变为约 0.259；低 10°C 时约为 0.472。模型不知道每条曲线的 β0、α、κ，需要自己估计。
+For example, with β0=0.35, κ=-0.30, a temperature 10°C above that of the first day gives a transmission rate of about 0.259; 10°C below gives about 0.472. The model does not know β0, α, κ of a curve and has to estimate them.
 
-## 这一步的范围
+## Scope of this step
 
-- 温度是已观测输入，没有温度测量误差；β0、α、κ 不是训练标签。
-- α 在每条曲线内保持常数，β(t) 随温度变化。
-- 温度关系是合成假设，不表示真实疾病一定遵循这个规律。
-- 这是温度条件 SIR VAE 的独立对照，神经网络负责后验编码；暂不加原 Hybrid 的自由神经残差。
-- 没有声称仅从病例就能恢复任意 β(t)，也没有声称学习了未知的温度响应函数。
+- The temperature is an observed input without measurement error; β0, α, κ are not training labels.
+- α is constant within each curve, β(t) changes with the temperature.
+- The temperature relation is an assumption for the simulation and does not mean that real diseases follow it.
+- This is a separate control, an SIR VAE conditional on temperature, in which a neural network encodes the posterior; the free neural residual of the original hybrid is left out for now.
+- It is not claimed that any β(t) can be recovered from cases alone, nor that an unknown temperature response was learned.
 
-## 常用文件
+## Main files
 
-- [完整实验方案](PROTOCOL.md)
-- [温度与病例生成示例](generation_example.png)
-- 训练结果保存在 `seed11/`、`seed29/`。
-- 评价完成后，轨迹图、参数图、报告与选择记录统一保存在 `evaluation/`。
+- [Full protocol](PROTOCOL.md)
+- [Example of generated temperature and cases](generation_example.png)
+- The training results are in `seed11/` and `seed29/`.
+- After the evaluation, the figures of paths and parameters, the report, and the record of the choice are all in `evaluation/`.
 
-从项目根目录运行 `python run.py train-temperature --seed 11` 或 `--seed 29`。
-训练完成后运行 `python run.py evaluate-temperature`，再运行 `python run.py plot-temperature`。
-重新运行已使用过种子的评价不算新的独立测试。
+From the project root, run `python run.py train-temperature --seed 11` or `--seed 29`.
+After training, run `python run.py evaluate-temperature`, then `python run.py plot-temperature`.
+Running the evaluation again with a used seed is not a new independent test.
 
-推断入口：`python run.py predict-temperature observations.npz --output results_temperature/prediction.npz`。
-输入文件需要 `y`（病例）和 `temperature`（摄氏温度）两个数组，形状均为 `(N, 120)` 或 `(120,)`。
+Entry point for inference: `python run.py predict-temperature observations.npz --output results_temperature/prediction.npz`.
+The input file needs the two arrays `y` (cases) and `temperature` (in °C), both with shape `(N, 120)` or `(120,)`.

@@ -1,51 +1,51 @@
-# 温度 β(t)：正确性约束下的改进实验
+# Temperature and β(t): improvement experiment with correctness constraints
 
-## 本轮结论
+## Conclusion of this round
 
-每轮新模拟病例的方案被验证集选中。在同一批新测试曲线上，β(t) RMSE 从 0.04541 降为 0.04413（约降低 2.8%），α 相关性从 0.7745 升为 0.7852。90% 区间覆盖率从 79.48% 升至 80.46%，仍明显偏低。结论是小幅改善，没有彻底解决，也没有保证每条曲线更好。
+The validation set chose the version with newly simulated cases in every epoch. On the same new test curves, the RMSE of β(t) falls from 0.04541 to 0.04413 (about 2.8% lower) and the α correlation rises from 0.7745 to 0.7852. The 90% interval coverage rises from 79.48% to 80.46%, still clearly too low. This is a small improvement, not a complete solution, and not every curve is guaranteed to get better.
 
-## 做了什么
+## What was done
 
-保持温度公式、SIR、先验、噪声、编码器结构和普通 ELBO 不变。比较原模型、继续学习原来 8,000 条病例、每轮学习新生成的 8,000 条病例三个方案。后两者都从原模型开始，用相同优化设置继续 100 轮。新病例的真实参数仅用于模拟，进入训练函数的只有病例和温度。
+The temperature formula, the SIR model, the priors, the noise, the encoder, and the ordinary ELBO stay the same. Three versions are compared: the original model, continued training on the original 8,000 case series, and training on 8,000 newly generated case series in every epoch. The last two both start from the original model and continue for 100 epochs with the same optimizer settings. The true parameters of the new cases serve only for the simulation; the training function receives only cases and temperature.
 
-没有真实参数监督、后验教师、测试时优化、手工放大区间，也没有用测试结果选模型。
+There is no supervision by true parameters, no posterior teacher, no optimization at test time, no widening of intervals by hand, and no model choice by test results.
 
-## 验证集选择
+## Choice on the validation set
 
-仅按病例与温度的验证 ELBO 选择：**fresh**。ELBO 负值损失越低越好。选择及权重哈希写入 selection.json 后，才生成全新 2,000 条测试曲线（种子 54003）。这不是原来的六张图所在测试集。
+Chosen by the validation ELBO of cases and temperature only: **fresh**. Lower loss (negative ELBO) is better. The 2,000 completely new test curves (seed 54003) were generated only after the choice and the hashes of the weights had been written to selection.json. This is not the test set of the original six panels.
 
-| 方案 | 验证损失 |
+| Version | Validation loss |
 |---|---:|
-| 原模型 | 334.91814 |
-| 继续原数据 | 334.81162 |
-| 每轮新数据 | 334.09071 |
+| Original model | 334.91814 |
+| Continued on the original data | 334.81162 |
+| New data in every epoch | 334.09071 |
 
-## 同一批新测试数据上的结果
+## Results on the same new test data
 
-| 方案 | β(t) RMSE↓ | β(t) 90%区间覆盖率 | α相关性 | κ相关性 | 温度影响方向正确率 |
+| Version | β(t) RMSE↓ | β(t) 90% interval coverage | α correlation | κ correlation | Direction of the temperature effect correct |
 |---|---:|---:|---:|---:|---:|
-| 原模型 | 0.04541 | 79.48% | 0.7745 | 0.9374 | 93.10% |
-| 继续原数据 | 0.04474 | 80.09% | 0.7815 | 0.9394 | 93.30% |
-| 每轮新数据 | 0.04413 | 80.46% | 0.7852 | 0.9416 | 93.55% |
+| Original model | 0.04541 | 79.48% | 0.7745 | 0.9374 | 93.10% |
+| Continued on the original data | 0.04474 | 80.09% | 0.7815 | 0.9394 | 93.30% |
+| New data in every epoch | 0.04413 | 80.46% | 0.7852 | 0.9416 | 93.55% |
 
-## 改进有多确定
+## How certain is the improvement
 
-选中模型减去原模型的 β(t) 均方误差差值：-0.0001143；按整条曲线配对自助抽样的 95% 区间：[-0.0001935945350851398, -4.711694855359388e-05]。负值表示误差降低。
-逐条曲线有 54.75% 的 RMSE 更小，不能说每条都改善。
-β(t) 区间平均宽度：原模型 0.08393，选中模型 0.08377。区间由学到的后验直接生成，没有按真值调宽。
+Difference of the mean squared error of β(t), chosen minus original model: -0.0001143; 95% interval from a paired bootstrap over whole curves: [-0.0001935945350851398, -4.711694855359388e-05]. Negative values mean a smaller error.
+The RMSE is smaller for 54.75% of the curves, so not every curve improves.
+β(t) mean interval width: original model 0.08393, chosen model 0.08377. The intervals come directly from the learned posterior and were not widened with the truth.
 
-## 解释限制
+## Limits of the interpretation
 
-模型仍然看到温度，温度影响公式已知；这不是只凭病例估计任意 β(t)。解码器仍是温度公式加 SIR，没有原 Hybrid 的自由神经残差。
+The model still sees the temperature, and the formula of its effect is known; this is not the estimation of any β(t) from cases alone. The decoder is still the temperature formula plus the SIR model, without the free neural residual of the original hybrid.
 
-三维高斯后验是一种近似。若覆盖率仍低于 90%，就不能称为准确后验。模型可能在病例信息不足时仍有偏差。本轮仅一个继续训练随机种子，自助抽样不包含重新训练的波动。
+The three-dimensional Gaussian posterior is an approximation. As long as the coverage is below 90%, it cannot be called an accurate posterior. The model may still be biased when the cases carry little information. This round has only one seed of continued training, and the bootstrap does not include the variation from training again.
 
-新测试只在选定方案后评价一次；原模型、原报告和默认预测入口未覆盖。继续训练的数据由同一模拟机制生成，结论仅适用于这个合成分布，未验证现实疾病。
+The new test was evaluated only once, after the version had been chosen; the original model, the original report, and the default entry point for predictions were not overwritten. The data for continued training come from the same simulation mechanism, so the conclusions hold only for this synthetic distribution; real diseases were not tested.
 
-## 图
+## Figures
 
-![前六条新测试曲线：黑线真值，橙线原估计，蓝线新估计](comparison.png)
+![First six new test curves: black = truth, orange = original estimate, blue = new estimate](comparison.png)
 
-![参数估计](parameters.png)
+![Parameter estimates](parameters.png)
 
-复现：在项目目录依次运行 `python src/improve_temperature_beta.py --mode fixed`、`python src/improve_temperature_beta.py --mode fresh`、`python src/evaluate_temperature_improvement.py`、`python src/plot_temperature_improvement.py`。已有评估记录时，评估脚本主动停止以保护已冻结选择。预测可用 `python run.py predict-temperature --help` 查看自定义 checkpoint 参数。
+To reproduce, run in the project folder in this order: `python src/improve_temperature_beta.py --mode fixed`, `python src/improve_temperature_beta.py --mode fresh`, `python src/evaluate_temperature_improvement.py`, `python src/plot_temperature_improvement.py`. If an evaluation record exists, the evaluation script stops to protect the frozen choice. For predictions with your own checkpoint, see the options in `python run.py predict-temperature --help`.

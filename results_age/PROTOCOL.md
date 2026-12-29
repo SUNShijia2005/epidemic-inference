@@ -1,48 +1,48 @@
-# 家庭加年龄的模型：实验方案
+# Model with households and age: protocol
 
-写于正式运行之前（2026-12-26 14:30，纽约时间）。写的时候已经做过的事：程序检查；48 例快速近似（种子 1800100）；2 例试验疫情（种子 1800110）的 HMC，用来调采样器。正式数据（种子 1800200）还没有生成。
+Written before the main runs (2026-12-26 14:30, New York time). Already done at that time: code checks; the fast approximation on 48 outbreaks (seed 1800100); HMC on 2 trial outbreaks (seed 1800110) to tune the sampler. The main data (seed 1800200) had not been generated yet.
 
-## 模型
+## Model
 
-在家庭模型（`results_household/`）上加两个年龄组：孩子（0–17 岁）和大人。
+Adds two age groups to the household model (`results_household/`): children (0–17 years) and adults.
 
-- 一个 g 组易感者被传染的速率 = βc(t)·q_g·Σ_h M_gh·I_h(t)/N_h + βh·i/(n−1)^ψ。恢复速率 α。家庭内的传染速率不分年龄。
-- **q**：孩子相对大人的易感性，只作用于社区传播。大人为 1。先验 log q ~ N(0, 0.4²)，95% 范围 0.46–2.2。
-- **ε**：社区接触里留给同龄人的比例，其余按人数和接触数随机混合。先验 logit ε ~ N(0.2, 0.6²)，中位数 0.55，95% 范围 0.27–0.80。
-- M 除以它的最大特征值，所以 q = 1 时 βc(t)/α 就是社区再生数。
-- α、βc(t)、SAR、ψ 的先验都不变。
-- **人口：** 家庭人数比例和家庭模型一样。给定人数时孩子和大人的组合、孩子和大人的接触数之比（1.2）、ε 的先验中位数，都来自 POLYMOD 的英国受访者（`src/age_survey.py`，结果在 `population/survey.json`）。人数很少的组合并入相近的组合。
-- q = 1、ε = 0、接触数相同时，它和家庭模型完全一样（已检查，差 10⁻¹⁴）。
+- Infection rate of a susceptible person in group g = βc(t)·q_g·Σ_h M_gh·I_h(t)/N_h + βh·i/(n−1)^ψ. Recovery rate α. The infection rate within households does not depend on age.
+- **q**: susceptibility of children relative to adults, acts on transmission in the community only. Adults have 1. Prior log q ~ N(0, 0.4²), 95% range 0.46–2.2.
+- **ε**: share of community contacts reserved for the same age group; the rest mix at random by group size and number of contacts. Prior logit ε ~ N(0.2, 0.6²), median 0.55, 95% range 0.27–0.80.
+- M is divided by its largest eigenvalue, so for q = 1, βc(t)/α is the reproduction number of the community.
+- α, βc(t), SAR, ψ keep their priors.
+- **Population:** the household sizes have the same shares as in the household model. The mix of children and adults for a given size, the ratio of contacts of children to adults (1.2), and the prior median of ε come from the UK participants of POLYMOD (`src/age_survey.py`, results in `population/survey.json`). Rare combinations are merged into similar ones.
+- q = 1, ε = 0, and equal numbers of contacts give exactly the household model (checked, difference 10⁻¹⁴).
 
-## 数据
+## Data
 
-- 每日病例总数：和以前一样（报告率 10%，负二项 κ = 10）。
-- 病例的年龄：每个报告的病例知道是孩子还是大人（给定总数后的二项分布）。
-- 家庭检测：第 15、30、…、120 天，每次 250 户。血检知道每个人是否感染过（分年龄），核酸只用“家里几个人现在有传染性”，不用是谁。
+- Total cases per day: as before (reporting rate 10%, negative binomial κ = 10).
+- Age of the cases: for each reported case it is known whether it is a child or an adult (binomial given the total).
+- Household tests: on days 15, 30, …, 120, 250 households each time. The blood test shows for each person whether they were ever infected (by age); the PCR test is used only for how many members are infectious now, not for who they are.
 
-| 代号 | 数据 | 做什么 |
+| Code | Data | What is done |
 |---|---|---|
-| G | 分年龄的病例数 | HMC、VAE |
-| GD | G + 家庭检测 | HMC、VAE |
-| T、TD 等 | 不分年龄的病例数，或只做一次血检 | 只做快速近似 |
+| G | case counts by age | HMC, VAE |
+| GD | G + household tests | HMC, VAE |
+| T, TD, etc. | case counts without age, or only one round of blood tests | fast approximation only |
 
-## 问题和做法
+## Questions and methods
 
-1. **加了年龄以后，哪些参数能估出来？** 32 例疫情（种子 1800200），G 和 GD 各做 HMC。两组数据：model（用分析时的方程生成）和 exact（10 万人逐人随机模拟，孩子和大人分开记）。
-   - HMC：8 条链，热身 400，保留 1,000，目标接受率 0.85。合格标准同前：split R-hat < 1.01，bulk 和 tail ESS ≥ 400，没有 divergence。不合格的加倍步数重跑（有 divergence 时目标接受率 0.95），全部记录。
-   - 指标：后验标准差 ÷ 先验标准差；RMSE；90% 区间覆盖率。说法同前：< 0.5 能估出来，0.5–0.8 能估出一部分，> 0.8 基本估不出来。
-   - 快速近似（Fisher 信息，256 例，种子 1800300）：补充其他数据组合，以及孩子和大人报告率之比未知时（log 之比的先验标准差 0.3）的情况。先用 HMC 检查它准不准。
-2. **不管年龄会怎样？** 同样 32 例 GD 数据，去掉年龄，用原来的家庭模型做 HMC。看 α、SAR、ψ 的偏差和覆盖率。
-3. **VAE 能不能和 HMC 一样？** 网络 `src/age_vae.py`，结构、训练和规则同家庭模型的两步 VAE；第二步在 11 个固定点检查，修正两轮。只用模拟的病例数、年龄和家庭检测，没有参数标签、没有 HMC、没有校准，推断时不加权，保护规则打开。
-   - 种子：G 用 4101；GD 用 4201（主）、4202、4203。训练长度 120 + 20 + 10 轮，每轮 1,024 例。
-   - 标准同前：后验均值之差的 RMS < 0.2 个 HMC 标准差，标准差之比 0.9–1.1，就说“和 HMC 基本一样”；否则如实写差多少。
-   - 另用 1,024 例新疫情（种子 1800400）看真值误差、覆盖率和保护规则触发次数。
-4. **时间：** 单独计时，两个 CPU 核，8 例。
+1. **With age in the model, which parameters can be estimated?** 32 outbreaks (seed 1800200), HMC for both G and GD. Two sets of data: model (generated with the equations of the analysis) and exact (stochastic simulation of 100,000 individuals, with children and adults recorded separately).
+   - HMC: 8 chains, 400 warmup, 1,000 kept, target acceptance rate 0.85. Same criteria as before: split R-hat < 1.01, bulk and tail ESS ≥ 400, no divergences. Runs that fail are repeated with twice the steps (target acceptance rate 0.95 if there were divergences), and all are recorded.
+   - Measures: posterior standard deviation ÷ prior standard deviation; RMSE; coverage of the 90% intervals. Same wording as before: < 0.5 can be estimated, 0.5–0.8 partly, > 0.8 hardly at all.
+   - Fast approximation (Fisher information, 256 outbreaks, seed 1800300): for the other combinations of data, and for the case in which the ratio of the reporting rates of children and adults is unknown (prior standard deviation of the log ratio 0.3). Its accuracy is checked against HMC first.
+2. **What happens if age is ignored?** The same 32 GD data sets without the ages, analyzed by HMC with the original household model. Look at the bias and coverage of α, SAR, ψ.
+3. **VAE against HMC: can it give the same result?** Network `src/age_vae.py`; structure, training, and rules as in the two-stage VAE of the household model; the second stage checks 11 fixed points and corrects twice. Only simulated case counts, ages, and household tests are used: no parameter labels, no HMC, no calibration, no weighting at inference; the safeguard is on.
+   - Seeds: 4101 for G; 4201 (main), 4202, 4203 for GD. Training length 120 + 20 + 10 epochs with 1,024 outbreaks each.
+   - Same criteria as before: if the RMS difference of the posterior means is < 0.2 HMC standard deviations and the ratio of the standard deviations is 0.9–1.1, the result is called nearly the same as HMC; otherwise the difference is reported as it is.
+   - Another 1,024 new outbreaks (seed 1800400) show the error against the truth, the coverage, and how often the safeguard is triggered.
+4. **Time:** measured separately, two CPU cores, 8 outbreaks.
 
-真实参数只在最后评价时使用。ABC-MCMC 不做：家庭模型上已经比过，这里的重点是年龄。
+The true parameters are used only in the final evaluation. ABC-MCMC is left out: it was compared on the household model already, and the focus here is on age.
 
-## 运行中的改动
+## Changes during the runs
 
-- **15:00，HMC 的目标接受率从 0.85 改为 0.95。** G 组先跑完的 4 例里有 3 例出现 divergence（2–16 次），发生在 SAR 高、ψ 低的角落，那里后验变窄，步长太大。用其中两例试过：改成 0.95 后没有 divergence，有效样本更多，时间一样。这 4 例作废，全部从头用 0.95 跑。仍有 divergence 的，改用 0.98 并加倍步数重跑。改动时还没有看过任何和真实参数的比较。
-- **19:13，计算机重启，G 4101 和 GD 4201 的训练中断。** 从已保存的状态接着训练。每一轮的数据和随机数只由种子和轮次决定，所以结果和不中断时一样：G 4101 重做第 121–125 轮后，损失和验证值与中断前逐位相同。训练程序因此加了“每轮存盘、可以接着跑”的功能，目标函数和步骤没有变。
-- **后来改过的三个文件。** `code_sha256_before_formal_runs.txt` 是正式运行前的记录。之后只改过 `age_identifiability.py`（目标接受率）、`train_age_vae.py`（每轮存盘）和 `age_compare.py`（保留已经算好的结果，后训练完的种子可以接着加），所以它们现在的哈希不同。模型、似然、HMC 和网络的程序没有变。
+- **15:00, target acceptance rate of HMC changed from 0.85 to 0.95.** Of the first 4 finished runs of G, 3 had divergences (2–16 each), in the corner with high SAR and low ψ, where the posterior gets narrow and the step size was too large. A trial on two of them with 0.95 gave no divergences, more effective samples, and the same time. These 4 runs were discarded and everything started again with 0.95. Runs that still have divergences are repeated with 0.98 and twice the steps. No comparison with the true parameters had been looked at when this was changed.
+- **19:13, the computer restarted and the training of G 4101 and GD 4201 was interrupted.** Training continued from the saved state. The data and random numbers of each epoch depend only on the seed and the epoch, so the result is the same as without the interruption: after epochs 121–125 of G 4101 were repeated, the loss and the validation values were identical to those before, digit by digit. The training program was therefore extended so that it saves every epoch and can be resumed; the objective and the steps did not change.
+- **Three files that changed later.** `code_sha256_before_formal_runs.txt` is the record from before the main runs. Afterwards only `age_identifiability.py` (target acceptance rate), `train_age_vae.py` (saving every epoch), and `age_compare.py` (keeps finished results, so that seeds trained later can be added) were changed, so their hashes are different now. The code of the model, the likelihood, HMC, and the network did not change.

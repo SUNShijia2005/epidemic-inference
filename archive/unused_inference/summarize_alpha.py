@@ -16,53 +16,53 @@ grid=(base.get('grid_validation') or base['grid'])[-1]
 def row(label,metric):
  return f"| {label} | {metric['corr']:.3f} | {metric['rmse']:.4f} | {metric['bias']:+.4f} | {metric['cover90']:.1%} |"
 
-md='''# α 参数恢复：同模型对照与后验优化
+md='''# α recovery: comparison under the same model and optimization of the posterior
 
-## 实验设计
+## Design
 
-这是新增的两参数诊断，不是先前两个 Colab 的重新运行。
-仅推断 β、α；ρ 已知且固定为 0.10，k 已知且固定为 10。生成器与纯 SIR decoder 共用同一 SIR 函数、先验和负二项观测形式。人口 100,000，初始感染 20，观测 120 天。
+This is a new two-parameter diagnosis, not a new run of the two earlier Colabs.
+Only β and α are inferred; ρ is known and fixed at 0.10, k is known and fixed at 10. The simulator and the pure SIR decoder share the same SIR function, priors, and negative binomial observation model. Population 100,000, 20 initial infections, 120 observed days.
 
-训练 2,000 条、验证 300 条、测试 200 条模拟曲线，60 轮普通 ELBO。纯 SIR 和 Hybrid 使用同一数据划分。Hybrid 保留神经网络对 β(t) 的修正（强度 0.5，4 维残差），因此它不属于严格同模型对照。
+Training 2,000, validation 300, and test 200 simulated curves; 60 epochs of the ordinary ELBO. Pure SIR and hybrid use the same data split. The hybrid keeps the neural correction of β(t) (strength 0.5, residual with 4 dimensions), so it is not a strict comparison under the same model.
 
-后验优化：从 encoder 输出初始化每条曲线的高斯后验参数，以相同的 ELBO 更新这些参数；冻结所有模型权重。使用 32 个 Monte Carlo 样本、1,200 步优化。Hybrid 同时优化残差后验。真实参数没有进入优化，只在最后用于评价。
+Optimization of the posterior: the Gaussian posterior parameters of each curve start from the encoder output and are updated with the same ELBO; all model weights are frozen. It uses 32 Monte Carlo draws and 1,200 steps. For the hybrid, the residual posterior is optimized as well. The true parameters never enter the optimization and serve only for the final evaluation.
 
-## α：相同测试曲线上的结果
+## α: results on the same test curves
 
-| 方法 | 相关系数 | RMSE | 偏差 | 90% 区间覆盖率 |
+| Method | Correlation | RMSE | Bias | 90% interval coverage |
 |---|---:|---:|---:|---:|
 '''
-md+='\n'.join([row('纯 SIR：encoder 直接输出',matched['before']['alpha']),row('纯 SIR：逐曲线后验优化',matched['after']['alpha']),row('纯 SIR：数值网格参考',grid['metrics']['alpha']),row('Hybrid：encoder 直接输出',hybrid['before']['alpha']),row('Hybrid：逐曲线后验优化',hybrid['after']['alpha'])])
+md+='\n'.join([row('Pure SIR: direct encoder output',matched['before']['alpha']),row('Pure SIR: posterior optimized curve by curve',matched['after']['alpha']),row('Pure SIR: numerical reference on a grid',grid['metrics']['alpha']),row('Hybrid: direct encoder output',hybrid['before']['alpha']),row('Hybrid: posterior optimized curve by curve',hybrid['after']['alpha'])])
 md+='''
 
-网格使用 constant SIR，不能作为 Hybrid 的完整后验参考。相同优化步数不代表两种模型已达到相同程度的收敛。
+The grid uses the constant SIR, so it is not a complete posterior reference for the hybrid. The same number of steps does not mean that the two models have converged to the same degree.
 
-## 独立评估数据
+## Independent evaluation data
 
-固定已有纯 SIR 模型和 1,200 步优化设置，用新种子 202 生成另 200 条曲线，不重新训练。这批数据不用于选择模型或优化步数。
+The existing pure SIR model and the setting of 1,200 steps stay fixed; another 200 curves are generated with the new seed 202, without retraining. These data are not used to choose the model or the number of steps.
 
-| 方法 | 相关系数 | RMSE | 偏差 | 90% 区间覆盖率 |
+| Method | Correlation | RMSE | Bias | 90% interval coverage |
 |---|---:|---:|---:|---:|
 '''
-md+='\n'.join([row('encoder 直接输出',validation['before']['alpha']),row('逐曲线后验优化',validation['after']['alpha'])])
+md+='\n'.join([row('encoder direct output',validation['before']['alpha']),row('posterior optimized curve by curve',validation['after']['alpha'])])
 md+='''
 
-## 数值参考验证
+## Check of the numerical reference
 
-网格从 201×201、范围 ±4 个先验标准差起，逐步加密并扩展到 901×901、范围 ±6。
+The grid starts at 201×201 with a range of ±4 prior standard deviations and is refined and extended step by step to 901×901 with a range of ±6.
 '''
-md+=f"最终边界最大后验质量为 {grid['max_boundary_mass']:.2g}；相对前一网格，β、α、R₀ 后验均值的最大绝对变化为 {grid['max_mean_change']:.2g}。完整检查保存在 diagnostic.json。\n"
+md+=f"The largest posterior mass at the final boundary is {grid['max_boundary_mass']:.2g}; relative to the previous grid, the largest absolute change of the posterior means of β, α, R₀ is {grid['max_mean_change']:.2g}. The complete check is saved in diagnostic.json.\n"
 md+='''
-## 结论与限制
+## Conclusions and limitations
 
-- 这个小规模训练得到的 encoder 没有充分逼近同模型后验。保持生成模型不变，仅优化后验就能显著改善 α 恢复，说明推断近似误差是本次实验的重要来源。
-- 同模型不等于每条有噪声曲线的后验均值都等于真值；网格参考仍有误差。其相关性不是理论上限。
-- 固定 ρ、k 是额外已知信息，结论不能直接套回原来的三参数 Colab，也没有证明“未知 ρ 是所有旧误差的原因”。
-- 逐曲线后验优化增加推断成本；当前改善不能表述为 encoder 单次输出的性能。还需研究怎样让 encoder 本身更接近这个后验。
-- 当前是单个训练种子的小规模诊断；独立数据检查不是多次独立训练的重复实验。覆盖率估计基于 200 条曲线，仍有抽样波动。
-- 不应仅凭相关性决定模型合格；应同时检查 RMSE、偏差、覆盖率和后验形状。
+- The encoder from this small training run does not approximate the posterior under the same model well enough. With the generative model unchanged, optimizing the posterior alone clearly improves the recovery of α, which shows that the approximation error of the inference is an important source of error in this experiment.
+- The same model does not mean that the posterior mean of every noisy curve equals the truth; the grid reference still has an error. Its correlation is not a theoretical upper limit.
+- Fixed ρ and k are additional known information, so the conclusions cannot be applied directly to the original three-parameter Colab, and they do not prove that the unknown ρ causes all of the earlier errors.
+- Curve-by-curve optimization makes inference more expensive; this improvement must not be described as the performance of a single pass of the encoder. How to bring the encoder itself closer to this posterior still needs work.
+- This is a small diagnosis with a single training seed; the check on independent data does not replace repeated independent training. The coverage is estimated from 200 curves and still has sampling variation.
+- A model should not pass on its correlation alone; RMSE, bias, coverage, and the shape of the posterior have to be checked as well.
 
-## 文件和复现
+## Files and reproduction
 
 ```bash
 /opt/anaconda3/envs/epidemic/bin/python experiment_alpha.py
@@ -72,7 +72,7 @@ md+='''
 /opt/anaconda3/envs/epidemic/bin/python summarize_alpha.py
 ```
 
-每组模型、评估样本和指标均保存在 results_alpha/。早期 400/600 步探索结果也保留，不能与上表 1,200 步结果混用。原 Colab 对齐代码和 Notebook 保持不变。本轮没有推送 GitHub。
+The models, evaluation samples, and metrics of each group are saved in results_alpha/. Early trials with 400/600 steps are kept too and must not be mixed with the 1,200-step results above. The code aligned with the original Colab and the notebook stay unchanged. This round was not pushed to GitHub at the time.
 
 ![Alpha recovery](alpha_recovery.png)
 '''

@@ -1,32 +1,32 @@
-# 温度驱动 β(t) 的同模型恢复实验
+# Recovery of temperature-driven β(t) under the same model
 
-## 本轮目标与边界
+## Aim and limits of this round
 
-先验证已知温度关系下，能否从病例和温度恢复随时间变化的 β(t)。温度可观测，不等于已知 β(t)。这里是独立的条件 SIR VAE 对照，神经网络负责后验编码；解码器使用明确的温度函数和 SIR，暂不加入原 Hybrid 的自由神经修正。它不能被称为已经学会未知温度机制或仅从病例恢复任意 β(t)。原默认模型保持不变。
+First test whether a time-varying β(t) can be recovered from cases and temperature when the temperature relation is known. An observed temperature does not mean a known β(t). This is a separate conditional SIR VAE as control: a neural network encodes the posterior, and the decoder uses an explicit temperature function and the SIR model, for now without the free neural correction of the original hybrid. It must not be described as having learned an unknown temperature mechanism or as recovering any β(t) from the cases alone. The original default model stays unchanged.
 
-## 统一的生成与解码公式
+## Common formulas for simulation and decoding
 
-β(t) = β0 × exp[κ × (T(t) − T(0)) / 10]。
+β(t) = β0 × exp[κ × (T(t) − T(0)) / 10].
 
-- β0 是第一天的传播率，α 是不随时间变化的恢复率，κ 是未知温度效应。每条曲线估计这三个全局量，不是逐日独立的潜变量 z_t。
-- log(β0) ~ N(log(0.35), 0.25²)，log(α) ~ N(log(0.20), 0.20²)，κ ~ N(0, 0.35²)，相互独立。
-- κ 可正可负，代表温度增加可能提高或降低传播率。这里只是合成假设，不是关于真实传染病温度效应的结论。
-- 温度按带随机相位、幅度、周期和趋势的平滑曲线生成，且独立于上述未知参数。
-- N=100000，I0=20，120 天，每天两个 Euler 子步；已知报告率 0.10，已知负二项离散参数 k=10。
-- 生成器与解码器共享同一套 β(t)、SIR 与观测均值函数，并用独立公式检查退化为常数 β 的情形。
+- β0 is the transmission rate on the first day, α the constant recovery rate, κ the unknown temperature effect. These three global quantities are estimated for each curve, not independent daily latent variables z_t.
+- log(β0) ~ N(log(0.35), 0.25²), log(α) ~ N(log(0.20), 0.20²), κ ~ N(0, 0.35²), independent of each other.
+- κ can be positive or negative: a higher temperature may raise or lower the transmission rate. This is only an assumption for the simulation, not a conclusion about temperature effects in real infectious diseases.
+- The temperature is generated as a smooth curve with random phase, amplitude, period, and trend, independent of the unknown parameters above.
+- N=100000, I0=20, 120 days, two Euler substeps per day; known reporting rate 0.10, known negative binomial dispersion parameter k=10.
+- The simulator and the decoder share the same functions for β(t), the SIR model, and the observation mean, and the special case of constant β is checked with a separate formula.
 
-## 训练与选择
+## Training and model choice
 
-- 编码器输入为 log(1+y)、sqrt(y) 和标准化温差，共 360 维。
-- 三个标准化潜变量使用相关高斯后验；MLP 为 256、256、128，训练只优化普通 ELBO。
-- 训练 8000 条（种子 41001），验证 800 条（41002）；归一化只从训练输入计算。
-- 两个训练随机种子 11 和 29，各 200 轮、每条曲线 8 次正负成对似然抽样。两者采用相同训练和验证数据。
-- 保存权重只看验证观测 ELBO（32 次抽样）。最终使用五组固定随机流 43000–43004、64 次抽样的验证 ELBO 比较，先保存选择记录再生成测试集。
-- 新测试为 1000 条，种子 41003；全部模型结果都报告，不根据测试成绩改选。
-- β0、α、κ、β(t) 真值不进入训练损失或权重选择。测试时一次编码器推断，β(t) 的均值和逐日 90% 边缘区间通过解析变换得到。
+- The encoder input is log(1+y), sqrt(y), and the standardized temperature difference, 360 dimensions in total.
+- The three standardized latent variables have a correlated Gaussian posterior; the MLP has layers of 256, 256, 128, and training optimizes only the ordinary ELBO.
+- Training 8000 curves (seed 41001), validation 800 (41002); the normalization comes from the training inputs only.
+- Two training seeds, 11 and 29, with 200 epochs each and 8 antithetic likelihood draws per curve. Both use the same training and validation data.
+- Weights are saved only by the validation ELBO of the observations (32 draws). The final comparison uses the validation ELBO with five fixed random streams 43000–43004 and 64 draws; the choice is recorded before the test set is generated.
+- The new test has 1000 curves, seed 41003; the results of all models are reported, and the choice is not changed because of the test.
+- β0, α, κ, β(t): their true values never enter the training loss or the choice of weights. At test time there is one pass of the encoder, and the mean of β(t) and its daily marginal 90% intervals follow from an analytic transformation.
 
-## 预定评价
+## Planned evaluation
 
-报告 β(t) 全部日点 RMSE、每条曲线 RMSE 分布、逐日 90% 区间覆盖率，以及 β0、α、κ 的相关性、RMSE、偏差与覆盖率。另检查 β(t) 的变化量相对第 0 天的恢复，以及在有病例信息的日点上的表现。
+Reported: the RMSE of β(t) over all days, the distribution of the RMSE per curve, the coverage of the daily 90% intervals, and correlation, RMSE, bias, and coverage for β0, α, κ. Also checked: the recovery of the change of β(t) relative to day 0, and the results on days that carry case information.
 
-展示测试集前六条曲线，固定索引，不按效果挑图。图里区间是每一天的边缘可信区间，不是整条曲线同时覆盖的 90% 区间。另提供真实 β(t) 最佳常数近似的误差作为诊断对照，此常数使用真值计算，不是可部署的预测器。
+The figure shows the first six curves of the test set, with fixed indices, not picked by how they look. The intervals in the figure are marginal credible intervals for each day, not 90% intervals that cover the whole curve at once. The error of the best constant approximation of the true β(t) is given as a diagnostic control; this constant uses the truth and is not a usable predictor.

@@ -1,17 +1,17 @@
-# 当前时序VAE继续训练：三随机种子重复
+# Continued training of the current time-series VAE: three random seeds
 
-保持架构、Brownian先验、固定物理参数、秩24后验和普通ELBO不变。从相同当前默认权重出发，以151/157/163三个随机种子继续训练，各60轮、每轮2048条新模拟病例。随机种子改变模拟数据、排列和Monte Carlo抽样；这检验继续训练的随机性，不是从头独立初始化的稳定性。学习率0.0001退火至0.00001。只有时序编码器更新。
+The architecture, the Brownian prior, the fixed physical parameters, the rank-24 posterior, and the ordinary ELBO are unchanged. Training continues from the same current default weights with the three random seeds 151/157/163, 60 epochs each with 2048 newly simulated case series per epoch. The seed changes the simulated data, the permutations, and the Monte Carlo draws; this tests the randomness of continued training, not the stability of independent initializations from scratch. The learning rate is annealed from 0.0001 to 0.00001. Only the time-series encoder is updated.
 
-验证集1024曲线（149001），各组都包含未继续训练的原模型。各组先按32次抽样的验证ELBO选权重，最终在同一验证集使用独立随机流和128次抽样复核排序（未使用测试集）。最终验证负ELBO：{'previous': 333.3875427246094, 'seed151': 333.2394275665283, 'seed157': 333.2320566177368, 'seed163': 333.2345724105835}，选中seed157。选择落盘后才生成4096条新测试曲线（149003）。真β只在测试评价使用；没有参数监督、MCMC教师、真值校准或逐病例优化。推断仍为一次前向计算。
+Validation set of 1024 curves (149001); every arm includes the original model without continued training. Each arm first chooses its weights by the validation ELBO with 32 draws; the final ranking was checked on the same validation set with independent random streams and 128 draws (without the test set). Final validation negative ELBO: {'previous': 333.3875427246094, 'seed151': 333.2394275665283, 'seed157': 333.2320566177368, 'seed163': 333.2345724105835}; selected: seed157. The 4096 new test curves (149003) were generated only after the choice had been written to disk. The true β is used only in the test evaluation; there is no supervision by parameters, no MCMC teacher, no calibration on true values, and no optimization for individual outbreaks. Inference is still one forward pass.
 
-|模型|全程RMSE|全程90%覆盖率|后60天RMSE|后60天覆盖率|后60天区间宽度|
+|Model|RMSE, all days|90% coverage, all days|RMSE, last 60 days|Coverage, last 60 days|Interval width, last 60 days|
 |---|---:|---:|---:|---:|---:|
 |previous|0.11567|83.79%|0.15416|80.30%|0.27688|
 |seed151|0.11443|84.20%|0.15249|80.91%|0.27821|
 |seed157|0.11436|84.24%|0.15239|81.00%|0.27966|
 |seed163|0.11439|84.24%|0.15242|81.00%|0.27909|
 
-paired_changes.json提供按整条曲线bootstrap的配对变化区间，避免把120天当独立样本。metrics.json包含每30天结果与log中心误差。所有模型在同一测试集上比较，不与前一轮不同测试集的数字直接相减。不能将这三个继续训练随机种子的结果推广成所有初始化或真实数据上的稳定保证。
+paired_changes.json gives intervals of the paired changes from a bootstrap over whole curves, so that the 120 days are not treated as independent samples. metrics.json contains the results for each block of 30 days and the errors of the log center. All models are compared on the same test set; the numbers must not be subtracted from those of the previous round on another test set. The results of these three seeds of continued training do not guarantee stability for every initialization or for real data.
 
 ## Interpretation
 

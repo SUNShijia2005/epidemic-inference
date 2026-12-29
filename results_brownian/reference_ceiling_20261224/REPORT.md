@@ -1,65 +1,65 @@
-# α 的误差有多少来自数据，有多少来自 VAE
+# How much of the error of α comes from the data and how much from the VAE
 
-2026-12-24。256 例新模拟疫情，HMC 与两个冻结的 VAE 对比。没有训练，没有校准，没有替换默认模型。
+2026-12-24. 256 newly simulated outbreaks, HMC against two frozen VAEs. No training, no calibration, no replacement of the default model.
 
-## 结论
+## Conclusion
 
-**α 估不准主要是因为病例数据的信息有限。** 即使用几乎精确的后验（HMC），α 的期望 RMSE 也只能比默认 wake 再低 **7.2%**（95% 区间 5.8%–8.8%）。上界低于事先定的 10%，按方案判定为“主要是信息有限”，不再为 α 调 encoder。
+**α is hard to estimate mainly because the case data carry limited information.** Even with an almost exact posterior (HMC), the expected RMSE of α could be only **7.2%** lower than with the default wake model (95% interval 5.8%–8.8%). The upper end is below the 10% set in advance, so by the protocol the verdict is that information is the main limit, and the encoder is not tuned further for α.
 
-VAE 也确实有误差：它比 HMC 收缩得更多（回归斜率 0.31，HMC 为 0.45）。但 HMC 自己也只有 0.45，离 1 很远。
+The VAE does add an error of its own: it shrinks more than HMC (regression slope 0.31, against 0.45 for HMC). But HMC itself reaches only 0.45, far from 1.
 
-## 主要结果
+## Main results
 
-| 量 | 默认 wake | α-priority |
+| Quantity | Default wake | α-priority |
 |---|---:|---:|
-| α 期望 RMSE 还能降低 | 7.2%（5.8%–8.8%） | 5.9%（4.6%–7.3%） |
-| β(t) 期望 RMSE 还能降低 | 4.0%（2.8%–5.4%） | 4.1%（3.0%–5.5%） |
-| α 90% 区间宽度，VAE / HMC 中位数 | 1.04 | 1.05 |
+| α expected RMSE, possible reduction | 7.2% (5.8%–8.8%) | 5.9% (4.6%–7.3%) |
+| β(t) expected RMSE, possible reduction | 4.0% (2.8%–5.4%) | 4.1% (3.0%–5.5%) |
+| α 90% interval width, median VAE / HMC | 1.04 | 1.05 |
 
-算法：V 是 HMC 后验方差的平均，D 是 VAE 与 HMC 后验均值之差的平方平均，可降低比例 = 1 − sqrt(V / (V + D))。区间按整例疫情 bootstrap 5000 次。
+How it is computed: V is the mean HMC posterior variance, D the mean squared difference between the posterior means of the VAE and HMC, possible reduction = 1 − sqrt(V / (V + D)). Intervals from a bootstrap over whole outbreaks, 5000 times.
 
-## 与真值比较（同一批 256 例）
+## Comparison with the truth (same 256 outbreaks)
 
-| 方法 | α RMSE | α 相关系数 | α 斜率 | α 90% 覆盖率 | β(t) RMSE | β(t) 逐日 90% 覆盖率 |
+| Method | α RMSE | α correlation | α slope | α 90% coverage | β(t) RMSE | β(t) daily 90% coverage |
 |---|---:|---:|---:|---:|---:|---:|
-| 只猜先验均值 | 0.0360 | — | 0 | — | — | — |
+| Prior mean only | 0.0360 | — | 0 | — | — | — |
 | HMC | 0.0285 | 0.617 | 0.449 | 91.0% | 0.1214 | 91.1% |
-| 默认 wake | 0.0291 | 0.585 | 0.312 | 91.8% | 0.1325 | 90.0% |
+| Default wake | 0.0291 | 0.585 | 0.312 | 91.8% | 0.1325 | 90.0% |
 | α-priority | 0.0289 | 0.593 | 0.348 | 93.0% | 0.1327 | 90.5% |
 
-- 在这一批上，α 的 RMSE 差异（wake 减 HMC）的 95% 区间包含 0：−0.0009 到 0.0022。
-- β(t) 的 RMSE 差异不包含 0：0.0036 到 0.0199，HMC 更好。
-- 这批疫情的真实 α 碰巧比先验集中（标准差 0.036，先验 0.041），所以各方法的 RMSE 都比 4,096 例确认集低，两批的 RMSE 不能直接比。
+- In this batch, the 95% interval of the difference in the RMSE of α (wake minus HMC) contains 0: −0.0009 to 0.0022.
+- β(t) RMSE difference excludes 0: 0.0036 to 0.0199, HMC is better.
+- The true α of these outbreaks happen to be more concentrated than the prior (standard deviation 0.036, prior 0.041), so every method has a lower RMSE than on the 4,096 confirmation outbreaks, and the RMSE of the two batches cannot be compared directly.
 
-## 分组（仅描述）
+## Groups (descriptive only)
 
-| 默认 wake | 例数 | HMC 剩余误差 / 先验标准差 | α 还能降低 |
+| Default wake | Outbreaks | Remaining HMC error / prior standard deviation | Possible reduction for α |
 |---|---:|---:|---:|
-| 总病例少 | 86 | 0.86 | 4.4% |
-| 总病例中 | 85 | 0.71 | 8.9% |
-| 总病例多 | 85 | 0.64 | 9.9% |
-| 高峰第 1–40 天 | 119 | 0.71 | 6.8% |
-| 高峰第 41–80 天 | 112 | 0.75 | 8.2% |
-| 高峰第 81–120 天 | 25 | 0.86 | 5.2% |
+| Few cases in total | 86 | 0.86 | 4.4% |
+| Medium total | 85 | 0.71 | 8.9% |
+| Many cases in total | 85 | 0.64 | 9.9% |
+| Peak on days 1–40 | 119 | 0.71 | 6.8% |
+| Peak on days 41–80 | 112 | 0.75 | 8.2% |
+| Peak on days 81–120 | 25 | 0.86 | 5.2% |
 
-病例越多，数据里关于 α 的信息越多，VAE 没用上的部分也越多。
+The more cases, the more information about α in the data, and the more of it the VAE leaves unused.
 
-## 参考是否可靠
+## Is the reference reliable
 
-- 256 例全部收敛：最大 R-hat 1.0031，最小 bulk ESS 2861，最小 tail ESS 3519，零发散。没有病例被重跑或删除。
-- 收敛结果先存档，之后才读真值。
-- 采样器 `src/joint_hmc.cpp` 是 2026-10-12 参考程序的 C++ 改写。在原来 32 例上，α 后验均值与旧结果最多差 0.03 个后验标准差。
-- 主要数字用另一段独立代码从原始样本复算，结果相同。
+- All 256 outbreaks converged: largest R-hat 1.0031, smallest bulk ESS 2861, smallest tail ESS 3519, no divergences. None was run again or removed.
+- The convergence results were stored before the true values were read.
+- The sampler `src/joint_hmc.cpp` is a C++ version of the reference program of 2026-10-12. On the original 32 outbreaks, the posterior mean of α differs from the old results by at most 0.03 posterior standard deviations.
+- The main numbers were computed again from the raw draws with separate code, with the same result.
 
-## 限制
+## Limitations
 
-- 只对这个模型和先验成立：模拟、HMC 和 VAE 共用每天 2 步 Euler 的 SIR，报告率、离散度、人口和初始感染都已知。
-- 这是当前先验下的平均结论，不能说明 α 在数学上不可识别。
-- 10% 的判断线是运行前人为定的。
+- This holds only for this model and prior: the simulation, HMC, and the VAE share the SIR model with 2 Euler steps per day, and the reporting rate, the dispersion, the population, and the initial infections are known.
+- This is an average result under the current prior; it does not show that α is mathematically non-identifiable.
+- The threshold of 10% was set by hand before the run.
 
-## 复现
+## Reproduce
 
-从项目根目录运行。随机数实现不同的平台会得到统计上相同、但不逐位相同的样本。
+Run from the project root. Platforms with another random number implementation give draws that are statistically the same but not identical digit by digit.
 
 ```sh
 python src/reference_ceiling.py prepare
@@ -70,4 +70,4 @@ python src/reference_ceiling.py evaluate
 python src/plot_reference_ceiling.py
 ```
 
-原始 HMC 样本约 1.5 GB，没有保存。`protocol.json` 写于生成数据之前。
+The raw HMC draws (about 1.5 GB) were not kept. `protocol.json` was written before the data were generated.

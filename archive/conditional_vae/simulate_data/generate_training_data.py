@@ -1,43 +1,43 @@
 """
-大規模訓練資料生成：generate (θ, x) at scale
+Generation of training data at large scale: generate (θ, x) at scale
 ================================================================================
-從文獻錨定的先驗 π(θ) 抽 θ，用共享的 tau-leap 模擬器 + 觀測模型生成
-x = {incidence, hh_finalsize}，批量產生 (θ, x) 配對，作為 conditional VAE 的
-訓練集 / ABC-MCMC 的比對原料。對齊 proposal §3.2 / §3.3 / §3.5。
+Draws θ from the prior π(θ) anchored in the literature and uses the shared tau-leaping simulator + observation model to generate
+x = {incidence, hh_finalsize}: large numbers of (θ, x) pairs, as the training set of the conditional VAE
+/ material for comparison with ABC-MCMC. Follows proposal §3.2 / §3.3 / §3.5.
 
-依賴：epidemic_simulator.py（同資料夾；已合併原 sir_age_hh / observation_model /
-simulate_interface 三檔）。
+Depends on: epidemic_simulator.py (same folder; it already contains the original sir_age_hh / observation_model /
+simulate_interface, three files).
 
 ================================================================================
-【θ 的記錄規格——對齊 proposal 的推斷目標 ϑ = (q, α, βc, βh, ψM, ψH)】
+[How θ is recorded, following the targets of inference in the proposal, ϑ = (q, α, βc, βh, ψM, ψH)]
 ================================================================================
-proposal 的回歸目標是 ϑ 本身加上觀測 nuisance；R0/SAR 是 βc/βh 的一一對應
-衍生量（完全共線），只作診斷，不進回歸目標。故本檔把 θ 分三類分開存：
+The regression targets of the proposal are ϑ itself plus the observation nuisance parameters; R0/SAR correspond one-to-one to βc/βh
+as derived quantities (fully collinear), for diagnosis only, not as regression targets. This file therefore stores θ in three groups:
 
-  THETA_TARGETS_SCALAR : 純量推斷目標 + 觀測 nuisance
-      beta_c, beta_h, alpha, psi_H,          ← ϑ 的純量部分
-      rho, delay_mean, nb_size               ← 觀測 nuisance（推斷後邊緣化）
-  THETA_TARGETS_VECTOR : 向量推斷目標
-      q     (長度 A)                          ← 年齡易感性
-      psi_M (長度 2)                          ← 年齡矩陣形狀 (assort, inter)
-  THETA_DIAGNOSTICS    : 衍生量，非回歸目標（訓練時務必排除在 loss 外）
+  THETA_TARGETS_SCALAR : scalar targets of inference + observation nuisance
+      beta_c, beta_h, alpha, psi_H,          ← scalar part of ϑ
+      rho, delay_mean, nb_size               ← observation nuisance (inferred, then marginalized)
+  THETA_TARGETS_VECTOR : vector targets of inference
+      q     (length A)                          ← susceptibility by age
+      psi_M (length 2)                          ← shape of the age matrix (assort, inter)
+  THETA_DIAGNOSTICS    : derived quantities, not regression targets (must be left out of the loss in training)
       R0, SAR
 
-x 形狀固定：incidence (T_FIXED, A)，hh_finalsize (HH_VEC_LEN,)，可直接堆成張量。
+x has a fixed shape: incidence (T_FIXED, A), hh_finalsize (HH_VEC_LEN,), so it can be stacked into tensors directly.
 
 ================================================================================
-【三點工程升級（把 40 組推到 1e4~1e5 組）】
+[Three engineering upgrades (from 40 sets to 1e4~1e5 sets)]
 ================================================================================
-  1. 多進程平行 (multiprocessing.Pool)
-  2. 分片存盤 (sharded .npz)
-  3. 可斷點續跑 (--resume)
+  1. Several processes in parallel (multiprocessing.Pool)
+  2. Output in shards (sharded .npz)
+  3. Runs can be resumed (--resume)
 
-【複現性】人口是固定輸入（proposal §3.2）：所有 worker 用「同一顆」由
-master_seed 決定的人口種子建人口，故給定 master_seed 完全可複現（不再用
-os.getpid()，避免換次執行人口就變）。每個樣本用 SeedSequence.spawn 派生獨立
-隨機流，平行下不重號、可完全重現。
+[Reproducibility] The population is a fixed input (proposal §3.2): all workers build it from the one population seed given by
+master_seed, so a given master_seed makes everything reproducible (no longer uses
+os.getpid(), which changed the population from run to run). SeedSequence.spawn gives each sample its own
+random stream, so parallel runs never share a stream and can be reproduced exactly.
 
-用法示例：
+Examples:
   python generate_training_data.py --n 20000 --workers 16 --shard 2000 \
       --pop 20000 --out ./training_data --seed 20240601
   python generate_training_data.py --merge --out ./training_data
@@ -55,7 +55,7 @@ from epidemic_simulator import (
     M_WALLINGA, AGE_LABELS, A, T_FIXED, HH_VEC_LEN,
 )
 
-# ---- θ 記錄規格（見檔頭說明）----
+# ---- θ record format (see the top of the file)----
 THETA_TARGETS_SCALAR = ["beta_c", "beta_h", "alpha", "psi_H",
                         "rho", "delay_mean", "nb_size"]
 PSI_M_LEN = 2
@@ -63,13 +63,13 @@ THETA_DIAGNOSTICS = ["R0", "SAR"]
 
 
 # ============================================================================
-# worker：每進程只建一次人口，再連續生成樣本
+# worker: each process builds the population once, then generates samples one after another
 # ============================================================================
 
 def _worker_init(pop_target, pop_seed_int):
-    """每個 worker 起來時跑一次：用「共同的」pop_seed 建同一份固定人口。"""
+    """Runs once when each worker starts: builds the same fixed population from the shared pop_seed."""
     global _POP, _M0
-    rng_pop = np.random.default_rng(pop_seed_int)     # 不含 PID：所有 worker 人口一致、可複現
+    rng_pop = np.random.default_rng(pop_seed_int)     # no PID: same population for all workers, reproducible
     age, hh, n_k = build_population(pop_target, rng_pop)
     N_by_age = np.bincount(age, minlength=A)
     _POP = (age, hh, n_k, N_by_age)
@@ -77,7 +77,7 @@ def _worker_init(pop_target, pop_seed_int):
 
 
 def _simulate_one(seed_seq):
-    """單一樣本：給獨立 SeedSequence，抽 θ、跑 simulate、攤平回傳。"""
+    """One sample: takes its own SeedSequence, draws θ, runs simulate, and returns flattened output."""
     rng = np.random.default_rng(seed_seq)
     theta = sample_prior(rng, _M0, _POP[3])
     x = simulate_theta(theta, _POP, _M0, rng)
@@ -93,7 +93,7 @@ def _simulate_one(seed_seq):
 
 
 # ============================================================================
-# 分片生成
+# Generation in shards
 # ============================================================================
 
 def _shard_path(out_dir, shard_id):
@@ -106,8 +106,8 @@ def generate_sharded(n_total, shard_size, pop_target, out_dir, master_seed,
     n_shards = (n_total + shard_size - 1) // shard_size
 
     root_ss = np.random.SeedSequence(master_seed)
-    all_child = root_ss.spawn(n_total)                       # 每樣本一顆獨立種子
-    pop_seed_int = int(root_ss.generate_state(1)[0])         # 人口固定種子（所有 worker 共用）
+    all_child = root_ss.spawn(n_total)                       # one independent seed per sample
+    pop_seed_int = int(root_ss.generate_state(1)[0])         # fixed population seed (shared by all workers)
 
     print(f"[plan] n_total={n_total}  shard_size={shard_size}  n_shards={n_shards}")
     print(f"[plan] pop={pop_target}  workers={workers}  seed={master_seed}")
@@ -128,7 +128,7 @@ def generate_sharded(n_total, shard_size, pop_target, out_dir, master_seed,
         n_local = hi - lo
 
         if resume and os.path.exists(path):
-            print(f"[skip] shard {shard_id} 已存在（{n_local} 樣本），跳過")
+            print(f"[skip] shard {shard_id} already exists ({n_local} samples), skipped")
             done += n_local
             continue
 
@@ -167,21 +167,21 @@ def generate_sharded(n_total, shard_size, pop_target, out_dir, master_seed,
         done += n_local
         dt = time.time() - t0
         print(f"[save] shard {shard_id} -> {path}  "
-              f"({n_local} 樣本, {dt:.1f}s, {n_local/dt:.1f} samp/s)  累計 {done}/{n_total}")
+              f"({n_local} samples, {dt:.1f}s, {n_local/dt:.1f} samp/s)  total {done}/{n_total}")
 
     total_dt = time.time() - t_start
-    print(f"\n[done] {done} 樣本, 總耗時 {total_dt/60:.1f} 分, "
-          f"平均 {done/max(total_dt,1e-9):.1f} samp/s")
+    print(f"\n[done] {done} samples, total time {total_dt/60:.1f} min, "
+          f"mean {done/max(total_dt,1e-9):.1f} samp/s")
 
 
 # ============================================================================
-# 合併分片（可選）
+# Merge the shards (optional)
 # ============================================================================
 
 def merge_shards(out_dir):
     paths = sorted(glob.glob(os.path.join(out_dir, "shard_*.npz")))
     if not paths:
-        print("沒有找到分片可合併。"); return
+        print("No shards found to merge."); return
     keys = ["theta_targets_scalar", "q", "psi_M", "theta_diagnostics",
             "incidence", "hh_finalsize"]
     acc = {k: [] for k in keys}
@@ -199,12 +199,12 @@ def merge_shards(out_dir):
         **merged,
     )
     n = len(merged["theta_targets_scalar"])
-    print(f"[merge] {len(paths)} 片 -> {out}  共 {n} 樣本  "
+    print(f"[merge] {len(paths)} shards -> {out}  {n} samples in total  "
           f"incidence {merged['incidence'].shape}, hh {merged['hh_finalsize'].shape}")
 
 
 def iter_shards(out_dir):
-    """訓練時逐片 yield，省記憶體。回傳 (tgt_scalar, q, psi_M, incidence, hh)。"""
+    """Yields shard by shard in training to save memory. Returns (tgt_scalar, q, psi_M, incidence, hh)."""
     for p in sorted(glob.glob(os.path.join(out_dir, "shard_*.npz"))):
         d = np.load(p, allow_pickle=True)
         yield (d["theta_targets_scalar"], d["q"], d["psi_M"],
@@ -213,15 +213,15 @@ def iter_shards(out_dir):
 
 # ============================================================================
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description="大規模生成 (θ, x) 訓練資料")
-    ap.add_argument("--n", type=int, default=20000, help="總樣本數")
-    ap.add_argument("--shard", type=int, default=2000, help="每片樣本數")
-    ap.add_argument("--pop", type=int, default=20000, help="人口規模 N")
+    ap = argparse.ArgumentParser(description="Generate (θ, x) training data at large scale")
+    ap.add_argument("--n", type=int, default=20000, help="total number of samples")
+    ap.add_argument("--shard", type=int, default=2000, help="samples per shard")
+    ap.add_argument("--pop", type=int, default=20000, help="population size N")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     ap.add_argument("--out", type=str, default="./training_data")
     ap.add_argument("--seed", type=int, default=20240601)
-    ap.add_argument("--resume", action="store_true", help="跳過已存在的分片")
-    ap.add_argument("--merge", action="store_true", help="只合併已生成的分片後退出")
+    ap.add_argument("--resume", action="store_true", help="skip shards that already exist")
+    ap.add_argument("--merge", action="store_true", help="only merge the existing shards, then exit")
     args = ap.parse_args()
 
     if args.merge:

@@ -1,60 +1,60 @@
-# 家庭模型的 VAE 是怎么做的
+# How the VAE for the household model works
 
-代码：`src/household_vae.py`（第一步）、`src/household_vae2.py`（第二步）、`src/household_match.cpp`（保持感染曲线的计算）、`src/train_household_vae.py`（训练）。检查：`tests/check_household_vae.py`。
+Code: `src/household_vae.py` (first stage), `src/household_vae2.py` (second stage), `src/household_match.cpp` (computation that keeps the infection curve), `src/train_household_vae.py` (training). Checks: `tests/check_household_vae.py`.
 
-## 1. 难在哪里
+## 1. What makes it hard
 
-要估的是三个常数（α、SAR、ψ）和一条 120 天的曲线 βc(t)。
+The unknowns are three constants (α, SAR, ψ) and a 120-day curve βc(t).
 
-它们在后验里绑得很紧：**家庭内传染多一点，社区传染就得少一点，病例曲线才对得上。** 这个关系不是直线，而是弯的。网络如果给每个常数一个范围、给曲线另一个范围，或者只用直线关系把它们连起来，抽样时稍微离开中心就会和病例数严重不符。为了不出错，网络只好把范围缩得很窄，结果就是估计向先验收缩。
+They are tied closely in the posterior: **with a little more transmission within households, there must be a little less in the community for the case curve to fit.** This relation is curved, not a straight line. If the network gives one range for each constant and another for the curve, or connects them only linearly, draws slightly away from the center already disagree badly with the case counts. To avoid this the network has to make the ranges very narrow, and as a result the estimates shrink toward the prior.
 
-## 2. 第一步：把模型的规律写进后验
+## 2. First stage: build the structure of the model into the posterior
 
-网络先回答一个容易的问题：**感染曲线大概长什么样？** 然后对任意一组（α、SAR、ψ），用流行病方程反推：要保持这条感染曲线，βc(t) 应该是多少。
+The network first answers an easy question: **roughly what does the infection curve look like?** For any set (α, SAR, ψ), the epidemic equations are then solved backwards: which βc(t) keeps this infection curve.
 
-做法是逐日计算。第 t 天开始时，总感染速率是
+This is done day by day. At the start of day t, the total infection rate is
 
-F(t) = βc(t)·S(t)·I(t)/N + h(t)，h(t) 是家庭内感染速率。
+F(t) = βc(t)·S(t)·I(t)/N + h(t), where h(t) is the infection rate within households.
 
-F(t) 固定，常数换成新的，S、I、h 随之改变，于是
+F(t) stays fixed, the constants are replaced by new ones, S, I, h change accordingly, and hence
 
 βc′(t) = [F(t) − h′(t)]·N / [S′(t)·I′(t)]
 
-算完一天，推进一天。这正是“只看病例数分不清这些参数”的那条关系，所以后验里最强的那部分依赖一开始就是对的，不用网络去学。
+Then the next day follows. This is exactly the relation that makes the parameters indistinguishable from case counts alone, so the strongest dependence in the posterior is right from the start and need not be learned by the network.
 
-网络要给出的只剩下：
+What the network still has to provide:
 
-- 标准常数（先验中位数）下的 βc(t)，也就是感染曲线；
-- 三个常数的分布：带偏斜的三维分布，22 个数；
-- βc(t) 的小修正（9 条曲线，随常数变化）；
-- βc(t) 的不确定性：用线性化的传播方程构造协方差，5 条系数曲线。
+- βc(t) at the standard constants (prior medians), i.e. the infection curve;
+- the distribution of the three constants: a skewed three-dimensional distribution, 22 numbers;
+- small corrections of βc(t) (9 curves that change with the constants);
+- the uncertainty of βc(t): a covariance built from the linearized transmission equations, with 5 coefficient curves.
 
-后验密度有准确的公式，所以 ELBO 是准确的。
+The posterior density has an exact formula, so the ELBO is exact.
 
-## 3. 第二步：检查一次，再改一次
+## 3. Second stage: check, then correct
 
-如果答案 q 完全正确，log p(z, 数据) − log q(z) 对所有 z 都是同一个数。
+If the answer q is exactly right, log p(z, data) − log q(z) is the same number for all z.
 
-所以在第一步的答案上取 7 个固定点（中心，以及三个常数各往上、往下 1.3 个标准差），用模型算这个差和它的斜率。差得越多，答案越不对。一个小网络（两层，每层 128）看着这些数，给出对中心、宽度、偏斜和曲线的修正。整个过程做两轮。
+So 7 fixed points are taken on the answer of the first stage (the center, and each of the three constants 1.3 standard deviations up and down), and the model computes this difference and its slope there. The more it varies, the worse the answer. From these numbers a small network (two layers of 128) returns corrections of the center, the width, the skewness, and the curve. The whole procedure is done twice.
 
-每例要多算 14 次似然和梯度，约几毫秒。
+This costs 14 more likelihoods and gradients per outbreak, a few milliseconds.
 
-## 4. 训练
+## 4. Training
 
-- 数据：每轮新模拟 1,024 例疫情。网络只看到病例数和家庭检测，看不到参数。
-- 第一步：最大化 ELBO。第二步：第一步固定不动，每一轮修正都用自己的 ELBO 训练，最后用重加权 wake 目标微调（和之前的 VAE 一样）。
-- 验证：256 例模拟数据，只算数据的似然下界，不看参数。
+- Data: 1,024 newly simulated outbreaks in every epoch. The network sees only the case counts and the household tests, never the parameters.
+- First stage: maximize the ELBO. Second stage: the first stage is frozen, each round of correction is trained with its own ELBO, and finally everything is fine-tuned with the reweighted wake objective (as for the earlier VAE).
+- Validation: 256 simulated outbreaks; only the lower bound of the likelihood of the data is computed, without looking at the parameters.
 
-## 5. 它没有做什么
+## 5. What it does not do
 
-- 没有用真实参数训练或校准。
-- 没有用 HMC 或 ABC 的结果训练。
-- 推断时没有给抽样加权。第二步改的是分布本身，之后直接从改好的分布里抽样。
-- 第二步在推断时确实多用了几次似然。报告里把“只有第一步”的结果单独列出来，可以看清它的作用。
+- No training or calibration with true parameters.
+- No training with results of HMC or ABC.
+- No weighting of draws at inference. The second stage changes the distribution itself, and the draws then come directly from the corrected distribution.
+- The second stage does use a few more likelihood evaluations at inference. The report lists the results of the first stage alone separately, so that its effect can be seen.
 
-## 6. 相关文献
+## 6. Related literature
 
-- 迭代式的推断网络：Marino, Yue, Mandt (2018), *Iterative amortized inference*, PMLR 80:3403–3412；Kim 等 (2018), *Semi-amortized variational autoencoders*, PMLR 80:2678–2687。第二步属于这一类，不同的是这里在固定的几个点上检查 log p − log q。
-- 用神经网络推断家庭传播模型：*Neural Posterior Estimation for Stochastic Epidemic Models Using Final Outcome Data*, arXiv:2606.02874 (2026)。它用带标签的模拟数据训练，只用家庭最终感染人数，传播率是常数。这里不用标签，社区传播率每天可变，并且同时用病例数和多轮家庭检测。
+- Iterative inference networks: Marino, Yue, Mandt (2018), *Iterative amortized inference*, PMLR 80:3403–3412; Kim et al. (2018), *Semi-amortized variational autoencoders*, PMLR 80:2678–2687. The second stage belongs to this class; the difference is that log p − log q is checked at a few fixed points here.
+- Neural networks for household transmission models: *Neural Posterior Estimation for Stochastic Epidemic Models Using Final Outcome Data*, arXiv:2606.02874 (2026). It trains on labeled simulations and uses only the final number of infections per household, with constant transmission rates. Here no labels are used, the transmission rate in the community can change daily, and case counts and several rounds of household tests are used together.
 
-文献检索没有做全，不能说这是首次。
+The literature search was not complete, so no claim of being first is made.

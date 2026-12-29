@@ -1,92 +1,92 @@
-# 仅使用观测数据的 ELBO 排查
+# Checks of the ELBO with observed data only
 
-## 固定约束
+## Fixed constraints
 
-- 只估计 β、α，ρ=0.10 与 k=10 为已知常数。纯 SIR 是严格同模型对照；Hybrid 增加对 β(t) 的神经修正。
-- 训练与模型选择只使用病例曲线、标准正态先验和 ELBO；不使用生成参数标签、数值后验或优化后的后验作为目标。
-- 训练种子 7101（8,000 条），验证种子 7102（500 条）。每个训练配置均运行 160 轮，只按验证集 ELBO 保存权重。
-- 最终测试种子 9103（1,000 条）在配置与权重确定后评估。测试时只运行编码器并抽后验样本，不更新参数。
-- 网格只在最终编码器预测完成后用于比较，而且只代表无神经修正的纯 SIR 模型。
+- Only β and α are estimated; ρ=0.10 and k=10 are known constants. The pure SIR is the strict comparison under the same model; the hybrid adds a neural correction of β(t).
+- Training and model choice use only the case curves, the standard normal prior, and the ELBO; labels of the generating parameters, numerical posteriors, or optimized posteriors are never used as targets.
+- Training seed 7101 (8,000 curves), validation seed 7102 (500 curves). Every configuration runs for 160 epochs, and the weights are saved by the validation ELBO only.
+- The final test seed 9103 (1,000 curves) is evaluated after the configuration and the weights are fixed. At test time only the encoder runs and posterior draws are taken; no parameters are updated.
+- The grid is used only for comparison after the final encoder predictions are done, and it represents only the pure SIR model without the neural correction.
 
-## 本轮预先确定的比较
+## Comparisons fixed in advance for this round
 
-1. 保留完整时间序列的 MLP 编码器 + 纯 SIR。
-2. 同一 MLP 编码器 + Hybrid decoder。
-3. 原卷积编码器 + Hybrid decoder，使用相同训练数据量、训练轮数和多样本 ELBO。
+1. MLP encoder that keeps the complete time series + pure SIR.
+2. The same MLP encoder + hybrid decoder.
+3. The original convolutional encoder + hybrid decoder, with the same amount of training data, number of epochs, and multi-sample ELBO.
 
-改进版本使用 log1p 和平方根病例特征、逐时间点训练集标准化，以及较温和的初始后验方差。
-多样本目标是平均 log likelihood 加解析 KL，权重始终为 1；不是 IWAE，也不是后验监督。
-正负成对的随机样本只用于降低蒙特卡洛波动，不改变期望训练目标。
+The improved versions use log1p and square-root features of the cases, standardization with the training set at each time point, and a more moderate initial posterior variance.
+The multi-sample objective is the mean log likelihood plus the analytic KL, always with weight 1; it is neither IWAE nor supervision by posteriors.
+Antithetic pairs of random draws only reduce the Monte Carlo noise and do not change the expected training objective.
 
-CNN 和 MLP 比较是编码器、特征、初始化的整体比较，不单独证明哪一个组件造成差异。
-不能把固定 ρ、k 的结果直接归因于原三参数 Colab 某一项错误。
+CNN against MLP compares encoder, features, and initialization as a whole and does not show which component makes the difference.
+Results with fixed ρ and k cannot be attributed directly to one particular error of the original three-parameter Colab.
 
-## 如何解释结果
+## How to interpret the results
 
-同时报告 β、α、R0 的相关性、RMSE、偏差和 90% 区间覆盖率。纯 SIR 与数值参考比较；
-Hybrid 重点检查是否引入额外偏差或区间过窄。仅相关性提高，不算问题已经彻底解决。
-若继续根据这次最终测试调整方法，须将其转为开发数据并使用另一批新数据进行最终评价。
+Correlation, RMSE, bias, and 90% interval coverage are all reported for β, α, R0. The pure SIR is compared with the numerical reference;
+Hybrid results are checked mainly for additional bias or intervals that are too narrow. A higher correlation alone does not mean that the problem is solved.
+If the method is adjusted further because of this final test, the test becomes development data and another batch of new data is needed for the final evaluation.
 
-在最终测试集尚未评估前，加入第二个 Hybrid 训练种子 17，配置与数据保持不变，
-检查训练随机性。两个种子的结果都报告，不根据测试成绩挑选较好的一个。
+Before the final test set was evaluated, a second hybrid training seed 17 was added, with the same configuration and data,
+to check the randomness of the training. The results of both seeds are reported; the better one is not picked by its test results.
 
-## 第二阶段（首批测试揭示区间偏窄之后）
+## Second stage (after the first tests showed intervals that are too narrow)
 
-首批种子 9103 的数据此后仅作为开发记录，不再作为独立最终证据。
-在原训练/验证数据上继续比较：
+From now on the first data with seed 9103 serve only as a development record and no longer as independent final evidence.
+Further comparisons on the original training/validation data:
 
-- 保留 Hybrid decoder，增加可弯曲的二维后验；
-- 同等训练预算但把弯曲系数固定为零（普通高斯对照）；
-- 普通高斯，额外加入由观测病例计算的累计病例特征。
+- keep the hybrid decoder and add a curved two-dimensional posterior;
+- the same training budget but with the curvature fixed at zero (ordinary Gaussian control);
+- ordinary Gaussian with an extra feature, the cumulative cases computed from the observed cases.
 
-这些版本均使用原 ELBO、8 个正负成对样本、100 轮继续训练；验证使用 32 样本 ELBO。
-累计病例不是参数标签，所有新特征的统计量仍仅从训练集计算。
-按验证 ELBO 选择 Hybrid 版本之后，才生成新种子 10103 的 1,000 条曲线。
-所有新模型禁止调用数值后验或真实参数作为训练目标。
-另用可弯曲后验训练纯 SIR 以检查是否为神经残差独有的问题。
+All these versions use the original ELBO, 8 antithetic draws, and 100 more epochs; validation uses the ELBO with 32 draws.
+Cumulative cases are not a parameter label, and the statistics of all new features still come from the training set only.
+The 1,000 curves with the new seed 10103 are generated only after the hybrid version has been chosen by the validation ELBO.
+No new model may use numerical posteriors or true parameters as training targets.
+A pure SIR model is also trained with the curved posterior to check whether the problem belongs to the neural residual alone.
 
-## 第三阶段：混合后验检查
+## Third stage: check of a mixture posterior
 
-第二批测试（10103）显示弯曲后验仍有欠覆盖，因此也转为开发记录。
-最后比较两分量高斯混合后验与可弯曲后验，仍然只优化观测数据 ELBO。
-两分量采用分层重参数采样并按混合权重求期望，训练目标没有后验教师。
-使用相同的训练与验证集；按五组固定随机流的验证 ELBO 均值选择，两个模型每条曲线
-均使用总计 32 次似然样本。选择记录保存后才生成种子 11103 的 1,000 条最终保留曲线。
-最终同时报告各模型，不用测试成绩反过来挑选较好模型。
+The second test batch (10103) showed that the curved posterior still covers too little, so it too became a development record.
+Finally a two-component Gaussian mixture posterior is compared with the curved posterior, still optimizing only the ELBO of the observed data.
+The two components use stratified reparameterized draws, and the expectation is taken with the mixture weights; the training objective has no posterior teacher.
+The training and validation sets are the same; the choice uses the mean validation ELBO over five fixed random streams, and both models use
+32 likelihood draws in total per curve. The 1,000 final held-out curves with seed 11103 are generated only after the choice has been recorded.
+All models are reported in the end; the test results are not used to pick the better one.
 
-## 第四阶段：先诊断中心/宽度，再做训练数据更新对照
+## Fourth stage: first a diagnosis of center/width, then a comparison with new training data
 
-种子 11103 现已用于诊断，转为开发数据，不能继续称为未使用的最终保留集。
-冻结权重后，用纯 SIR 网格参考比较普通高斯与可弯曲后验。可弯曲后验的 α 区间
-宽度中位比为 0.996，中心仍有误差；因此不把欠覆盖简单归结为区间过窄。
-网格中心/区间替换仅用于误差分解，不进入训练、模型选择或实际推断。
+Seed 11103 has now been used for diagnosis and becomes development data; it can no longer be called an unused final held-out set.
+With frozen weights, the ordinary Gaussian and the curved posterior are compared with the grid reference of the pure SIR model. For the curved posterior, the median ratio of the α
+interval widths is 0.996, while the center still has an error; the low coverage is therefore not simply put down to intervals that are too narrow.
+Replacing centers/intervals by those of the grid serves only to split the error; it never enters training, model choice, or actual inference.
 
-本轮只检验训练数据反复使用这一因素：
+This round tests only one factor, the repeated use of the training data:
 
-- 从既有可弯曲纯 SIR / Hybrid 各自权重开始；各做 fixed 和 fresh 两个分支。
-- fixed 重用 8,000 条种子 7101 曲线；fresh 每轮使用 8,000 条新模拟曲线，
-  第 0–59 轮的生成种子为 20000–20059。两者均只取观测，不取参数标签。
-- 四个分支都训练 60 轮，每轮同样批数，8 样本普通 ELBO、相同学习率计划；
-  训练随机种子 127，保留原训练集标准化。生成器 RNG 与训练 RNG 隔离。
-- 只按原验证集 7102 的观测 ELBO 保存权重，包括训练前权重作为候选。
-- 最后用五个固定随机流（8801–8805），每次 32 个似然样本，比较旧 Hybrid、
-  fixed Hybrid、fresh Hybrid 的验证 ELBO，记录选择后再生成新测试数据。
-- 新测试预定种子 12103、2,000 条。完整报告各分支；不得根据测试成绩改选模型。
-- 如果 fresh 没有明确改善，保留诚实的阴性结论，不强行改变默认推断入口。
+- start from the existing weights of the curved pure SIR and of the hybrid, with two branches each, fixed and fresh.
+- fixed uses the 8,000 curves of seed 7101 again; fresh uses 8,000 newly simulated curves in every epoch,
+  generated with seeds 20000–20059 for epochs 0–59. Both take only the observations, not the parameter labels.
+- All four branches train for 60 epochs with the same number of batches, the ordinary ELBO with 8 draws, and the same learning-rate schedule;
+  training seed 127, with the standardization of the original training set. The random numbers of the simulator and of the training are separate.
+- Weights are saved only by the ELBO of the observations on the original validation set 7102; the weights from before training are a candidate too.
+- Finally, five fixed random streams (8801–8805) with 32 likelihood draws each compare the validation ELBO of the old hybrid, the
+  fixed Hybrid, and the fresh hybrid; the new test data are generated only after the choice has been recorded.
+- The new test is planned with seed 12103 and 2,000 curves. All branches are reported in full; the choice must not be changed because of the test results.
+- If fresh brings no clear improvement, the negative result is reported honestly and the default entry point for inference stays as it is.
 
-## 第五阶段：降低训练抽样波动
+## Fifth stage: less sampling noise in training
 
-先冻结上一轮 fresh Hybrid，用原训练集前两批曲线、64 个随机流，测量 8 次与
-32 次抽样下的 ELBO 波动及 α 均值输出层梯度波动；不使用真实参数或参考后验。
-若抽样波动确实降低，再进行以下预定对照：
+First, with the fresh hybrid of the previous round frozen, the first two batches of the original training set and 64 random streams are used to measure, for 8 and
+32 draws, the noise of the ELBO and of the gradient in the output layer for the mean of α; no true parameters or reference posteriors are used.
+If the noise really falls, the following planned comparison is run:
 
-- 两个分支从 `fresh_ablation/hybrid_fresh/model.pt` 开始，保持结构、标准化、
-  普通 ELBO 和学习率计划相同，只改变每条曲线的似然抽样数（8 / 32）。
-- 都训练 40 轮，每轮 8,000 条新观测，种子 30000–30039；批次顺序独立固定为
-  种子 40000–40039。32 抽样需要更多计算，不是相同算力预算的对照。
-- 训练随机种子 227，64 抽样验证 ELBO 保存权重，保留训练前候选。
-- 结束后对原默认 Hybrid、上一轮 fresh Hybrid、8/32 抽样分支，用验证集
-  7102、五组随机流 8901–8905、每次 128 抽样 ELBO 选择并先保存记录。
-- 随后才生成种子 13103 的 2,000 条新测试曲线。全部候选一起报告，不按测试改选。
-- 旧测试种子 12103 作为历史比较，本轮不得用其标签训练或选择模型。
-- 实际推断仍为一次编码器前向传播，无参数标签、参考后验教师或逐曲线优化。
+- two branches start from `fresh_ablation/hybrid_fresh/model.pt` with the same structure, standardization,
+  ordinary ELBO, and learning-rate schedule; only the number of likelihood draws per curve changes (8 / 32).
+- Both train for 40 epochs with 8,000 new observed curves each, seeds 30000–30039; the order of the batches is fixed separately with
+  seeds 40000–40039. 32 draws need more computation, so this is not a comparison with equal computing budget.
+- Training seed 227; weights are saved by the validation ELBO with 64 draws, and the weights from before training remain a candidate.
+- Afterwards the original default hybrid, the fresh hybrid of the previous round, and the branches with 8/32 draws are compared on validation set
+  7102 by the ELBO with five random streams 8901–8905 and 128 draws each, and the choice is recorded first.
+- Only then are the 2,000 new test curves with seed 13103 generated. All candidates are reported together, and the choice is not changed because of the test.
+- The old test seed 12103 serves as an earlier comparison; its labels must not be used in this round to train or choose a model.
+- Actual inference is still one forward pass of the encoder, without parameter labels, a reference posterior as teacher, or curve-by-curve optimization.

@@ -1,26 +1,26 @@
-# 固定另一参数的诊断对照
+# Diagnosis with the other parameter fixed
 
-固定使用之前诊断集的前16条疫情。它们是模拟资料，同一病例噪声、同一SIR离散模型及未知参数先验。这里是数值后验对照，不是重新训练VAE。用户授权仅在这两个诊断中提供另一项参数的真值，未知目标参数的真值不进入推断。没有训练、校准、替换正式模型。
+The first 16 outbreaks of the earlier diagnostic set are used, fixed in advance. They are simulated, with the same case noise, the same discrete SIR model, and the same priors of the unknown parameters. This compares numerical posteriors; no VAE is trained again. Only in these two diagnoses is the true value of the other parameter given; the true value of the unknown target never enters the inference. No production model was trained, calibrated, or replaced.
 
-|目标|两项都未知：数值联合后验RMSE|另一项真实值已知：数值条件后验RMSE|
+|Target|Both unknown: RMSE of the numerical joint posterior|True value of the other known: numerical conditional posterior RMSE|
 |---|---:|---:|
 |α|0.03350|0.00416|
 |β(t)|0.19713|0.16466|
 
-α误差下降约87.6%；β误差下降约16.5%。逐病例/逐日条件区间与联合区间宽度比的中位数分别为α 0.084、β 0.683。说明在这些病例上，未知β轨迹显著增加α的不确定性；固定α也帮助β，但仍不能把β轨迹精确恢复。不能据此证明结构性不可辨识，也不能宣布VAE没有问题。此前VAE与同模型联合数值参考的偏差仍需单独解释。
+The error of α falls by about 87.6%, that of β by about 16.5%. The median ratio of conditional to joint interval width is 0.084 for α (by outbreak) and 0.683 for β (by day). On these outbreaks the unknown path of β therefore adds much uncertainty to α; a fixed α helps β too, but the path of β still cannot be recovered exactly. This does not prove structural non-identifiability, nor does it clear the VAE of problems. The deviation of the VAE from the joint numerical reference under the same model still needs its own explanation.
 
-覆盖率（仅16例，不能作为总体校准结论）：联合数值后验α87.5%、β89.48%；已知β时α93.75%；已知α时β82.66%。已知α并没有在这批样本中提高β覆盖率，必须与RMSE、区间变窄分别看待。
+Coverage (only 16 outbreaks, no conclusion on overall calibration): joint numerical posterior α 87.5%, β 89.48%; with known β, α 93.75%; with known α, β 82.66%. A known α did not raise the coverage of β in this batch; coverage has to be judged separately from the RMSE and the narrower intervals.
 
-## 数值检查
+## Numerical checks
 
-已知β时α的一维网格由1601点增至3201点，范围为标准化logα的[-8,8]：最大均值或端点差0.00016238823，边界质量5.94e-91。
+With known β, the one-dimensional grid for α goes from 1601 to 3201 points over [-8,8] of the standardized log α: largest difference of a mean or endpoint 0.00016238823, boundary mass 5.94e-91.
 
-已知α时β使用4条HMC链，每链1000次预热、2000次正式采样。全部16例通过rank/folded Rhat<1.01、bulk/tail ESS>=400、零正式采样发散检查。最大Rhat=1.00508，最小bulk ESS=2346，最小tail ESS=3397。固定参数目标梯度通过有限差分检查。
+With known α, β uses 4 HMC chains with 1000 warmup and 2000 kept draws each. All 16 outbreaks pass rank/folded Rhat<1.01, bulk/tail ESS>=400, and no divergences among the kept draws. Largest Rhat=1.00508, smallest bulk ESS=2346, smallest tail ESS=3397. The gradient of the target with a fixed parameter passes the finite-difference check.
 
-采样器复用121维接口，其中最后一维是独立标准正态辅助变量，绝非估计的α；似然始终使用固定真实α。辅助变量不参与β评价。
+The sampler reuses the 121-dimensional interface. Its last dimension is an independent standard normal auxiliary variable, not an estimated α; the likelihood always uses the fixed true α. The auxiliary variable plays no part in the evaluation of β.
 
-联合后验参考复用之前已通过收敛检查的同一批病例。比较双方都采用数值方法，避免把VAE近似误差混入固定参数的影响。
+The joint posterior reference reuses the same cases, which passed the convergence checks before. Both sides of the comparison use numerical methods, so that the approximation error of the VAE does not mix with the effect of the fixed parameter.
 
-## 下一步含义
+## What this means for the next step
 
-优先检查α–β联合推断，而非把α估计差一概归咎于α网络本身；同时保留β轨迹自身信息不足的可能。正式模型仍须联合估计，不能把这些已知真值的更好成绩当作正式VAE成绩。有限16例是方向性诊断，不是最终性能证明。
+Look first at the joint inference of α–β instead of blaming the α network alone for poor estimates of α; the path of β itself may also carry too little information. The main model still has to estimate both jointly, and these better results with known true values must not be presented as results of the VAE. The 16 outbreaks show a direction and do not prove the final performance.

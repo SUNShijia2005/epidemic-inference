@@ -59,16 +59,16 @@ def main():
  for name in paths:
   for par in ['alpha','beta']:
    r=results[name][par];rows.append(f'|{name}|{par}|{r["rmse"]:.5f}|{r["coverage90"]:.2%}|{r["mean_interval_width"]:.5f}|{r["interval_score90"]:.5f}|')
- report="""# 原VAE：完整联合精度矩阵修正
+ report="""# Original VAE: correction with a full joint precision matrix
 
-本轮直接改变单次前向VAE的后验结构，不使用预测后的重要性采样或MCMC修正。新增病例网络输出121维下三角矩阵B，对角线为正，L_new=L_old B，保持精度矩阵正定，允许原低秩参数化之外的α与整段β协方差修正。B从单位阵开始，初始输出与原模型一致。现有非线性后验变换、生成模型、先验、病例噪声和普通观测ELBO不变。
+This round changes the posterior structure of the single-pass VAE itself and uses no importance sampling or MCMC correction after the prediction. A new network on the cases returns a 121-dimensional lower triangular matrix B with positive diagonal, L_new=L_old B. The precision matrix stays positive definite, and the covariance between α and the whole path of β can be corrected beyond the original low-rank parameterization. B starts from the identity, so the initial output equals that of the original model. The existing nonlinear posterior transformation, the generative model, the priors, the case noise, and the ordinary ELBO of the observations are unchanged.
 
-两训练组均从同一当前模型出发，100轮，每轮1024条新病例，32个似然样本。continued为原结构继续训练；fullprecision为新结构。两组有相同数据量和ELBO训练步数，新结构每步额外矩阵计算，墙钟时间见history.json。没有参数真值、参考后验、标签校准或预测时优化。
+Both training arms start from the same current model: 100 epochs, 1024 new case series per epoch, 32 likelihood draws. continued trains the original structure further; fullprecision is the new structure. Both have the same amount of data and the same number of ELBO training steps; the new structure needs extra matrix computations in each step, for wall-clock times see history.json. No true parameters, reference posteriors, calibration with labels, or optimization at prediction time.
 
-训练种子1110000–1110099，验证种子1120001。各组按验证ELBO选权重，再以256抽样验证比较冻结选模与哈希，之后生成种子1130001的2048条新测试疫情。真实参数只用于最后评价。预测仍是单次网络前向加确定性分位数积分。
+Training seeds 1110000–1110099, validation seed 1120001. Each arm chooses its weights by the validation ELBO; the choice between the arms and the hashes were then frozen with 256 validation draws, and only afterwards were the 2048 new test outbreaks with seed 1130001 generated. The true parameters are used only in the final evaluation. A prediction is still one forward pass of the network plus deterministic integration for the quantiles.
 
-|版本|参数|RMSE↓|90%区间覆盖|平均区间宽度|区间评分↓|
+|Version|Parameter|RMSE↓|90% interval coverage|Mean interval width|Interval score↓|
 |---|---|---:|---:|---:|---:|
-"""+'\n'.join(rows)+f"\n\n验证负ELBO：{scores}；选中 **{winner}**。数值积分检查：{numerical}。单训练种子、同机制模拟，覆盖率按整条疫情bootstrap；β为逐日边际覆盖。不能把本结果与之前额外重要性采样的成绩混称为同一种预测方法。\n"
+"""+'\n'.join(rows)+f"\n\nValidation negative ELBO: {scores}; selected: **{winner}**. Check of the numerical integration: {numerical}. One training seed, simulations with the same mechanism; the bootstrap of the coverage resamples whole outbreaks, and for β it is marginal coverage by day. These results must not be presented as the same prediction method as the earlier ones with extra importance sampling.\n"
  (root/'REPORT.md').write_text(report)
 if __name__=='__main__':main()

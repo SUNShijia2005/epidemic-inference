@@ -1,82 +1,82 @@
-# 只用 ELBO 的最终确认实验
+# Final confirmation with the ELBO only
 
-## 没有改动的训练原则
+## Training principles that did not change
 
-- 训练只用病例曲线、先验和 ELBO，不输入真实 β/α 或数值参考后验。
-- 保留神经网络修正 β(t) 后进入 SIR 的 Hybrid decoder。
-- 物理潜空间只包含 β、α；已知 ρ=0.10、k=10。4 维残差潜变量只用于神经修正。
-- 测试时只调用一次编码器，不做逐曲线优化、不更新权重。必要的后验抽样只用于汇总分布。
+- Training uses only the case curves, the priors, and the ELBO; the true β/α and numerical reference posteriors are never input.
+- The hybrid decoder is kept: a neural network corrects β(t), which then enters the SIR model.
+- The physical latent space contains only β and α; ρ=0.10, k=10 are known. The residual latent variable with 4 dimensions is used only for the neural correction.
+- At test time the encoder is called only once, without curve-by-curve optimization and without weight updates. Posterior draws serve only to summarize the distribution.
 
-## 排查得到的证据
+## Evidence from the checks
 
-首先检查了 SIR/负二项/KL 实现及导数，没有发现能解释旧结果的明显公式错误。
-第一阶段用更充分的观测数据训练，参数点估计改善，但在种子 9103 的曲线上发现区间仍偏窄。
-因此该批数据已转为开发记录，不能继续作为独立最终证据。
+First the code of the SIR/negative binomial/KL and its derivatives was checked; no clear error in a formula was found that would explain the old results.
+The first stage trained on more observed data. The point estimates improved, but on the curves with seed 9103 the intervals were still too narrow.
+These data therefore became a development record and no longer count as independent final evidence.
 
-第二阶段保持 decoder 和 ELBO 不变，比较：
+The second stage keeps the decoder and the ELBO and compares:
 
-1. 在原二维高斯后验上增加可逆的弯曲变换，表示 β、α 之间非线性的依赖。
-2. 相同继续训练预算，保持高斯后验。
-3. 保持高斯，并添加由观测值计算的累计病例特征。
+1. An invertible curved transformation added to the original two-dimensional Gaussian posterior, for a nonlinear dependence between β and α.
+2. The same additional training budget with the Gaussian posterior.
+3. The Gaussian posterior with an extra feature, the cumulative cases computed from the observations.
 
-所有训练都不使用参数标签或后验教师。弯曲变换的 Jacobian 行列式为 1，KL 有解析表达式；
-已通过逆变换、Jacobian、独立 Monte Carlo 密度计算以及梯度测试。
+No training uses parameter labels or a posterior teacher. The Jacobian determinant of the curved transformation is 1 and the KL has a closed form;
+it passed tests of the inverse, the Jacobian, an independent Monte Carlo computation of the density, and the gradients.
 
-## 验证集选择
+## Choice on the validation set
 
-选择结果：`curved_hybrid`。只按验证 ELBO 选择，先保存选择记录，再生成最终测试曲线。
+Chosen: `curved_hybrid`. The choice uses the validation ELBO only; it was recorded before the final test curves were generated.
 
-| 候选 | 验证负 ELBO（越小越好） | 继续训练轮次 |
+| Candidate | Validation negative ELBO (smaller is better) | Additional epochs |
 |---|---:|---:|
 | curved_hybrid | 349.47459 | 81 |
 | continued_gaussian | 349.50817 | 100 |
 | cumulative_gaussian | 349.50338 | 100 |
 
-## 新保留数据上的 α 结果
+## Results for α on new held-out data
 
-训练 8,000 条（7101），验证 500 条（7102）；最终确认 1,000 条（10103），与第一阶段测试种子不同。
-初始阶段 160 轮；第二阶段候选各继续 100 轮，按验证损失保留权重。第二阶段每条曲线用 8 个正负成对随机样本估计 ELBO，验证使用 32 样本。
+Training 8,000 curves (7101), validation 500 (7102); final confirmation 1,000 (10103), with another seed than the test of the first stage.
+First stage 160 epochs; the candidates of the second stage continue for 100 epochs each, and the weights are kept by the validation loss. The second stage estimates the ELBO with 8 antithetic random draws per curve; validation uses 32 draws.
 
-| 方法 | 相关系数 | RMSE | 偏差 | 90% 区间覆盖率 |
+| Method | Correlation | RMSE | Bias | 90% interval coverage |
 |---|---:|---:|---:|---:|
-| 第一阶段高斯 Hybrid | 0.868 | 0.0211 | +0.0006 | 84.4% |
-| 验证集选定的 Hybrid | 0.869 | 0.0210 | +0.0008 | 86.3% |
-| 可弯曲后验 + 纯 SIR | 0.869 | 0.0211 | +0.0008 | 87.4% |
-| 纯 SIR 网格参考 | 0.879 | 0.0203 | +0.0010 | 88.8% |
+| First stage, Gaussian Hybrid | 0.868 | 0.0211 | +0.0006 | 84.4% |
+| Validation-selected Hybrid | 0.869 | 0.0210 | +0.0008 | 86.3% |
+| Curved posterior + pure SIR | 0.869 | 0.0211 | +0.0008 | 87.4% |
+| Pure SIR, grid reference | 0.879 | 0.0203 | +0.0010 | 88.8% |
 
-## 选定 Hybrid 的全部指标
+## All metrics of the chosen hybrid
 
-| 参数 | 相关系数 | RMSE | 偏差 | 90% 覆盖率 |
+| Parameter | Correlation | RMSE | Bias | 90% coverage |
 |---|---:|---:|---:|---:|
 | beta | 0.979 | 0.0184 | +0.0011 | 86.3% |
 | alpha | 0.869 | 0.0210 | +0.0008 | 86.3% |
 | R0 | 0.973 | 0.1382 | -0.0053 | 85.9% |
 
-β/α 联合 90% 区域覆盖率：85.7%。
+β/α joint 90% region, coverage: 85.7%.
 
-## 不能过度解释的地方
+## What should not be overinterpreted
 
-- 近似后验不等于精确后验。相关性提高但覆盖率不足时，不能称为彻底解决。
-- 本轮固定已知 ρ、k，不能直接推广到原三参数 Colab、未知报告倍数或真实疫情。
-- 数值网格没有神经残差，只是纯 SIR 的参考，不是 Hybrid 的完整后验。
-- 第一阶段比较同时涉及编码器结构、输入和初始化；不能把全部改善归因于其中一项。
-- 第一阶段另一个随机初始化的 Hybrid 已记录在 `results_elbo/final/`；第二阶段最终候选尚未做多训练种子重复。
-- 本轮没有干预/模型误设测试，不能宣称神经网络已经能稳健处理真实数据中的偏离。
+- An approximate posterior is not the exact posterior. A higher correlation with insufficient coverage is not a complete solution.
+- With known fixed ρ and k, this round does not carry over directly to the original three-parameter Colab, an unknown reporting factor, or real epidemics.
+- The numerical grid has no neural residual; it is a reference for the pure SIR only, not the complete posterior of the hybrid.
+- The comparison of the first stage changes the encoder, the inputs, and the initialization at once; the improvement cannot be attributed to one of them.
+- Another randomly initialized hybrid of the first stage is recorded in `results_elbo/final/`; the final candidate of the second stage has not been repeated with several training seeds.
+- This round has no tests with interventions/misspecification, so it cannot be claimed that the neural network handles deviations in real data robustly.
 
-## 数值参考稳定性
+## Stability of the numerical reference
 
-- 501×501、范围 ±5.0，最大边界质量 8.46e-05。
-- 751×751、范围 ±6.0，最大边界质量 4.02e-08，相对前一网格最大均值变化 0.000337。
+- 501×501, range ±5.0, largest boundary mass 8.46e-05.
+- 751×751, range ±6.0, largest boundary mass 4.02e-08, largest change of a mean relative to the previous grid 0.000337.
 
-## 文件与复现
+## Files and reproduction
 
-- `train_elbo_only.py`：第一阶段普通 ELBO 训练。
-- `train_curved_elbo.py`：第二阶段后验形状/同预算训练对照。
-- `infer_elbo_only.py`：统一的一次编码器推断入口。
-- `evaluate_elbo_confirm.py`：仅按验证结果选择，再运行新保留集。
-- `tests/check_elbo_only.py`、`tests/check_curved_elbo.py`：公式与推断行为测试。
-- `results_elbo/confirmation/selection.json`：测试前的选择记录。
-- `results_elbo/confirmation/evaluation.json`：完整指标。
+- `train_elbo_only.py`: training of the first stage with the ordinary ELBO.
+- `train_curved_elbo.py`: comparison of posterior shapes/training with the same budget in the second stage.
+- `infer_elbo_only.py`: single entry point for inference with one pass of the encoder.
+- `evaluate_elbo_confirm.py`: chooses by the validation results only, then runs the new held-out set.
+- `tests/check_elbo_only.py`, `tests/check_curved_elbo.py`: tests of the formulas and of the inference.
+- `results_elbo/confirmation/selection.json`: record of the choice made before the test.
+- `results_elbo/confirmation/evaluation.json`: all metrics.
 
 ```bash
 /opt/anaconda3/envs/epidemic/bin/python train_curved_elbo.py
@@ -87,7 +87,7 @@
 /opt/anaconda3/envs/epidemic/bin/python summarize_elbo_confirm.py
 ```
 
-先完成第一阶段训练，才能运行上述继续训练命令。修改后若再根据此最终保留集调整方法，需换新测试集。
-原 Colab 基准保留；后验教师与逐曲线优化的探索不用于本轮成绩。本轮尚未推送 GitHub。
+The first training stage has to be finished before the commands for continued training above can run. If the method is adjusted again because of this final held-out set, a new test set is needed.
+The original Colab baseline is kept; the attempts with a posterior teacher and curve-by-curve optimization are not part of these results. This round had not been pushed to GitHub at the time.
 
 ![Final alpha comparison](alpha_confirmation.png)

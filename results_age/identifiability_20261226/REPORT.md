@@ -1,63 +1,63 @@
-# 家庭加年龄：哪些参数能估出来
+# Households and age: which parameters can be estimated
 
-2026-12-26。方案在 `../PROTOCOL.md`（正式运行前写好），数字在 `results.json`、`fisher.npz`、`results_without_age.json` 和 `size_effect.json`。全部是模拟数据。
+2026-12-26. The protocol is in `../PROTOCOL.md` (written before the main runs), the numbers are in `results.json`, `fisher.npz`, `results_without_age.json`, and `size_effect.json`. All data are simulated.
 
-模型在家庭模型上加了孩子（0–17 岁）和大人两个年龄组，多了两个未知数：**q**（孩子相对大人有多容易在社区里被传染）和 **ε**（社区接触里留给同龄人的比例）。
+The model adds two age groups to the household model, children (0–17 years) and adults, and has two more unknowns: **q** (how easily children are infected in the community relative to adults) and **ε** (the share of community contacts reserved for the same age group).
 
-## 结论
+## Conclusion
 
-1. **知道病例是孩子还是大人，就能估出 q。** 不知道年龄时 q 的不确定性还剩 76%，知道以后剩 27%。
-2. **ε 基本估不出来。** 只有分年龄的病例数时剩 88%，再加家庭检测也还剩 80%。它对病例年龄的影响太小，只能靠接触调查。
-3. **年龄代替不了家庭检测。** 没有检测时，SAR 和 ψ 还剩 92% 和 95%。加了核酸和血检，α 剩 40%，SAR 剩 52%，ψ 剩 63%。
-4. **不管年龄会出错，主要错在 ψ。** 数据里有年龄差别，却用不分年龄的家庭模型去估，ψ 的 90% 区间只盖住 66%，βc(t) 只盖住 76%。α 和 SAR 不受影响。
-5. **用方程代替随机模拟没有看得出的影响。** 换成 10 万人逐人随机模拟的数据，剩下的不确定性最多差 0.01。
+1. **Knowing whether a case is a child or an adult is enough to estimate q.** Without the ages, 76% of the uncertainty about q remains; with them, 27%.
+2. **ε can hardly be estimated.** With case counts by age alone 88% remains, and with the household tests still 80%. Its effect on the ages of the cases is too small, so it has to come from contact surveys.
+3. **Ages do not replace household tests.** Without tests, 92% remains for SAR and 95% for ψ. With PCR and blood tests, 40% remains for α, 52% for SAR, 63% for ψ.
+4. **Ignoring age leads to errors, mainly in ψ.** When the data differ by age but the household model without age is used, the 90% intervals cover only 66% for ψ and 76% for βc(t). α and SAR are not affected.
+5. **Using equations instead of a stochastic simulation has no visible effect.** With data from a stochastic simulation of 100,000 individuals, the remaining uncertainty differs by at most 0.01.
 
-## 剩下的不确定性（后验标准差 ÷ 先验标准差，1 表示没学到东西）
+## Remaining uncertainty (posterior standard deviation ÷ prior standard deviation; 1 means that nothing was learned)
 
-| 数据 | 怎么算的 | α | SAR | ψ | ε | q | βc(t) |
+| Data | Computed with | α | SAR | ψ | ε | q | βc(t) |
 |---|---|---:|---:|---:|---:|---:|---:|
-| 只有病例总数 | 快速近似 | 0.73 | 0.95 | 0.98 | 0.98 | 0.76 | 0.64 |
-| 分年龄的病例数（G） | HMC | 0.74 | 0.92 | 0.95 | 0.88 | 0.27 | 0.59 |
-| 病例总数 + 核酸和血检 | 快速近似 | 0.35 | 0.53 | 0.64 | 0.89 | 0.20 | 0.43 |
-| 分年龄的病例数 + 核酸和血检（GD） | HMC | 0.40 | 0.52 | 0.63 | 0.80 | 0.19 | 0.43 |
+| Total case counts only | fast approximation | 0.73 | 0.95 | 0.98 | 0.98 | 0.76 | 0.64 |
+| Case counts by age (G) | HMC | 0.74 | 0.92 | 0.95 | 0.88 | 0.27 | 0.59 |
+| Total case counts + PCR and blood tests | fast approximation | 0.35 | 0.53 | 0.64 | 0.89 | 0.20 | 0.43 |
+| Case counts by age + PCR and blood tests (GD) | HMC | 0.40 | 0.52 | 0.63 | 0.80 | 0.19 | 0.43 |
 
-- HMC 是 32 例疫情，快速近似（Fisher 信息）是 256 例。在同样的 32 例上，两种算法最多差 0.03。
-- GD 的数字比家庭模型报告里的 D 大一点（α 0.40 对 0.31），是因为 32 例疫情不同。在同样的疫情上，不分年龄的家庭模型剩下的不确定性和 GD 一样。
+- HMC uses 32 outbreaks, the fast approximation (Fisher information) 256. On the same 32 outbreaks the two differ by at most 0.03.
+- GD has slightly larger numbers than D in the report on the household model (α 0.40 against 0.31) because the 32 outbreaks are different. On the same outbreaks, the household model without age leaves the same uncertainty as GD.
 
-## 为什么病例的年龄能说明 q，不能说明 ε
+## Why the ages of the cases tell us about q but not about ε
 
-图（PDF）：[孩子在新感染里的比例](figures/children_share.pdf)
+Figure (PDF): [share of children among new infections](figures/children_share.pdf)
 
-三条线的每日总感染数完全相同（差别小于峰值的 10⁻¹²）。q 从 0.5 变到 2，孩子占全部感染的比例从 20% 变到 47%。ε 从 0.30 变到 0.80，只从 31% 变到 34%。
+The three lines have the same total infections on every day (difference below 10⁻¹² of the peak). When q goes from 0.5 to 2, the share of children among all infections goes from 20% to 47%. When ε goes from 0.30 to 0.80, it only goes from 31% to 34%.
 
-## 孩子和大人的报告率不同怎么办
+## What if children and adults have different reporting rates
 
-如果两者的报告率之比也不知道（95% 范围 0.56–1.8），q 剩下的不确定性从 24% 变成 29%（G），或从 14% 变成 16%（GD）。变差不多，因为两种影响随时间的样子不同：报告率不同，会让孩子的比例从头到尾都偏高或偏低；q 不同，影响会随着容易感染的孩子变少而减弱。前提是报告率之比不随时间变。
+If the ratio of the two reporting rates is unknown as well (95% range 0.56–1.8), the remaining uncertainty about q goes from 24% to 29% (G) or from 14% to 16% (GD). The loss is small because the two effects look different over time: a different reporting rate shifts the share of children up or down from beginning to end, while the effect of q fades as susceptible children become fewer. This holds only if the ratio of the reporting rates does not change over time.
 
-## 不管年龄会怎样
+## What happens if age is ignored
 
-同样的 32 例 GD 数据，去掉年龄，用原来的家庭模型分析：
+The same 32 GD data sets without the ages, analyzed with the original household model:
 
 | | α | SAR | ψ | βc(t) |
 |---|---:|---:|---:|---:|
-| 90% 区间覆盖率，用年龄 | 88% | 88% | 91% | 89% |
-| 90% 区间覆盖率，不管年龄 | 88% | 88% | **66%** | **76%** |
-| RMSE ÷ 先验标准差，用年龄 | 0.45 | 0.49 | 0.66 | 0.44 |
-| RMSE ÷ 先验标准差，不管年龄 | 0.41 | 0.49 | **1.05** | 0.52 |
+| 90% interval coverage, with age | 88% | 88% | 91% | 89% |
+| 90% interval coverage, age ignored | 88% | 88% | **66%** | **76%** |
+| RMSE ÷ prior standard deviation, with age | 0.45 | 0.49 | 0.66 | 0.44 |
+| RMSE ÷ prior standard deviation, age ignored | 0.41 | 0.49 | **1.05** | 0.52 |
 
-原因：73% 的孩子住在四口以上的家庭，大人只有 29%。孩子更容易被传染时，看起来就像“家庭越大传染越强”，ψ 被低估；孩子更不容易被传染时正好相反。ψ 的误差和 log q 的相关系数是 −0.69，用了年龄以后是 −0.05。随机模拟的数据上结果一样（ψ 覆盖 59%，相关 −0.63）。
+Reason: 73% of the children live in households of four or more, but only 29% of the adults. When children are infected more easily, it looks as if larger households transmit more, and ψ is underestimated; when children are infected less easily, the opposite happens. The correlation between the error of ψ and log q is −0.69, and −0.05 once age is used. The data from the stochastic simulation give the same picture (coverage of ψ 59%, correlation −0.63).
 
-## 核对
+## Checks
 
-- 128 次 HMC 第一遍全部合格：R-hat 最大 1.008，ESS 最少 3,021，没有 divergence。
-- HMC 用另一种不需要梯度的抽样方法核对，两种数据各一例，均值和标准差都一致（`check_hmc.txt`）。
-- 90% 区间盖住真值的比例，五个常数平均 86%（方程生成的数据）和 91%（随机模拟的数据）。每格只有 32 例，误差约 ±10 个百分点。
-- 模型、似然和梯度的检查在 `tests/check_age.py`：年龄相同时和家庭模型一致（10⁻¹⁴），和记录了更多状态的完整模型一致，和另写的 Python 程序一致。
-- 不分年龄的那组 HMC 有 7 例第一遍不合格，按方案加长重跑后合格（记录在 `results_without_age.json` 的 `repeated`）。
+- 128 HMC runs all passed the first time: largest R-hat 1.008, smallest ESS 3,021, no divergences.
+- HMC was checked against another sampling method that needs no gradients, on one outbreak for each kind of data; means and standard deviations agree (`check_hmc.txt`).
+- 90% intervals cover the truth in 86% (data from the equations) and 91% (data from the stochastic simulation) of the cases, averaged over the five constants. Each cell has only 32 outbreaks, so the error is about ±10 percentage points.
+- The model, the likelihood, and the gradients are checked in `tests/check_age.py`: equal to the household model when the ages do not matter (10⁻¹⁴), equal to the complete model that tracks more states, and equal to a separately written Python program.
+- In the HMC group without age, 7 runs failed the first time and passed after the longer repetition laid down in the protocol (recorded under `repeated` in `results_without_age.json`).
 
-## 限制
+## Limitations
 
-- 检测假设完全准确，核酸阳性等于有传染性。
-- 只有两个年龄组。家庭内的传染和恢复不分年龄，q 只作用于社区传播。
-- 孩子和大人的接触数之比固定为 1.2。家庭里孩子和大人的组合来自 POLYMOD 的英国受访者（2005–2006 年），人数比例沿用家庭模型的示意值。
-- q 和 ε 的先验是本研究设定的，见 `../PROTOCOL.md`。
+- The tests are assumed to be perfect, and PCR positive means infectious.
+- There are only two age groups. Infection within households and recovery do not depend on age; q acts on transmission in the community only.
+- The ratio of contacts of children to adults is fixed at 1.2. The mix of children and adults in households comes from the UK participants of POLYMOD (2005–2006); the shares of household sizes are the illustrative values of the household model.
+- q and ε have priors set in this study, see `../PROTOCOL.md`.

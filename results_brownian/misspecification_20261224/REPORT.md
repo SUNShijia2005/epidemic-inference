@@ -1,79 +1,79 @@
-# 模型设错时，结果还能不能信
+# Can the results be trusted when the model is wrong
 
-2026-12-24。方案和三档标准在运行前写好（`protocol.json`）。每种情形 512 例，种子 1630001，每次只改一个假设，模型权重固定。主模型为种子 913。
+2026-12-24. The protocol and the three categories of results were written before the runs (`protocol.json`). 512 outbreaks per case, seed 1630001, one assumption changed at a time, model weights fixed. The main model is seed 913.
 
-## 结论
+## Conclusion
 
-1. **最怕总规模设错。** 报告率或人口差一倍，α 的 90% 区间只有约一半能盖住真值，R(t) 只有 33%–47%。报告率或人口偏低时，α 的估计值与真值几乎不相关。人口减半和报告率减半的效果几乎一样，因为病例总数主要由两者的乘积决定。
-2. **有些错误从病例数里看不出来，这是最需要警惕的。** 有 2 天潜伏期时，R(t) 的 90% 区间只盖住 60%，但检验只对 5% 的疫情报警，而模型正确时的误报率就有 7%。平均延迟 7 天也一样（覆盖 76%，报警 4%）。原因和 α 难估相同：已经推出，任何为正的新增曲线（只要累计感染不超过 S₀）都能由某条 β(t) 精确产生，所以带潜伏期或延迟的曲线，SIR 也能拟合得很好，错误全被 β(t) 吸收了。
-3. **有些错误基本无害：** 平均延迟 3 天、噪声更小、周末少报、随机 SIR。
-4. **β 突变时区间偏窄。** 突降或突升时 β 和 R 的覆盖率约 70%，因为先验假设 β 每天只小幅变化。
-5. **主要是模型的错，不是 VAE 的错。** 精确推断（HMC）用同样的错误假设，也得到同样偏的结果。例外是报告率 20%：这时 VAE 与 HMC 也差得较多（α 差 1.2 个后验标准差），五个种子之间的覆盖率也从 53% 到 76% 不等，说明数据超出了训练范围。
+1. **A wrong overall scale is the worst error.** If the reporting rate or the population is off by a factor of two, only about half of the 90% intervals of α cover the truth, and only 33%–47% for R(t). When the reporting rate or the population is too low, the estimates of α are almost uncorrelated with the truth. Halving the population has almost the same effect as halving the reporting rate, because the total case count depends mainly on their product.
+2. **Some errors cannot be seen in the case counts, and these need the most care.** With a latent period of 2 days, the 90% intervals of R(t) cover only 60%, but the check raises an alarm for only 5% of the outbreaks, while the false alarm rate under the correct model is already 7%. A mean delay of 7 days behaves the same way (coverage 76%, alarms 4%). The reason is the same as for α being hard to estimate: as derived before, any positive curve of new infections (as long as the cumulative infections stay below S₀) can be produced exactly by some β(t), so the SIR model fits curves with a latent period or a delay well too, and β(t) absorbs the whole error.
+3. **Some errors do almost no harm:** a mean delay of 3 days, less noise, fewer reports on weekends, a stochastic SIR.
+4. **Jumps of β make the intervals too narrow.** After a sudden fall or rise, the coverage for β and R is about 70%, because the prior assumes that β changes only a little each day.
+5. **The fault lies mainly with the model, not with the VAE.** Exact inference (HMC) with the same wrong assumptions gives the same biased results. The exception is a reporting rate of 20%: here the VAE also differs more from HMC (α by 1.2 posterior standard deviations), and the coverage ranges from 53% to 76% over the five seeds, which shows that the data lie outside the training range.
 
-## 主表（主模型）
+## Main table (main model)
 
-| 真实情况 | α 偏差 | α RMSE 倍数 | α 覆盖 | β RMSE 倍数 | β 覆盖 | R 覆盖 | 被检验报警 | 结论 |
+| True situation | α bias | α RMSE ratio | α coverage | β RMSE ratio | β coverage | R coverage | Alarm raised | Verdict |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
-| 模型正确 | -0.001 | 1.00 | 88% | 1.00 | 89% | 89% | 7% | 可用 |
-| 报告率其实是 5% | +0.054 | 2.33 | 47% | 1.54 | 62% | 33% | 25% | 不可信 |
-| 报告率其实是 20% | -0.040 | 1.71 | 53% | 1.89 | 63% | 40% | 74% | 不可信 |
-| 报告延迟平均 3 天 | -0.001 | 0.99 | 88% | 1.01 | 86% | 86% | 6% | 可用 |
-| 报告延迟平均 7 天 | -0.004 | 1.02 | 87% | 1.14 | 77% | 76% | 4% | 受影响 |
-| 噪声更大（κ=3） | +0.001 | 1.05 | 86% | 1.02 | 87% | 83% | 72% | 受影响 |
-| 噪声更小（κ=30） | -0.002 | 0.99 | 88% | 0.98 | 90% | 91% | 27% | 可用 |
-| 初始感染 5 人 | +0.004 | 1.05 | 86% | 0.99 | 83% | 80% | 7% | 受影响 |
-| 初始感染 100 人 | -0.004 | 1.03 | 87% | 1.10 | 80% | 81% | 34% | 受影响 |
-| 人口其实是 5 万 | +0.055 | 2.37 | 47% | 1.53 | 60% | 35% | 24% | 不可信 |
-| 人口其实是 20 万 | -0.036 | 1.64 | 57% | 1.94 | 62% | 47% | 71% | 不可信 |
-| 周末少报 | -0.001 | 1.00 | 88% | 1.00 | 89% | 89% | 72% | 可用 |
-| 有 2 天潜伏期 | -0.003 | 1.08 | 84% | 1.09 | 67% | 60% | 5% | 不可信 |
-| 随机 SIR | +0.000 | 1.02 | 88% | 1.02 | 87% | 86% | 7% | 可用 |
-| β 突然下降 | +0.019 | 1.24 | 79% | 1.16 | 71% | 71% | 10% | 不可信 |
-| β 突然上升 | -0.004 | 1.10 | 84% | 2.81 | 71% | 70% | 15% | 不可信 |
+| Model correct | -0.001 | 1.00 | 88% | 1.00 | 89% | 89% | 7% | usable |
+| Reporting rate is really 5% | +0.054 | 2.33 | 47% | 1.54 | 62% | 33% | 25% | not reliable |
+| Reporting rate is really 20% | -0.040 | 1.71 | 53% | 1.89 | 63% | 40% | 74% | not reliable |
+| Mean reporting delay 3 days | -0.001 | 0.99 | 88% | 1.01 | 86% | 86% | 6% | usable |
+| Mean reporting delay 7 days | -0.004 | 1.02 | 87% | 1.14 | 77% | 76% | 4% | affected |
+| More noise (κ=3) | +0.001 | 1.05 | 86% | 1.02 | 87% | 83% | 72% | affected |
+| Less noise (κ=30) | -0.002 | 0.99 | 88% | 0.98 | 90% | 91% | 27% | usable |
+| 5 initial infections | +0.004 | 1.05 | 86% | 0.99 | 83% | 80% | 7% | affected |
+| 100 initial infections | -0.004 | 1.03 | 87% | 1.10 | 80% | 81% | 34% | affected |
+| Population is really 50,000 | +0.055 | 2.37 | 47% | 1.53 | 60% | 35% | 24% | not reliable |
+| Population is really 200,000 | -0.036 | 1.64 | 57% | 1.94 | 62% | 47% | 71% | not reliable |
+| Fewer reports on weekends | -0.001 | 1.00 | 88% | 1.00 | 89% | 89% | 72% | usable |
+| Latent period of 2 days | -0.003 | 1.08 | 84% | 1.09 | 67% | 60% | 5% | not reliable |
+| Stochastic SIR | +0.000 | 1.02 | 88% | 1.02 | 87% | 86% | 7% | usable |
+| β falls suddenly | +0.019 | 1.24 | 79% | 1.16 | 71% | 71% | 10% | not reliable |
+| β rises suddenly | -0.004 | 1.10 | 84% | 2.81 | 71% | 70% | 15% | not reliable |
 
-倍数相对于“模型正确”。三档标准（事先定好）：α、β、R 的 90% 覆盖率都不低于 85% 为“可用”；任何一个低于 75% 为“不可信”；其余为“受影响”。图：`coverage_when_wrong.pdf`，浅色横线是五个种子的范围。
+Ratios are relative to the correct model. Three categories, set in advance: "usable" if the 90% coverage for α, β, and R is at least 85% for each; "not reliable" if any of them is below 75%; "affected" otherwise. Figure: `coverage_when_wrong.pdf`; the light horizontal lines show the range over the five seeds.
 
-## 错在模型还是错在 VAE
+## Is the model at fault or the VAE
 
-8 种情形各取前 24 例，HMC 全部收敛（最大 Rhat 1.0071）。单位是 HMC 后验标准差，正常情况下“HMC 离真值”约为 1。
+8 cases with the first 24 outbreaks each; HMC converged for all (largest Rhat 1.0071). The unit is the HMC posterior standard deviation; normally the distance of HMC from the truth is about 1.
 
-| 真实情况 | α：VAE 离 HMC | α：HMC 离真值 | β：VAE 离 HMC | β：HMC 离真值 | β：HMC 覆盖 |
+| True situation | α: VAE from HMC | α: HMC from truth | β: VAE from HMC | β: HMC from truth | β: HMC coverage |
 |---|---:|---:|---:|---:|---:|
-| 模型正确 | 0.32 | 0.95 | 0.28 | 1.00 | 91% |
-| 报告率其实是 20% | 1.22 | 3.50 | 0.98 | 1.96 | 61% |
-| 报告延迟平均 7 天 | 0.30 | 1.09 | 0.24 | 1.56 | 78% |
-| 噪声更大（κ=3） | 0.35 | 1.18 | 0.34 | 1.12 | 88% |
-| 初始感染 100 人 | 0.58 | 0.78 | 0.40 | 1.51 | 81% |
-| 周末少报 | 0.34 | 0.97 | 0.26 | 1.00 | 92% |
-| 有 2 天潜伏期 | 0.39 | 0.99 | 0.29 | 2.33 | 64% |
-| β 突然下降 | 0.44 | 1.09 | 0.36 | 1.20 | 71% |
+| Model correct | 0.32 | 0.95 | 0.28 | 1.00 | 91% |
+| Reporting rate is really 20% | 1.22 | 3.50 | 0.98 | 1.96 | 61% |
+| Mean reporting delay 7 days | 0.30 | 1.09 | 0.24 | 1.56 | 78% |
+| More noise (κ=3) | 0.35 | 1.18 | 0.34 | 1.12 | 88% |
+| 100 initial infections | 0.58 | 0.78 | 0.40 | 1.51 | 81% |
+| Fewer reports on weekends | 0.34 | 0.97 | 0.26 | 1.00 | 92% |
+| Latent period of 2 days | 0.39 | 0.99 | 0.29 | 2.33 | 64% |
+| β falls suddenly | 0.44 | 1.09 | 0.36 | 1.20 | 71% |
 
-每种只有 24 例，这张表只能看大致方向。
+With only 24 outbreaks per case, this table shows the general direction only.
 
-## 能不能只靠病例数发现问题
+## Can the problem be found from the case counts alone
 
-用后验预测检验，看三个量：离散程度、相邻两天残差的相关、星期规律。
-- 能较好发现（71%–74% 报警）：报告率 20%、人口 20 万、噪声更大、周末少报。
-- 发现不了（4%–15% 报警）：延迟、潜伏期、随机性、β 突变、初始感染偏少。
-- 注意“报警”不等于“有害”：周末少报常被报警，但对估计几乎没影响。
+Posterior predictive checks look at three quantities: the dispersion, the correlation of the residuals of neighboring days, and the weekday pattern.
+- Found fairly well (alarms for 71%–74%): reporting rate 20%, population 200,000, more noise, fewer reports on weekends.
+- Not found (alarms for 4%–15%): delay, latent period, stochasticity, jumps of β, too few initial infections.
+- An alarm does not mean harm: fewer reports on weekends often raise an alarm but hardly affect the estimates.
 
-## 对用真实数据的意义
+## What this means for real data
 
-- 报告率和人口必须有外部依据，不能随便假设。
-- 有明显潜伏期的疾病应改用 SEIR，不能靠拟合好坏来判断模型对不对。
-- 拟合得好不能证明 α 或 R(t) 是对的。
+- The reporting rate and the population need outside evidence and cannot simply be assumed.
+- Diseases with a clear latent period need an SEIR model; a good fit does not show that the model is right.
+- A good fit does not prove that α or R(t) is right.
 
-## 局限
+## Limitations
 
-- 只测了每次错一个假设，没测同时错几个。
-- 错误的幅度是我选的，结论只对这些幅度成立。
-- 延迟情形下，真值按感染日期计，所以误差里包含了时间错位。
+- Only one wrong assumption at a time was tested, not several together.
+- The sizes of the errors were my choice; the conclusions hold only for these sizes.
+- With a delay, the truth refers to the date of infection, so the error includes the shift in time.
 
-## 复现
+## Reproduce
 
 ```
 python src/evaluate_misspecification.py protocol
-# 运行 src/joint_hmc_rk4.cpp：1000 1500 1630101 0.25
+# Run src/joint_hmc_rk4.cpp: 1000 1500 1630101 0.25
 python src/evaluate_misspecification.py evaluate
 python src/plot_misspecification.py
 ```

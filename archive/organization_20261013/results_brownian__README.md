@@ -68,19 +68,19 @@ For the old known-alpha control, explicitly use `--checkpoint results_brownian/t
 
 ---
 
-# 不依赖温度的 Brownian log β 实验
+# Brownian log β experiment without temperature
 
-第一步只估计 β 的120天轨迹。固定 α=0.2、ρ=0.1、负二项离散度 k=10、人口100000、初始感染20；log β 的每日随机增量标准差固定为0.05。初值 log β₀ ~ N(log(0.35), 0.25²)。没有温度输入。
+The first step estimates only the 120-day path of β. Fixed: α=0.2, ρ=0.1, negative binomial dispersion k=10, population 100000, 20 initial infections; the standard deviation of the daily random increments of log β is fixed at 0.05. Initial value log β₀ ~ N(log(0.35), 0.25²). No temperature input.
 
-生成器与 SIR 解码器使用相同机制；每天 β 分段恒定，每天两个 Euler 子步。此处是 Brownian log β 的日网格模型，不是假定 β 自身服从可取负值的布朗运动。
+The simulator and the SIR decoder use the same mechanism; β is constant within each day, with two Euler substeps per day. This is a daily-grid model of Brownian log β; it does not assume that β itself follows a Brownian motion, which could be negative.
 
-令 w₀ 和后续119个标准化增量的先验相互独立 N(0,1)。编码器读取完整病例序列，产生 q(w|y)=N(μ,diag(s²)+UUᵀ)，U 有8列。累加增量后得到 β 轨迹，保留时间相关性。训练目标为病例期望对数似然减去精确 Gaussian KL；不使用轨迹标签、监督参数损失或 KL warmup。后验族仍有限制，覆盖率必须实际检验。
+w₀ and the following 119 standardized increments have independent N(0,1) priors. The encoder reads the complete case series and returns q(w|y)=N(μ,diag(s²)+UUᵀ), where U has 8 columns. Summing the increments gives the path of β and keeps the correlation over time. The training objective is the expected log-likelihood of the cases minus the exact Gaussian KL; no path labels, no supervised parameter loss, and no KL warmup are used. The posterior family is still limited, so the coverage must be tested.
 
-这是完整序列的回顾性 smoothing，尚不是实时 filtering。当前实验不包含粒子方法对照。
+This is retrospective smoothing of the complete series, not real-time filtering. The current experiment has no comparison with particle methods.
 
-## 使用
+## Usage
 
-在项目根目录、已有 PyTorch 的 epidemic 环境运行：
+Run in the project root, in the epidemic environment with PyTorch:
 
 ```bash
 python run.py experiment-brownian
@@ -88,27 +88,27 @@ python run.py predict-brownian counts.npy --output results_brownian/prediction.n
 python tests/check_brownian_beta.py
 ```
 
-本机环境为 `/opt/anaconda3/envs/epidemic/bin/python`。输入病例形状为 `(120,)` 或 `(N,120)`；输出为 β 后验均值和逐日90%区间。不允许覆盖已有训练权重；新实验指定 `--out` 新目录。
+The environment on this computer is `/opt/anaconda3/envs/epidemic/bin/python`. The input cases have shape `(120,)` or `(N,120)`; the output is the posterior mean of β and daily 90% intervals. Existing trained weights cannot be overwritten; give new experiments a new folder with `--out`.
 
-默认试验：2048训练曲线，256验证曲线，512测试曲线，60 epochs。数据种子71001/71002/71003，模型种子73；只用验证集的普通 ELBO 选择权重，之后评价测试集。训练为固定数据集。复用同一测试种子不构成新独立评价。
+Default run: 2048 training curves, 256 validation curves, 512 test curves, 60 epochs. Data seeds 71001/71002/71003, model seed 73; the weights are chosen by the ordinary ELBO on the validation set only, and the test set is evaluated afterwards. Training uses a fixed data set. Using the same test seed again is not a new independent evaluation.
 
-结果：[首轮报告](pilot/REPORT.md)、[恢复图](pilot/beta_recovery.png)、[指标](pilot/metrics.json)。图展示固定的前6条测试曲线。
+Results: [first report](pilot/REPORT.md), [recovery figure](pilot/beta_recovery.png), [metrics](pilot/metrics.json). The figure always shows the first 6 test curves.
 
-后续需检查数值积分精度、多训练种子稳定性、不同波动强度、区间校准和与 particle smoother 的同条件比较，再考虑未知 α 或温度解释项。
+Still to check: accuracy of the numerical integration, stability over several training seeds, other fluctuation sizes, calibration of the intervals, and a comparison with a particle smoother under the same conditions. Unknown α or a temperature term come after that.
 
-## 第二轮：欠覆盖诊断
+## Second round: diagnosis of the low coverage
 
-`python run.py improve-brownian` 从首轮权重出发，对照原数据继续训练和每轮新模拟数据。两组预算和优化设置相同，验证集选模后再使用新测试集；不会覆盖首轮结果。结果见 [第二轮报告](continuation/REPORT.md)。
+`python run.py improve-brownian` starts from the weights of the first round and compares continued training on the original data with new simulated data in every epoch. Both arms have the same budget and optimizer settings; the model is chosen on the validation set before the new test set is used. First-round results are not overwritten. See the [second report](continuation/REPORT.md).
 
-`python run.py diagnose-brownian` 在第二轮选中模型上，使用另外32条诊断曲线，比较原后验族与完整协方差高斯的逐曲线优化。它用于定位限制，不是新的编码器预测方法。
+`python run.py diagnose-brownian` takes the model chosen in the second round and, on 32 further diagnostic curves, compares curve-by-curve optimization of the original posterior family with that of a full-covariance Gaussian. It serves to locate the limitation and is not a new way of predicting with the encoder.
 
-第二轮候选（验证集选择 fresh，不按测试集结果选择）：
+Candidate of the second round (the validation set chose fresh; the test results were not used to choose):
 
 ```bash
 python run.py predict-brownian counts.npy --checkpoint results_brownian/continuation/fresh/model.pt --output results_brownian/new_prediction.npz
 ```
 
-新测试集的90%覆盖率为74.17%，仍明显欠覆盖；该候选不替换默认首轮权重。
+The 90% coverage on the new test set is 74.17%, still clearly too low; this candidate does not replace the default first-round weights.
 
 ## Posterior structure and independent calibration
 

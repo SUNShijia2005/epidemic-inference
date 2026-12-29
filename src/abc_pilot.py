@@ -14,7 +14,7 @@ RUNS = {  # name: options. Order = order of running; seeds as run on 25 December
     'S_L20_h1.5': dict(kernel=0, L=20, h=1.5, burn=60000, iters=200000, seed=1640211), 'S_L5_h1.5': dict(kernel=0, L=5, h=1.5, burn=60000, iters=200000, seed=1640212), 'S_L1_h1.5': dict(kernel=0, L=1, h=1.5, burn=60000, iters=200000, seed=1640213),
     'F_h0.5_long': dict(kernel=1, h=.5, M=16, burn=10000, iters=100000, seed=1640221),
     'N_rw_h1.5': dict(kernel=0, proposal=0, h=1.5, burn=60000, iters=300000, seed=1640231), 'N_pcn_h1.5': dict(kernel=0, proposal=1, h=1.5, burn=60000, iters=300000, seed=1640232)}
-LABEL = {'N_rw_h1.5': '朴素：随机游走，h=1.5', 'N_pcn_h1.5': '朴素：pCN，h=1.5', 'S_h1.5': '标准，h=1.5', 'S_h1': '标准，h=1', 'S_h0.7': '标准，h=0.7', 'S_L20_h1.5': '标准，h=1.5，20 天合计', 'S_L5_h1.5': '标准，h=1.5，5 天合计', 'S_L1_h1.5': '标准，h=1.5，逐日比较', 'F_h1': '改进，h=1', 'F_h0.5': '改进，h=0.5，短', 'F_h0.5_long': '改进，h=0.5，长', 'F_h0.25': '改进，h=0.25'}
+LABEL = {'N_rw_h1.5': 'Naive: random walk, h=1.5', 'N_pcn_h1.5': 'Naive: pCN, h=1.5', 'S_h1.5': 'Standard, h=1.5', 'S_h1': 'Standard, h=1', 'S_h0.7': 'Standard, h=0.7', 'S_L20_h1.5': 'Standard, h=1.5, 20-day totals', 'S_L5_h1.5': 'Standard, h=1.5, 5-day totals', 'S_L1_h1.5': 'Standard, h=1.5, daily comparison', 'F_h1': 'Improved, h=1', 'F_h0.5': 'Improved, h=0.5, short', 'F_h0.5_long': 'Improved, h=0.5, long', 'F_h0.25': 'Improved, h=0.25'}
 
 
 def setup():
@@ -40,7 +40,7 @@ def table():
         r = [abc_case(RAW / 'pilot' / n, i, n[0] == 'S') for i in range(N)]; J = [x[1] for x in r]; g = lambda k: np.array([j[k] for j in J], float); w = np.minimum(g('min_bulk_ess'), g('min_tail_ess')); A = stack([x[0] for x in r]); res[n] = {'options': RUNS[n], 'passed': int(g('passed').sum()), 'passed_relaxed': int(((g('max_rhat') < 1.05) & (w >= 100)).sum()), 'max_rhat_median': float(np.median(g('max_rhat'))), 'max_rhat_worst': float(g('max_rhat').max()), 'worst_ess_median': float(np.median(w)), 'worst_ess_min': float(w.min()), 'alpha_ess_median': float(np.median(g('alpha_ess'))),
             'acceptance_median': float(np.median(g('acceptance'))), 'acceptance_min': float(g('acceptance').min()), 'million_simulations': float(np.median(g('simulations') + g('burn_simulations')) / 1e6), 'inside': bool(g('inside').all()), 'vs_daily': f(A, H), 'vs_totals': f(A, T)}
         if len(r[0]) == 3: res[n]['adjusted_vs_daily'] = f(stack([x[2] for x in r]), H); res[n]['adjusted_vs_totals'] = f(stack([x[2] for x in r]), T)
-    (D / 'results.json').write_text(json.dumps(res, indent=1)); out = ['| 设置 | 接受率（中位） | 通过收敛标准 | 放宽标准 | 最差 R̂ | α 后验 SD ÷ HMC | α 均值差（SD） |', '|---|---|---|---|---|---|---|']
+    (D / 'results.json').write_text(json.dumps(res, indent=1)); out = ['| Setting | Acceptance rate (median) | Passed | Passed, relaxed | Worst R̂ | α posterior SD ÷ HMC | α mean difference (SD) |', '|---|---|---|---|---|---|---|']
     for n, l in LABEL.items():
         if n in res: r = res[n]; out.append(f"| {l} | {100 * r['acceptance_median']:.2g}% | {r['passed']}/32 | {r['passed_relaxed']}/32 | {r['max_rhat_worst']:.2f} | {r['vs_daily']['alpha_sd_ratio']:.3f} | {r['vs_daily']['alpha_shift']:.2f} |")
     (D / 'table.md').write_text('\n'.join(out) + '\n'); print('\n'.join(out)); print(res['totals_vs_daily'])

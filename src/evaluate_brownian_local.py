@@ -64,20 +64,20 @@ def main():
     axes.flat[0].legend(fontsize=7);fig.tight_layout();fig.savefig(OUT/'comparison.png',dpi=160);plt.close(fig)
     np.savez_compressed(OUT/'predictions.npz',**{name+'_'+k:v for name,p in predictions.items() for k,v in p.items()})
     rows='\n'.join(f"|{name}|{r['mean_negative_elbo']:.3f}|{r['reference_posterior_mass']:.2%}|{r['center_rms_in_reference_sd']:.3f}|{r['median_log_sd_ratio']:.3f}|" for name,r in result.items())
-    (OUT/'REPORT.md').write_text(f'''# 同一后验形式下的逐病例ELBO优化
+    (OUT/'REPORT.md').write_text(f'''# ELBO optimization for each outbreak with the same posterior form
 
-固定已有20条病例，不读取真实β，不读取校准器。训练仅由病例负二项似然和Brownian标准正态增量先验构成；MCMC样本仅在所有优化结束后用于比较，既不是教师也不是选模标准。
+The 20 existing case series are fixed; neither the true β nor a calibrator is read. The objective consists only of the negative binomial likelihood of the cases and the standard normal prior of the Brownian increments. The MCMC draws are used for comparison only after all optimization is finished; they are neither a teacher nor a criterion for model choice.
 
-对照：原始编码器；仅优化后验均值；同时优化均值和秩24精度矩阵。分布始终为 N(mu,(I+UUᵀ)^(-1))，U有24列，未增加后验表达能力。每病例有独立参数、无共享训练参数。两组各1500步、每步32个对偶样本；均值使用初始后验尺度预条件，优化目标仍是普通ELBO。
+Compared: the original encoder; optimization of the posterior mean only; optimization of the mean and the rank-24 precision matrix together. The distribution is always N(mu,(I+UUᵀ)^(-1)) with 24 columns in U, so the posterior family is not more expressive. Each outbreak has its own parameters, with no shared training parameters. Both arms run 1500 steps with 32 antithetic draws per step; the mean is preconditioned with the initial posterior scale, and the objective is still the ordinary ELBO.
 
-每病例只按观测ELBO在0/500/1000/1500步中选取；使用独立Monte Carlo流评分。最终报告另用未参与选模的抽样流评价。似然值与自定义反向梯度都已与PyTorch原模型核对。20条MCMC参考均通过既定收敛检查。
+For each outbreak, the result is chosen among steps 0/500/1000/1500 by the ELBO of the observations only, scored with an independent Monte Carlo stream. The final report uses another stream of draws that took no part in the choice. The likelihood values and the custom backward gradient were both checked against the original PyTorch model. All 20 MCMC references pass the convergence checks set in advance.
 
-|方法|平均负ELBO↓|区间包含的参考后验概率|中心偏差/参考标准差(RMS)↓|log标准差比(中位数)|
+|Method|Mean negative ELBO↓|Reference posterior probability inside the interval|Center deviation/reference standard deviation (RMS)↓|Log ratio of standard deviations (median)|
 |---|---:|---:|---:|---:|
 {rows}
 
-这里的概率是区间包含多少MCMC参考后验样本，不是真实β的覆盖率；没有读取真实β。图固定展示前6例，黑色为MCMC、橙色为原始编码器、蓝色为联合局部优化。分时段、时间相关性和逐病例结果见comparison.json及per_case.json。
+The probability here is the share of MCMC reference draws inside the interval, not the coverage of the true β; the true β was not read. The figure always shows the first 6 outbreaks: black for MCMC, orange for the original encoder, blue for joint local optimization. For results by period, correlation over time, and each outbreak, see comparison.json and per_case.json.
 
-局部优化需要每条新病例额外迭代，不等于一次编码器推断已改进。本轮不证明全局最优或总体校准，也不构成独立新病例测试。若同一后验形式在局部优化后更接近参考，支持编码器摊销推断尚有差距；剩余差距仍可能来自优化误差、受限后验形式和Monte Carlo误差。\n''')
+Local optimization needs extra iterations for every new outbreak, so it does not mean that inference with one pass of the encoder has improved. This round proves neither a global optimum nor overall calibration, and it is not an independent test on new cases. If the same posterior form comes closer to the reference after local optimization, this supports a remaining gap in the amortized inference of the encoder; what is left may still come from optimization error, the restricted posterior form, and Monte Carlo error.\n''')
 
 if __name__=='__main__':main()

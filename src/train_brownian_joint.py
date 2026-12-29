@@ -74,22 +74,22 @@ def main():
     axes[0].plot(lim,lim,'k--');axes[0].set(xlabel='True alpha',ylabel='Posterior mean alpha',title='Unknown constant alpha: 2048 test epidemics')
     axes[1].plot(truth[0],color='black',label='True beta');axes[1].plot(p['beta_mean'][0],label='Joint VAE');axes[1].fill_between(np.arange(120),p['beta_lo90'][0],p['beta_hi90'][0],alpha=.2)
     axes[1].set(xlabel='Day',ylabel='Beta',title='First test curve (not selected)');axes[1].legend();fig.tight_layout();fig.savefig(OUT/'recovery.png',dpi=160);plt.close(fig)
-    (OUT/'REPORT.md').write_text(f'''# 未知alpha与Brownian beta(t)的联合VAE
+    (OUT/'REPORT.md').write_text(f'''# Unknown alpha and Brownian beta(t): joint VAE
 
-现在每条疫情的alpha未知，但在该疫情内保持常数。先验log(alpha)~N(log(0.2),0.2²)，沿用历史模型的alpha先验。beta(t)仍为Brownian log轨迹。rho=0.1、k=10、人口100000、初始感染20、beta波动幅度0.05仍已知。没有温度输入。
+The alpha of each outbreak is now unknown but constant within it. Prior log(alpha)~N(log(0.2),0.2²), the alpha prior of the earlier models. beta(t) is still a Brownian path on the log scale. rho=0.1, k=10, population 100000, 20 initial infections, and the fluctuation size 0.05 of beta are still known. There is no temperature input.
 
-编码器直接输出121维联合高斯近似后验（120个beta初值/增量坐标和1个alpha坐标），精度矩阵I+UUᵀ的alpha行可与beta行相关，非两个独立后验。时序编码器和新增alpha输出头共同训练，旧初始网络冻结。SIR解码器使用抽样得到的未知alpha，不再使用固定0.2。
+The encoder directly returns a 121-dimensional joint Gaussian approximation of the posterior (120 coordinates for the initial value/increments of beta and 1 for alpha). In the precision matrix I+UUᵀ the alpha row can be correlated with the beta rows, so these are not two independent posteriors. The time-series encoder and the new alpha output head are trained together; the old network for the initial value is frozen. The SIR decoder uses the drawn unknown alpha instead of the fixed 0.2.
 
-训练只用病例ELBO，不使用真实参数标签、MCMC教师或区间校准。新病例一次前向得到beta和alpha后验摘要及log尺度相关性。训练80轮，每轮2048条新模拟曲线；验证512条只按ELBO选第{ck['epoch']}轮，之后才生成2048条新测试曲线。
+Training uses only the ELBO of the cases: no labels of true parameters, no MCMC teacher, no interval calibration. For new cases, one forward pass gives posterior summaries of beta and alpha and their correlation on the log scale. Training took 80 epochs with 2048 newly simulated curves each; on 512 validation curves, epoch {ck['epoch']} was chosen by the ELBO alone, and only then were 2048 new test curves generated.
 
-- beta轨迹RMSE：{metrics['beta_rmse']:.5f}
-- beta逐日90%区间覆盖率：{metrics['beta_coverage90']:.2%}
-- alpha RMSE：{metrics['alpha_rmse']:.5f}
-- alpha相关性：{metrics['alpha_correlation']:.4f}
-- alpha90%区间覆盖率：{metrics['alpha_coverage90']:.2%}
-- 不看病例的alpha先验均值RMSE：{metrics['alpha_prior_mean_rmse']:.5f}
+- beta path RMSE: {metrics['beta_rmse']:.5f}
+- beta daily 90% interval coverage: {metrics['beta_coverage90']:.2%}
+- alpha RMSE: {metrics['alpha_rmse']:.5f}
+- alpha correlation: {metrics['alpha_correlation']:.4f}
+- alpha 90% interval coverage: {metrics['alpha_coverage90']:.2%}
+- RMSE of the alpha prior mean, without looking at the cases: {metrics['alpha_prior_mean_rmse']:.5f}
 
-固定alpha旧模型在相同未知alpha数据上的结果保存在metrics.json，只是错误固定alpha的对照；不能把此前已知alpha数据上的覆盖率与本轮直接比较。本轮仅单训练种子和同机制模拟，beta与alpha更容易混淆，不能保证可识别性或准确后验。
+The results of the old fixed-alpha model on the same data with unknown alpha are in metrics.json; they only show what happens when alpha is fixed wrongly. The earlier coverage on data with known alpha cannot be compared directly with this round. This round has a single training seed and simulations from the same mechanism; beta and alpha are easier to confuse, and neither identifiability nor an accurate posterior is guaranteed.
 ''')
 
 if __name__=='__main__':main()

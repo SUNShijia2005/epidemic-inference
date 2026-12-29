@@ -51,20 +51,20 @@ def main():
  for name in paths:
   for par in ['alpha','beta']:
    r=results[name][par];rows.append(f'|{name}|{par}|{r["rmse"]:.5f}|{r["coverage90"]:.2%}|{r["mean_interval_width"]:.5f}|{r["interval_score90"]:.5f}|')
- report='''# β(t) 与未知 α：编码器联合训练
+ report='''# β(t) and unknown α: joint training of the encoder
 
-本轮实际修改 VAE 训练。原模型的两层历史编码器一直冻结，且前向过程中显式断开梯度。本轮通过默认关闭的 joint_training 开关允许梯度通过这两层，再使用较小学习率联合训练。预测计算和后验族不变；旧 checkpoint 行为不变。
+This round changes the training of the VAE itself. The two earlier encoder layers of the original model had always been frozen, with the gradient cut explicitly in the forward pass. A switch joint_training, off by default, now lets gradients pass through these two layers, which are trained jointly with a smaller learning rate. The prediction and the posterior family are unchanged; old checkpoints behave as before.
 
-## 公平对照与信息隔离
+## Fair comparison and separation of information
 
-original 为冻结的现有模型；heads 为同一原模型继续训练但保持历史层冻结；joint 为允许历史编码器联合训练。两训练组都从同一权重出发、使用相同新病例及随机种子，每轮 1024 条，共 80 轮，32 个似然样本；生成模型、先验、普通 ELBO、区间分位数不变。输入仅 120 天观测病例，不提供真实 α/β、隐藏状态、无噪声病例均值、数值后验或真值校准。没有逐病例优化。
+original is the frozen existing model; heads trains the same model further with the earlier layers frozen; joint also trains the earlier encoder layers. Both training arms start from the same weights and use the same new cases and random seeds, 1024 series per epoch, 80 epochs, 32 likelihood draws; the generative model, the priors, the ordinary ELBO, and the interval quantiles are unchanged. The input is 120 days of observed cases only: no true α/β, hidden states, noise-free case means, numerical posteriors, or calibration with the truth. No outbreak is optimized separately.
 
-新训练种子 610000–610079；验证病例种子 620001。每组按验证 ELBO 选 checkpoint（包括 epoch 0），再使用 256 抽样验证 ELBO 在三组中选择，冻结哈希后才生成测试种子 630001 的 2048 条病例。真值仅用于本脚本评价和绘图。
+New training seeds 610000–610079; validation seed 620001. The checkpoint of each arm is chosen by the validation ELBO (including epoch 0), then one of the three by the validation ELBO with 256 draws; the 2048 case series with test seed 630001 were generated only after the hashes had been frozen. The true values are used only in this script, for evaluation and figures.
 
-## 新测试集
+## New test set
 
-|版本|参数|RMSE↓|90%区间覆盖|平均区间宽度|区间评分↓|
+|Version|Parameter|RMSE↓|90% interval coverage|Mean interval width|Interval score↓|
 |---|---|---:|---:|---:|---:|
-'''+ '\n'.join(rows)+f'\n\n验证负 ELBO：{scores}。验证选中 **{winner}**。\n\n覆盖率 bootstrap 按整条疫情重采样，β 为逐日边际覆盖，不是整条轨迹同时覆盖。配对 RMSE 变化置信区间及分时段覆盖见 metrics.json。只有一个训练种子，模拟机制与训练相同，不能据此声称真实疫情性能。图固定展示前 3 条测试 β 曲线。\n'
+'''+ '\n'.join(rows)+f'\n\nValidation negative ELBO: {scores}. Chosen on the validation set: **{winner}**.\n\nThe bootstrap of the coverage resamples whole outbreaks; for β it is marginal coverage by day, not simultaneous coverage of the whole path. For confidence intervals of the paired RMSE changes and the coverage by period, see metrics.json. There is only one training seed and the simulations use the same mechanism as the training, so no performance on real epidemics can be claimed. The figure always shows the first 3 test β curves.\n'
  (root/'REPORT.md').write_text(report)
 if __name__=='__main__':main()

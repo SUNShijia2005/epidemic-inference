@@ -79,19 +79,19 @@ def main():
         ax.set(title=f'Test curve {i+1}',xlabel='Day',ylabel='Beta')
     axes.flat[0].legend();fig.tight_layout();fig.savefig(OUT/'comparison.png',dpi=160);plt.close(fig)
     rows='\n'.join(f"|{name}|{m['rmse']:.5f}|{m['coverage90']:.2%}|{m['width90']:.5f}|" for name,m in metrics.items())
-    (OUT/'REPORT.md').write_text(f'''# Brownian β：继续训练与新数据对照
+    (OUT/'REPORT.md').write_text(f'''# Brownian β: continued training against new data
 
-固定所有物理参数、随机过程先验和后验结构，从同一首轮权重开始。两组都继续训练120轮，每轮2048曲线、每批8次抽样，优化设置一致。fixed 重用原训练数据；fresh 每轮使用新模拟病例。只使用病例 ELBO，无真值监督或事后区间放大。
+All physical parameters, the prior of the stochastic process, and the posterior structure are fixed, and both arms start from the same first-round weights. Both are trained for another 120 epochs with 2048 curves per epoch, 8 draws per batch, and the same optimizer settings. fixed uses the original training data again; fresh uses newly simulated cases in every epoch. Only the ELBO of the cases is used, without supervision by true values and without widening the intervals afterwards.
 
-两组验证分数（负ELBO，越小越好）：{selection}；原模型：{initial_score:.3f}。验证选择：{winner}。包含原始权重作为每组的候选，选择后才生成新测试集（种子81003，1024曲线）。模型种子仅一个，验证集仍沿用原始验证集。
+Validation scores of the two arms (negative ELBO, smaller is better): {selection}; original model: {initial_score:.3f}. Chosen on the validation set: {winner}. The original weights are a candidate in each arm, and the new test set (seed 81003, 1024 curves) was generated only after the choice. There is only one model seed, and the validation set is still the original one.
 
-|模型|β RMSE|逐日90%覆盖率|平均区间宽度|
+|Model|β RMSE|Daily 90% coverage|Mean interval width|
 |---|---:|---:|---:|
 {rows}
 
-所有数字为同一新测试集上的配对比较，不能直接与首轮不同测试集的数字相减。metrics.json 包含以整条曲线为单位的bootstrap覆盖率区间和每30天分段覆盖率。图为固定前6条曲线。
+All numbers are paired comparisons on the same new test set and cannot be subtracted directly from the first-round numbers on another test set. metrics.json contains bootstrap intervals of the coverage that resample whole curves, and the coverage for each block of 30 days. The figure shows the first 6 curves, fixed in advance.
 
-该对照检查更充分训练和训练数据多样性的影响；不单独证明某一种因素是欠覆盖的唯一原因。两组抽样数都从首轮4增加至8，不能把相对首轮的差异完全归因于训练轮数。仍未比较粒子平滑器或精确后验，未验证数值离散误差与模型误设。
+This comparison examines the effect of longer training and of more varied training data; it does not prove that one factor is the only cause of the low coverage. Both arms use 8 draws instead of the 4 of the first round, so the difference from the first round cannot be attributed to the number of epochs alone. Particle smoothers and exact posteriors have still not been compared, and numerical discretization error and model misspecification have not been tested.
 ''')
 
 if __name__=='__main__':main()

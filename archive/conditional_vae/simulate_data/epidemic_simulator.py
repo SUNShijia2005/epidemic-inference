@@ -1,57 +1,57 @@
 """
-年齡 + 家戶 雙層結構 Poisson tau-leap 隨機 SIR ＋ 觀測模型 ＋ 先驗 ＋ simulate(θ)→x
+Stochastic SIR model with two layers (age + households), Poisson tau-leaping + observation model + prior + simulate(θ)→x
 ================================================================================
-本檔把原本分散在三個檔（sir_age_hh / observation_model / simulate_interface）的
-內容合併成單一「模擬器」模組，對齊 proposal §1, §3.2, §3.3。它提供：
+This file merges the content of three earlier files (sir_age_hh / observation_model / simulate_interface)
+into one simulator module that follows proposal §1, §3.2, §3.3. It provides:
 
-  1. 人口建構        build_population
-  2. 雙層 tau-leap   simulate            （社區層 M/βc/q + 家戶層 βh/ψH）
-  3. 觀測模型        observation_model   （通報率 ρ、通報延遲、過度離散）
-  4. 先驗            sample_prior        （文獻錨定，抽完整 ϑ + 觀測 nuisance）
-  5. 乾淨接口        simulate_theta      （θ → x = {incidence, hh_finalsize}）
+  1. Population        build_population
+  2. Two-layer tau-leaping   simulate   (community layer M/βc/q + household layer βh/ψH)
+  3. Observation model   observation_model   (reporting rate ρ, reporting delay, overdispersion)
+  4. Prior               sample_prior        (anchored in the literature; draws all of ϑ + observation nuisance parameters)
+  5. Clean interface     simulate_theta      (θ → x = {incidence, hh_finalsize})
 
 ================================================================================
 
-  · ψH（家戶內接觸結構）—— 家戶內每個易感者的風險由
+  · ψH (contact structure within households): the risk of each susceptible household member is
         λ^hh = βh · i_k / (n_k - 1)**ψH
-    給出。ψH=1 → 純頻率依賴（frequency-dependent，舊版行為）；
-    ψH=0 → 純密度依賴（density-dependent）；中間連續插值。
-    ψH 由「家戶最終規模分布」識別：密度端會讓大家戶更容易整戶感染，
-    這正是 proposal 說「ψH is identified from the household final-size data」的機制，
-    且對應 House-Keeling [1] / Barlow [3] 對兩種家戶內混合機制的討論。
+    ψH=1 → purely frequency-dependent (behavior of the old version);
+    ψH=0 → purely density-dependent; continuous interpolation in between.
+    ψH is identified from the distribution of household final sizes: near density dependence, large households are more often fully infected.
+    This is the mechanism behind the statement "ψH is identified from the household final-size data" in the proposal,
+    and it matches the discussion of the two mixing mechanisms within households in House-Keeling [1] / Barlow [3].
 
-  · ψM（年齡接觸矩陣形狀）—— 由 1 維擴為 2 維，貼近 proposal「以一組
-    低維參數表示接觸矩陣的形狀、連同不確定性一起推斷」[7]：
+  · ψM (shape of the contact matrix by age): extended from 1 to 2 dimensions, closer to the proposal, which uses "a small set
+    of parameters for the shape of the contact matrix, inferred together with its uncertainty" [7]:
         ψM = (ψM_assort, ψM_inter)
-        ψM_assort : 同齡聚集強度（縮放對角線）
-        ψM_inter  : 代際/跨齡混合強度（縮放遠離對角線的元素）
-    矩陣仍保持對稱，並把最大特徵值歸一化為 1（scale 鎖死，見 proposal §3.2
-    對 βc 與 M 尺度共線的處理）。
+        ψM_assort : strength of clustering within the same age (scales the diagonal)
+        ψM_inter  : strength of mixing across generations/ages (scales the elements far from the diagonal)
+    The matrix stays symmetric and its largest eigenvalue is normalized to 1 (the scale is locked, see proposal §3.2
+    on the collinearity between βc and the scale of M).
 
-  · 通報延遲 —— 由固定常數改為「可被推斷的 nuisance」：延遲用 Gamma PMF
-    參數化，其平均 delay_mean 從先驗抽（proposal §3.2/§3.3 明列延遲為三個
-    需推斷後邊緣化的觀測 nuisance 之一）。
+  · Reporting delay: changed from a fixed constant to a nuisance parameter that can be inferred. The delay follows a Gamma PMF
+    whose mean delay_mean is drawn from the prior (proposal §3.2/§3.3 lists the delay as one of three
+    observation nuisance parameters that are inferred and then marginalized).
 
-  · R0 / SAR —— 仍記錄，但明確標記為「診斷/衍生量」，不是 VAE 回歸目標
-    （它們與 βc / βh 一一對應、完全共線；回歸目標請用 βc/βh，見
-     generate_training_data.py 的 THETA_TARGETS_* 定義）。
+  · R0 / SAR: still recorded, but clearly marked as diagnostic/derived quantities, not regression targets of the VAE
+    (they correspond one-to-one to βc / βh and are fully collinear; use βc/βh as regression targets, see
+     generate_training_data.py for the definitions of THETA_TARGETS_*).
 
-【數值來源】M: Wallinga06 [6]；q: Zhao26 [8]；α: Boelle11 [37]；
-  社區 R0∈[1.2,2.3]: Boelle11 [37]；家戶 SAR: MoSAIC [33] ~ Navarra [32]；
-  通報率 ρ~1%: Reed11 [39]。家戶大小分布（示意；最終用 UN [38]）。
+[Sources of the values] M: Wallinga06 [6]; q: Zhao26 [8]; α: Boelle11 [37];
+  community R0∈[1.2,2.3]: Boelle11 [37]; household SAR: MoSAIC [33] ~ Navarra [32];
+  reporting rate ρ~1%: Reed11 [39]. Household-size distribution (illustrative; the final version uses UN [38]).
 """
 
 import numpy as np
 
 
 # ============================================================================
-# 固定輸入：年齡分層、參考接觸矩陣、人口結構（proposal §3.2：人口是固定輸入）
+# Fixed inputs: age groups, reference contact matrix, population structure (proposal §3.2: the population is a fixed input)
 # ============================================================================
 
 AGE_LABELS = ["0-5", "6-12", "13-19", "20-39", "40-59", "60+"]
 A = len(AGE_LABELS)
 
-# a 年齡段的一個人，平均一天大概接觸多少個 b 年齡段的人（接觸強度；Wallinga [6]）
+# a contacts b: average number of people of age group b met per day by one person of age group a (contact intensity; Wallinga [6])
 M_WALLINGA = np.array([
     [169.14,  31.47,  17.76,  34.50,  15.83,  11.47],
     [ 31.47, 274.51,  32.31,  34.86,  20.61,  11.50],
@@ -61,26 +61,26 @@ M_WALLINGA = np.array([
     [ 11.47,  11.50,  14.96,  25.08,  32.99,  54.23],
 ])
 
-ALPHA = 1.0 / 3.0                                    # 平均感染期 3 天（示意基準）
-TARGET_COMMUNITY_R0 = 1.5                            # 社區 R0 基準（Boelle [37]）
+ALPHA = 1.0 / 3.0                                    # mean infectious period 3 days (illustrative baseline)
+TARGET_COMMUNITY_R0 = 1.5                            # baseline of the community R0 (Boelle [37])
 
-AGE_PROP = np.array([0.06, 0.08, 0.09, 0.30, 0.27, 0.20])   # 各年齡人口比例（示意）
+AGE_PROP = np.array([0.06, 0.08, 0.09, 0.30, 0.27, 0.20])   # population share by age (illustrative)
 
-# 家戶大小分布（示意；最終用 UN [38]）。size 1..6
+# Household-size distribution (illustrative; the final version uses UN [38]). size 1..6
 HH_SIZES_FIXED = [1, 2, 3, 4, 5, 6]
 HH_SIZE_PROB = np.array([0.28, 0.34, 0.16, 0.13, 0.06, 0.03])
 
-# x 形狀相關常數
-T_FIXED = 180                                        # incidence 固定天數
+# x constants related to the shape
+T_FIXED = 180                                        # number of days of incidence, fixed
 HH_VEC_LEN = sum(s + 1 for s in HH_SIZES_FIXED)      # = 27
 
 
 # ============================================================================
-# 1. 社區層：R0 ↔ βc 換算（用於由先驗 R0 反推 βc）
+# 1. Community layer: conversion R0 ↔ βc (used to get βc from the prior of R0)
 # ============================================================================
 
 def compute_community_R0(beta_c, q, alpha, M, N):
-    """社區層 next-generation 矩陣的主特徵值。"""
+    """Dominant eigenvalue of the next-generation matrix of the community layer."""
     Nf = N.astype(float)
     K = np.empty((A, A))
     for a in range(A):
@@ -94,55 +94,55 @@ def beta_c_for_target_R0(target, q, alpha, M, N):
 
 
 # ============================================================================
-# 2. 家戶層：SAR ↔ βh 換算
+# 2. Household layer: conversion SAR ↔ βh
 # ============================================================================
 
 def beta_h_from_SAR(SAR, alpha):
-    """n=2 家戶 SAR = βh/(βh+α)  ->  βh = α·SAR/(1-SAR)。
-    註：此換算取 ψH=1（頻率依賴、n=2 時分母 (n-1)**ψH = 1），作為 βh 的
-    錨定尺度；ψH≠1 只改變風險隨家戶大小的形狀，不改 n=2 的 SAR 定義。"""
+    """n=2 household SAR = βh/(βh+α)  ->  βh = α·SAR/(1-SAR).
+    Note: this conversion takes ψH=1 (frequency dependence; for n=2 the denominator (n-1)**ψH = 1) as the
+    anchor scale of βh. ψH≠1 only changes how the risk depends on household size, not the definition of SAR for n=2."""
     return alpha * SAR / (1.0 - SAR)
 
 
 # ============================================================================
-# 3. 年齡接觸矩陣形狀 M(ψM)  —— 2 維參數化
+# 3. Shape of the contact matrix by age M(ψM): 2-dimensional parameterization
 # ============================================================================
 
 def build_M_shape(psi_M, M0):
-    """2 維形狀參數 ψM = (assort, inter)：
-        assort : 同齡聚集強度 —— 縮放對角線   diag *= exp(assort)
-        inter  : 跨齡混合強度 —— 縮放非對角   offdiag *= exp(inter * d_norm)
-                 其中 d_norm 是年齡塊距離（越遠受 inter 影響越大）
-    之後對稱化並把最大特徵值歸一化為 1（scale 鎖死，proposal §3.2）。
-    ψM = (0, 0) → 參考矩陣形狀。"""
+    """2-dimensional shape parameter ψM = (assort, inter):
+        assort : strength of clustering within the same age: scales the diagonal   diag *= exp(assort)
+        inter  : strength of mixing across ages: scales the off-diagonal elements   offdiag *= exp(inter * d_norm)
+                 where d_norm is the distance between age blocks (the farther apart, the stronger the effect of inter)
+    Then symmetrized, with the largest eigenvalue normalized to 1 (scale locked, proposal §3.2).
+    ψM = (0, 0) → shape of the reference matrix."""
     assort, inter = float(psi_M[0]), float(psi_M[1])
     M = M0.copy().astype(float)
 
-    # 年齡塊距離矩陣（|a-b|，正規化到 0..1）
+    # Matrix of distances between age blocks (|a-b|, normalized to 0..1)
     idx = np.arange(A)
-    dist = np.abs(idx[:, None] - idx[None, :]) / (A - 1)   # 對角=0，最遠=1
+    dist = np.abs(idx[:, None] - idx[None, :]) / (A - 1)   # diagonal=0, farthest=1
 
-    # 非對角：距離越遠，inter 影響越大
+    # Off-diagonal: the larger the distance, the larger the effect of inter
     off_scale = np.exp(inter * dist)
     np.fill_diagonal(off_scale, 1.0)
     M = M * off_scale
 
-    # 對角：同齡聚集
+    # Diagonal: clustering within the same age
     np.fill_diagonal(M, np.diag(M0) * np.exp(assort))
 
-    # 對稱化（尊重接觸互惠；proposal §3.2）＋ 主特徵值歸一
+    # Symmetrize (contacts are reciprocal; proposal §3.2) + normalize the dominant eigenvalue to 1
     M = 0.5 * (M + M.T)
     ev = np.max(np.abs(np.linalg.eigvals(M)))
     return M / ev
 
 
 # ============================================================================
-# 4. 人口建構
+# 4. Population
 # ============================================================================
 
 def build_population(target_N, rng):
-    """造家戶與個體。回傳 age(個體年齡層), hh(個體家戶編號), n_k(各家戶人數)。
-    同一戶內年齡獨立指派（簡化；真實模型家戶年齡組成相關，如親子同戶）。"""
+    """Builds households and individuals. Returns age (age group of each individual), hh (household of each individual), n_k (size of each household).
+    Ages within a household are assigned independently (a simplification; in a realistic model the ages in a household are correlated, e.g. parents and children)."""
     sizes, total = [], 0
     hh_sizes_arr = np.array(HH_SIZES_FIXED)
     while total < target_N:
@@ -156,11 +156,11 @@ def build_population(target_N, rng):
 
 
 # ============================================================================
-# 5. 雙層 Poisson tau-leap 模擬器
+# 5. Simulator with two-layer Poisson tau-leaping
 # ============================================================================
 
 def _choose_per_group(cand_idx, groups, k_per_group, rng):
-    """在每個 group 內隨機選 k_per_group 個 candidate（向量化）。"""
+    """Chooses k_per_group candidates at random within each group (vectorized)."""
     if len(cand_idx) == 0:
         return np.empty(0, dtype=np.int64)
     u = rng.random(len(cand_idx))
@@ -176,12 +176,12 @@ def _choose_per_group(cand_idx, groups, k_per_group, rng):
 
 def simulate(beta_c, beta_h, psi_H, q, alpha, M, age, hh, n_k, N_by_age,
              I0_idx, tau=0.25, t_max=220.0, rng=None):
-    """雙層 Poisson tau-leap。
+    """Two-layer Poisson tau-leaping.
 
-    社區層：λ^comm_a = βc · q_a · Σ_b M_ab · I_b / N_b
-    家戶層：λ^hh_k   = βh · i_k / (n_k - 1)**ψH        ← ψH 控制頻率↔密度依賴
+    Community layer: λ^comm_a = βc · q_a · Σ_b M_ab · I_b / N_b
+    Household layer: λ^hh_k = βh · i_k / (n_k - 1)**ψH        ← ψH controls frequency ↔ density dependence
 
-    回傳 t, new_inf_by_age(每步各年齡新感染), ever_infected(個體是否曾感染)。"""
+    Returns t, new_inf_by_age (new infections by age in each step), ever_infected (whether each individual was ever infected)."""
     if rng is None:
         rng = np.random.default_rng()
     N = len(age); K = len(n_k)
@@ -192,7 +192,7 @@ def simulate(beta_c, beta_h, psi_H, q, alpha, M, age, hh, n_k, N_by_age,
     ever_inf = np.zeros(N, dtype=bool)
     ever_inf[I0_idx] = True
 
-    # 家戶內接觸分母 (n_k-1)**ψH；n=1 家戶無家戶內接觸
+    # Denominator of contacts within households (n_k-1)**ψH; households with n=1 have no such contacts
     nk_minus1 = np.maximum(n_k - 1, 1)
     hh_denom = np.power(nk_minus1.astype(float), psi_H)
     is_size1 = (n_k == 1)
@@ -211,7 +211,7 @@ def simulate(beta_c, beta_h, psi_H, q, alpha, M, age, hh, n_k, N_by_age,
         I_by_age = np.bincount(age[I_idx_start], minlength=A)
         i_k = np.bincount(hh[I_idx_start], minlength=K)
 
-        # --- 管道1：社區感染（按年齡分組）---
+        # --- Route 1: infection in the community (by age group)---
         comm_haz = beta_c * q * (M @ (I_by_age / N_by_age))
         S_age = age[S_idx]
         S_a = np.bincount(S_age, minlength=A)
@@ -221,7 +221,7 @@ def simulate(beta_c, beta_h, psi_H, q, alpha, M, age, hh, n_k, N_by_age,
         st[new_comm_idx] = 1
         ever_inf[new_comm_idx] = True
 
-        # --- 管道2：家戶內感染（在剩下的易感者上，按家戶分組）---
+        # --- Route 2: infection within the household (among the remaining susceptibles, by household)---
         S_idx2 = np.where(st == 0)[0]
         hh_haz_k = np.where(is_size1, 0.0, beta_h * i_k / hh_denom)
         s_k_now = np.bincount(hh[S_idx2], minlength=K)
@@ -231,12 +231,12 @@ def simulate(beta_c, beta_h, psi_H, q, alpha, M, age, hh, n_k, N_by_age,
         st[new_hh_idx] = 1
         ever_inf[new_hh_idx] = True
 
-        # 記錄本步新感染（兩管道合計，按年齡）
+        # Record the new infections of this step (both routes together, by age)
         all_new = np.concatenate([new_comm_idx, new_hh_idx])
         if len(all_new):
             new_inf_by_age[step] = np.bincount(age[all_new], minlength=A)
 
-        # --- 康復：只從本步開始時已感染者抽 ---
+        # --- Recovery: drawn only from those already infected at the start of the step ---
         mean_rec = alpha * len(I_idx_start) * tau
         n_rec = min(rng.poisson(mean_rec), len(I_idx_start))
         if n_rec > 0:
@@ -247,11 +247,11 @@ def simulate(beta_c, beta_h, psi_H, q, alpha, M, age, hh, n_k, N_by_age,
 
 
 # ============================================================================
-# 6. 觀測模型：潛在感染 → 通報病例（通報率 ρ、延遲、過度離散）
+# 6. Observation model: latent infections → reported cases (reporting rate ρ, delay, overdispersion)
 # ============================================================================
 
 def _to_daily(new_inf_by_age, tau):
-    """每步（tau）新感染 → 每日新感染。回傳 (n_days, A)。"""
+    """New infections per step (tau) → new infections per day. Returns (n_days, A)."""
     spd = int(round(1.0 / tau))
     rec = new_inf_by_age[1:]
     n_full = (len(rec) // spd) * spd
@@ -259,13 +259,13 @@ def _to_daily(new_inf_by_age, tau):
 
 
 def gamma_delay_pmf(delay_mean, length=15, shape=2.0):
-    """把通報延遲參數化成離散 Gamma PMF（平均 = delay_mean）。
-    延遲是 proposal 要推斷的觀測 nuisance 之一，故其平均由先驗抽。"""
+    """Parameterizes the reporting delay as a discrete Gamma PMF (mean = delay_mean).
+    The delay is one of the observation nuisance parameters that the proposal infers, so its mean is drawn from the prior."""
     scale = max(delay_mean, 1e-6) / shape
     xs = np.arange(length)
-    # 用 Gamma CDF 差分得到離散 PMF（避免額外依賴 scipy，用簡單數值近似）
+    # The discrete PMF comes from differences of the Gamma CDF (a simple numerical approximation, which avoids a dependency on scipy)
     from math import gamma as _gammafn
-    # 未正規化的 Gamma pdf 值，再正規化為 PMF
+    # Unnormalized values of the Gamma pdf, then normalized to a PMF
     pdf = np.where(xs > 0,
                    (xs ** (shape - 1)) * np.exp(-xs / scale), 0.0)
     if pdf.sum() == 0:
@@ -274,7 +274,7 @@ def gamma_delay_pmf(delay_mean, length=15, shape=2.0):
 
 
 def _nb_sample(mean, size, rng):
-    """負二項抽樣：平均=mean，方差=mean+mean^2/size。size 越小越離散。"""
+    """Negative binomial draws: mean=mean, variance=mean+mean^2/size. The smaller size, the larger the dispersion."""
     mean = np.asarray(mean, dtype=float)
     out = np.zeros(mean.shape, dtype=np.int64)
     pos = mean > 0
@@ -284,8 +284,8 @@ def _nb_sample(mean, size, rng):
 
 
 def observation_model(new_inf_by_age, tau, rho, delay_pmf, nb_size, rng):
-    """潛在每步感染 → 每日通報病例（按年齡）。
-    回傳 true_daily, reported_daily，皆 (n_days, A)。"""
+    """Latent infections per step → reported cases per day (by age).
+    Returns true_daily, reported_daily, both (n_days, A)."""
     true_daily = _to_daily(new_inf_by_age, tau)
     n_days, A_ = true_daily.shape
 
@@ -301,52 +301,52 @@ def observation_model(new_inf_by_age, tau, rho, delay_pmf, nb_size, rng):
 
 
 # ============================================================================
-# 7. 先驗 π(ϑ)：抽完整 ϑ = (q, α, βc, βh, ψM, ψH) + 觀測 nuisance (ρ, delay, nb)
+# 7. Prior π(ϑ): draws all of ϑ = (q, α, βc, βh, ψM, ψH) + observation nuisance (ρ, delay, nb)
 # ============================================================================
 
 def sample_prior(rng, M0, N_by_age):
-    """從文獻錨定的先驗抽一組 θ。回傳 dict，含：
-      推斷目標   : beta_c, beta_h, alpha, q(A,), psi_M(2,), psi_H
-      觀測nuisance: rho, delay_mean, nb_size
-      衍生/診斷  : R0, SAR   （與 βc/βh 一一對應，非回歸目標）
+    """Draws one θ from the prior anchored in the literature. Returns a dict with:
+      targets of inference   : beta_c, beta_h, alpha, q(A,), psi_M(2,), psi_H
+      observation nuisance: rho, delay_mean, nb_size
+      derived/diagnostic  : R0, SAR   (one-to-one with βc/βh, not regression targets)
     """
-    # --- 社區層 ---
+    # --- Community layer ---
     R0 = rng.uniform(1.2, 2.3)                              # Boelle [37]
     q = np.ones(A)
-    q[1:] = np.exp(rng.normal(np.log(0.38), 0.25, A - 1))  # 中心 0.38 (Zhao [8])
-    infectious_period = rng.lognormal(np.log(3.0), 0.18)   # ~3 天 (Boelle [37])
+    q[1:] = np.exp(rng.normal(np.log(0.38), 0.25, A - 1))  # centered at 0.38 (Zhao [8])
+    infectious_period = rng.lognormal(np.log(3.0), 0.18)   # ~3 days (Boelle [37])
     alpha = 1.0 / infectious_period
-    psi_M = np.array([rng.normal(0.0, 0.30),               # assort（同齡聚集）
-                      rng.normal(0.0, 0.30)])              # inter （跨齡混合）
+    psi_M = np.array([rng.normal(0.0, 0.30),               # assort (clustering within the same age)
+                      rng.normal(0.0, 0.30)])              # inter (mixing across ages)
     M = build_M_shape(psi_M, M0)
     beta_c = beta_c_for_target_R0(R0, q, alpha, M, N_by_age)
 
-    # --- 家戶層 ---
+    # --- Household layer ---
     SAR = rng.uniform(0.02, 0.19)                          # MoSAIC [33] ~ Navarra [32]
     beta_h = beta_h_from_SAR(SAR, alpha)
-    psi_H = rng.uniform(0.0, 1.5)                          # 0=密度依賴, 1=頻率依賴, >1 更陡
+    psi_H = rng.uniform(0.0, 1.5)                          # 0=density dependence, 1=frequency dependence, >1 steeper
 
-    # --- 觀測 nuisance（proposal §3.2：三個都要推斷後邊緣化）---
-    rho = np.exp(rng.uniform(np.log(0.005), np.log(0.05)))   # ~1% 量級 (Reed [39])
-    delay_mean = rng.uniform(2.0, 6.0)                       # 幾天的通報延遲（弱信息）
-    nb_size = np.exp(rng.uniform(np.log(2.0), np.log(40.0))) # 過度離散（Poisson-like ~ 明顯過離散）
+    # --- Observation nuisance parameters (proposal §3.2: all three are inferred and then marginalized)---
+    rho = np.exp(rng.uniform(np.log(0.005), np.log(0.05)))   # ~1% order of magnitude (Reed [39])
+    delay_mean = rng.uniform(2.0, 6.0)                       # reporting delay of a few days (weakly informative)
+    nb_size = np.exp(rng.uniform(np.log(2.0), np.log(40.0))) # overdispersion (from Poisson-like to clearly overdispersed)
 
     return dict(
-        # 推斷目標 ϑ
+        # targets of inference ϑ
         beta_c=beta_c, beta_h=beta_h, alpha=alpha, q=q, psi_M=psi_M, psi_H=psi_H,
-        # 觀測 nuisance
+        # observation nuisance
         rho=rho, delay_mean=delay_mean, nb_size=nb_size,
-        # 衍生/診斷量（非回歸目標）
+        # Derived/diagnostic quantities (not regression targets)
         R0=R0, SAR=SAR,
     )
 
 
 # ============================================================================
-# 8. 乾淨接口 simulate_theta：θ → x = {incidence, hh_finalsize}
+# 8. Clean interface simulate_theta: θ → x = {incidence, hh_finalsize}
 # ============================================================================
 
 def hh_finalsize_vector(ever_inf, hh, n_k):
-    """家戶大小 1..6 的最終規模分布，串接成固定長度向量（長度 27）。"""
+    """Final-size distributions for household sizes 1..6, joined into one vector of fixed length (27)."""
     inf_per_hh = np.bincount(hh[ever_inf], minlength=len(n_k))
     parts = []
     for size in HH_SIZES_FIXED:
@@ -361,13 +361,13 @@ def hh_finalsize_vector(ever_inf, hh, n_k):
 
 
 def hh_index(size, k_infected, hh_sizes=HH_SIZES_FIXED):
-    """在 hh_finalsize 向量裡定位「大小 size、恰好 k_infected 人感染」的索引。"""
+    """Index in the hh_finalsize vector for households of the given size with exactly k_infected infections."""
     offset = sum(s + 1 for s in hh_sizes if s < size)
     return offset + k_infected
 
 
 def simulate_theta(theta, pop, M0, rng, tau=0.25, t_max=180.0):
-    """θ → x。建模型 → 雙層模擬 → 觀測模型 → 打包 x。"""
+    """θ → x. Build the model → two-layer simulation → observation model → pack x."""
     age, hh, n_k, N_by_age = pop
     M = build_M_shape(theta['psi_M'], M0)
     I0_idx = rng.choice(len(age), size=40, replace=False)
@@ -391,7 +391,7 @@ def simulate_theta(theta, pop, M0, rng, tau=0.25, t_max=180.0):
 
 
 # ============================================================================
-# 自我測試：跑一組 θ，印形狀與關鍵值
+# Self-test: run one θ and print the shapes and key values
 # ============================================================================
 if __name__ == "__main__":
     import time
@@ -400,10 +400,10 @@ if __name__ == "__main__":
     age, hh, n_k = build_population(20000, rng)
     N_by_age = np.bincount(age, minlength=A)
     pop = (age, hh, n_k, N_by_age)
-    print(f"固定人口 N={len(age)}, 家戶數 K={len(n_k)}, 平均家戶={len(age)/len(n_k):.2f}")
+    print(f"fixed population N={len(age)}, number of households K={len(n_k)}, mean household size={len(age)/len(n_k):.2f}")
 
     th = sample_prior(rng, M_WALLINGA, N_by_age)
-    print("\n抽到的 θ（推斷目標 + nuisance）：")
+    print("\ndrawn θ (targets of inference + nuisance):")
     print(f"  ϑ: R0={th['R0']:.2f}  SAR={th['SAR']:.1%}  alpha={th['alpha']:.3f}")
     print(f"     beta_c={th['beta_c']:.5f}  beta_h={th['beta_h']:.4f}")
     print(f"     q={np.round(th['q'],2)}")
@@ -412,7 +412,7 @@ if __name__ == "__main__":
 
     t0 = time.time()
     x = simulate_theta(th, pop, M_WALLINGA, rng)
-    print(f"\n單次 simulate(θ)->x 耗時 ≈ {time.time()-t0:.2f}s")
+    print(f"\none run of simulate(θ)->x takes ≈ {time.time()-t0:.2f}s")
     print(f"  x['incidence'].shape    = {x['incidence'].shape}  (T_FIXED={T_FIXED}, A={A})")
     print(f"  x['hh_finalsize'].shape = {x['hh_finalsize'].shape}  (HH_VEC_LEN={HH_VEC_LEN})")
-    print(f"  通報總病例 = {int(x['incidence'].sum())}")
+    print(f"  total reported cases = {int(x['incidence'].sum())}")

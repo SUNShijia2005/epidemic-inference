@@ -25,21 +25,21 @@ import torch
 import torch.nn as nn
 
 # ============================================================================
-# 0) 先验与固定设定（人口、初始感染者、观测天数都是固定输入）
+# 0) Priors and fixed settings (population, initial infections, and number of observed days are fixed inputs)
 # ============================================================================
-LOG_BETA_M, LOG_BETA_S = float(np.log(0.35)), 0.25      # β  中位 0.35 /天
-LOG_ALPHA_M, LOG_ALPHA_S = float(np.log(0.20)), 0.20    # α  中位 0.20 (5 天病程)
-LOG_RHO_M, LOG_RHO_S = float(np.log(0.10)), 0.30        # ρ  中位 10% 上报率
-NB_K = 10.0                                              # 造数据用的过度离散
+LOG_BETA_M, LOG_BETA_S = float(np.log(0.35)), 0.25      # β  median 0.35 per day
+LOG_ALPHA_M, LOG_ALPHA_S = float(np.log(0.20)), 0.20    # α  median 0.20 (5-day infectious period)
+LOG_RHO_M, LOG_RHO_S = float(np.log(0.10)), 0.30        # ρ  median 10% reporting rate
+NB_K = 10.0                                              # overdispersion used to simulate data
 N_POP = 100_000.0
 I0 = 20.0
 T_DAYS = 120
-SUBSTEP = 2                                              # 每天 2 个 Euler 子步
+SUBSTEP = 2                                              # 2 Euler substeps per day
 PHYS_NAMES = ["beta", "alpha", "rho"]
 
 
 def phys_from_z(z_phys):
-    """标准化潜变量 (B,3) -> (β, α, ρ)。lognormal 先验的一一映射，可导。"""
+    """Standardized latent variables (B,3) -> (β, α, ρ). One-to-one map from the lognormal priors, differentiable."""
     beta = torch.exp(LOG_BETA_M + LOG_BETA_S * z_phys[:, 0])
     alpha = torch.exp(LOG_ALPHA_M + LOG_ALPHA_S * z_phys[:, 1])
     rho = torch.exp(LOG_RHO_M + LOG_RHO_S * z_phys[:, 2])
@@ -47,12 +47,12 @@ def phys_from_z(z_phys):
 
 
 # ============================================================================
-# 1) 可微 SIR：decoder 的「机理」那一半
+# 1) Differentiable SIR: the mechanistic half of the decoder
 # ============================================================================
 def sir_incidence(beta, alpha, beta_mod=None, T=T_DAYS, substep=SUBSTEP):
-    """展开 Euler 解 SIR，返回每日新增感染 (B, T)。对 beta/alpha/beta_mod 全程可导。
+    """Unrolled Euler solution of the SIR model; returns daily new infections (B, T). Differentiable in beta/alpha/beta_mod throughout.
 
-    beta_mod: (B, T) 逐日乘性修正，用于 --residual_mode beta；None 表示 β 恒定。
+    beta_mod: (B, T) daily multiplicative correction, used for --residual_mode beta; None means that β is constant.
     """
     B = beta.shape[0]
     dev, dt = beta.device, 1.0 / substep
@@ -64,7 +64,7 @@ def sir_incidence(beta, alpha, beta_mod=None, T=T_DAYS, substep=SUBSTEP):
         acc = torch.zeros(B, device=dev)
         for _ in range(substep):
             new_inf = (b_t * S * I / N_POP * dt).clamp(min=0.0)
-            new_inf = torch.minimum(new_inf, S)          # 不能感染超过剩余易感者
+            new_inf = torch.minimum(new_inf, S)          # cannot infect more people than the remaining susceptibles
             S = S - new_inf
             I = (I + new_inf - alpha * I * dt).clamp(min=0.0)
             acc = acc + new_inf
@@ -73,15 +73,15 @@ def sir_incidence(beta, alpha, beta_mod=None, T=T_DAYS, substep=SUBSTEP):
 
 
 def nb_log_prob(y, mean, k):
-    """NegBin(mean, dispersion k) 的 log pmf。k -> ∞ 退化为 Poisson。"""
+    """NegBin(mean, dispersion k) log pmf. k -> ∞ reduces to the Poisson distribution."""
     mean = mean.clamp(min=1e-6)
     return torch.distributions.NegativeBinomial(
         total_count=k, logits=torch.log(mean) - torch.log(k)).log_prob(y)
 
 
 # ============================================================================
-# 2) 造训练数据：从先验抽 z -> SIR -> 观测模型
-#    先验与模型内先验完全一致，所以 KL 项是精确的（不是近似）
+# 2) Simulated training data: draw z from the prior -> SIR -> observation model
+#    The prior is exactly the one inside the model, so the KL term is exact (not an approximation)
 # ============================================================================
 def make_data(n, seed=0, misspec=0.0, noise_seed_offset=999):
     g = torch.Generator().manual_seed(seed)
@@ -89,9 +89,9 @@ def make_data(n, seed=0, misspec=0.0, noise_seed_offset=999):
     beta, alpha, rho = phys_from_z(z)
 
     beta_mod = None
-    if misspec > 0:                                      # 误设情形：真数据里 β 随时间下降
+    if misspec > 0:                                      # Misspecified case: in the true data β decreases over time
         t = torch.arange(T_DAYS).float()
-        drop = torch.sigmoid((t - 55.0) / 8.0)           # 第 55 天前后一次「干预」
+        drop = torch.sigmoid((t - 55.0) / 8.0)           # an "intervention" around day 55
         amp = misspec * (0.5 + 0.5 * torch.rand(n, 1, generator=g))
         beta_mod = torch.exp(-amp * drop.unsqueeze(0))   # (n, T)
 
@@ -100,15 +100,15 @@ def make_data(n, seed=0, misspec=0.0, noise_seed_offset=999):
         k = torch.tensor(NB_K)
         dist = torch.distributions.NegativeBinomial(
             total_count=k, logits=torch.log(lam.clamp(min=1e-6)) - torch.log(k))
-        # NegativeBinomial 不吃 generator，用固定种子的全局流保证可复现
+        # NegativeBinomial does not accept a generator; a global stream with a fixed seed makes it reproducible
         torch.manual_seed(seed + noise_seed_offset)
         y = dist.sample()
-    # beta_mod 一并返回：inspect_patterns.py 要拿它当「真 pattern」跟 NN 学到的对照
+    # beta_mod is returned as well: inspect_patterns.py compares this "true pattern" with the one that the NN learned
     return y, z, torch.stack([beta, alpha, rho], 1), beta_mod
 
 
 # ============================================================================
-# 3) encoder：x -> q(z_phys | x) 与 q(z_res | x)
+# 3) encoder: x -> q(z_phys | x) and q(z_res | x)
 # ============================================================================
 class Encoder(nn.Module):
     """Full-covariance Gaussian approximation in physical latent coordinates.
@@ -123,11 +123,11 @@ class Encoder(nn.Module):
             nn.Conv1d(1, 32, 5, stride=2, padding=2), nn.ReLU(),
             nn.Conv1d(32, 64, 5, stride=2, padding=2), nn.ReLU(),
             nn.Conv1d(64, 64, 3, stride=2, padding=1), nn.ReLU(),
-            nn.AdaptiveAvgPool1d(8),        # 保留 8 个时间段的特征：α 靠曲线「形状」识别，
-        )                                   # 池成 1 个点会把形状信息抹掉
+            nn.AdaptiveAvgPool1d(8),        # keep features for 8 time segments: α is identified from the shape of the curve,
+        )                                   # and pooling to a single point would erase the shape
         self.mlp = nn.Sequential(nn.Linear(64 * 8, hidden), nn.ReLU(),
                                  nn.Linear(hidden, hidden), nn.ReLU())
-        # mu(3) + Cholesky 下三角(对角 3 + 非对角 3)；对角模式只用前 6 个
+        # mu(3) + Cholesky lower triangle (3 diagonal + 3 off-diagonal); the diagonal mode uses the first 6 only
         self.head_phys = nn.Linear(hidden, 9 if full_cov else 6)
         self.z_res_dim = z_res_dim
         if z_res_dim > 0:
@@ -154,15 +154,15 @@ class Encoder(nn.Module):
 
 
 # ============================================================================
-# 4) decoder：机理 SIR + 黑箱 NN 残差
+# 4) decoder: mechanistic SIR + black-box NN residual
 # ============================================================================
 class ResidualNet(nn.Module):
-    """z_res -> 一条平滑的时间修正曲线 f_t。用低阶余弦基保证平滑（不让它去拟合噪声）。"""
+    """z_res -> a smooth correction curve f_t over time. A low-order cosine basis keeps it smooth (so that it does not fit noise)."""
 
     def __init__(self, z_res_dim, n_basis=8, T=T_DAYS, anchor=True):
         super().__init__()
-        # anchor: 强制 f(0)=0。否则「修正曲线的常数部分」与 β 本身完全共线
-        # （β·exp(c) 和 β 无法区分），会把 β 的估计整体拉偏。
+        # anchor: forces f(0)=0. Otherwise the constant part of the correction would be fully collinear with β
+        # (β·exp(c) and β cannot be told apart), which would bias the estimate of β as a whole.
         self.anchor = anchor
         self.net = nn.Sequential(nn.Linear(z_res_dim, 64), nn.ReLU(),
                                  nn.Linear(64, n_basis))
@@ -170,10 +170,10 @@ class ResidualNet(nn.Module):
         basis = torch.stack([torch.cos(k * t) for k in range(n_basis)], 0)  # (K, T)
         self.register_buffer("basis", basis)
         nn.init.zeros_(self.net[-1].weight)
-        nn.init.zeros_(self.net[-1].bias)                # 从「无修正」出发
+        nn.init.zeros_(self.net[-1].bias)                # start from "no correction"
 
     def forward(self, z_res):
-        f = torch.tanh(self.net(z_res) @ self.basis)     # (B, T), 值域 (-1,1)
+        f = torch.tanh(self.net(z_res) @ self.basis)     # (B, T), range (-1,1)
         return f - f[:, :1] if self.anchor else f
 
 
@@ -187,7 +187,7 @@ class HybridVAE(nn.Module):
         self.enc = Encoder(self.z_res_dim, full_cov=full_cov)
         self.res = ResidualNet(self.z_res_dim, anchor=anchor) \
             if self.z_res_dim > 0 else None
-        self.log_k = nn.Parameter(torch.tensor(float(np.log(NB_K))))  # 全局过度离散
+        self.log_k = nn.Parameter(torch.tensor(float(np.log(NB_K))))  # global overdispersion
 
     @staticmethod
     def reparam(mu, logvar):
@@ -198,7 +198,7 @@ class HybridVAE(nn.Module):
         return torch.distributions.MultivariateNormal(mu, scale_tril=L)
 
     def decode(self, z_phys, z_res):
-        """两个 model 在这里合流：SIR 出机理曲线，NN 出修正，ρ 缩放到观测尺度。"""
+        """The two models meet here: the SIR model gives the mechanistic curve, the NN gives the correction, and ρ scales to the observed level."""
         beta, alpha, rho = phys_from_z(z_phys)
         f = self.res(z_res) if self.res is not None else None
         if f is not None and self.residual_mode == "beta":
@@ -217,12 +217,12 @@ def kl_std_normal(mu, logvar):
 
 
 def kl_per_dim(mu, logvar):
-    """逐潜维 KL( q ‖ N(0,1) )，(B, d)。free-bits 用。"""
+    """KL( q ‖ N(0,1) ) for each latent dimension, (B, d). Used for free bits."""
     return -0.5 * (1 + logvar - mu ** 2 - logvar.exp())
 
 
 def kl_mvn_std(mu, L):
-    """KL( N(mu, LLᵀ) ‖ N(0, I) )，满协方差解析式。"""
+    """KL( N(mu, LLᵀ) ‖ N(0, I) ), closed form with full covariance."""
     d = mu.shape[1]
     tr = (L ** 2).sum([1, 2])
     logdet = 2.0 * torch.log(torch.diagonal(L, dim1=1, dim2=2)).sum(1)
@@ -236,10 +236,10 @@ def log_normal(x, mu, logvar):
 
 
 # ============================================================================
-# 5) 训练目标：K=1 -> ELBO；K>1 -> IWAE
+# 5) Training objective: K=1 -> ELBO; K>1 -> IWAE
 # ============================================================================
 def objective(model, x_b, y_b, beta_kl, K, free_bits=0.0):
-    """返回 (loss, 每样本 log 重建) 。IWAE: -log(1/K Σ w_i)，w_i = p(y,z)/q(z|x)。"""
+    """Returns (loss, log reconstruction for each sample). IWAE: -log(1/K Σ w_i), w_i = p(y,z)/q(z|x)."""
     B = x_b.shape[0]
     mu_p, L_p, mu_r, lv_r = model.enc(x_b)
     dR = model.z_res_dim
@@ -247,9 +247,9 @@ def objective(model, x_b, y_b, beta_kl, K, free_bits=0.0):
     def rep(v):
         return v.unsqueeze(0).expand(K, *v.shape).reshape(K * B, *v.shape[1:])
 
-    # z_res 每个数据点只采一个、K 个 z_phys 样本共用：这样 z_res 那部分保持解析
-    # KL，可以挂 free-bits（防塌缩），z_phys 那部分照常做重要性加权。由 Jensen
-    # 不等式，这仍是 log p(y|x) 的合法下界。
+    # z_res is drawn once for each data point and shared by the K samples of z_phys: this keeps the z_res part of the
+    # KL in closed form, so free bits can be applied (against collapse), while the z_phys part is importance weighted as usual. By the Jensen
+    # inequality, this is still a valid lower bound of log p(y|x).
     z_r = model.reparam(mu_r, lv_r) if dR > 0 else mu_r
     q_p = model.q_phys(rep(mu_p), rep(L_p))
     z_p = q_p.rsample()
@@ -257,13 +257,13 @@ def objective(model, x_b, y_b, beta_kl, K, free_bits=0.0):
     k = model.log_k.exp()
     log_lik = nb_log_prob(y_b.repeat(K, 1), lam, k).sum(1)          # (K*B,)
 
-    # free-bits：每个残差潜维保底留 free_bits 个 nat 的配额，配额内不罚。
-    # 不加这个，z_res 会直接塌回先验，黑箱只学到一条「平均修正曲线」，
-    # 无法随样本变化（实测：误设数据上各序列干预强度不同，却全被拟合成同一条）。
+    # free-bits: each residual latent dimension has an allowance of free_bits nats that is not penalized.
+    # Without it, z_res collapses straight back to the prior and the black box learns only one average correction curve
+    # that cannot vary between samples (observed: in misspecified data with interventions of different strength, all series were fitted by the same curve).
     kl_r = torch.clamp(kl_per_dim(mu_r, lv_r).mean(0), min=free_bits).sum() \
         if dR > 0 else torch.zeros((), device=x_b.device)
 
-    if K == 1:                                                       # 标准 ELBO
+    if K == 1:                                                       # standard ELBO
         kl_p = kl_mvn_std(mu_p, L_p).mean()
         return -log_lik.mean() + beta_kl * (kl_p + kl_r), log_lik.mean()
 
@@ -275,7 +275,7 @@ def objective(model, x_b, y_b, beta_kl, K, free_bits=0.0):
 
 def train(model, x_tr, y_tr, x_va, y_va, args, device):
     opt = torch.optim.Adam(model.parameters(), lr=args.lr)
-    # 余弦退火：现在瓶颈是 encoder 的摊销偏差（不是 q 的宽度），末期小学习率能压偏差
+    # Cosine annealing: the bottleneck is now the amortization bias of the encoder (not the width of q), and a small learning rate at the end reduces it
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=args.epochs,
                                                        eta_min=args.lr * 0.02)
     n = x_tr.shape[0]
@@ -310,7 +310,7 @@ def train(model, x_tr, y_tr, x_va, y_va, args, device):
         hist["val"].append(va_loss)
 
         tag = ""
-        if args.patience > 0 and ep >= args.kl_warmup:                          # warmup 期目标在变，不判早停
+        if args.patience > 0 and ep >= args.kl_warmup:                          # warmup: the objective is still changing, so no early stopping
             if va_loss < best_val:
                 best_val, best_ep, since = va_loss, ep, 0
                 best_state = copy.deepcopy(model.state_dict())
@@ -323,17 +323,17 @@ def train(model, x_tr, y_tr, x_va, y_va, args, device):
                   f"k={model.log_k.exp().item():5.1f}"
                   f"  (patience {since}/{args.patience}){tag}")
         if args.patience > 0 and ep >= args.kl_warmup and since >= args.patience:
-            print(f"[early-stop] epoch {ep} 停止，回退到 epoch {best_ep}")
+            print(f"[early-stop] epoch {ep} stopped, going back to epoch {best_ep}")
             break
 
     if best_state is not None:
         model.load_state_dict(best_state)
-        print(f"[restore] 载入最优权重 epoch {best_ep} (val={best_val:.1f})")
+        print(f"[restore] loading the best weights from epoch {best_ep} (val={best_val:.1f})")
     return hist, best_ep if args.patience > 0 else -1
 
 
 # ============================================================================
-# 6) 推断：encoder 输出即 q(β,α,ρ|x) 的后验
+# 6) Inference: the encoder output is the posterior q(β,α,ρ|x)
 # ============================================================================
 @torch.no_grad()
 def posterior_phys(model, x_std, n_draws=400):
@@ -350,7 +350,7 @@ def summarize(draws, truth, name):
     return dict(name=name, post_mean=pm, truth=truth,
                 corr=float(np.corrcoef(pm, truth)[0, 1]),
                 rmse=float(np.sqrt(((pm - truth) ** 2).mean())),
-                post_sd=float(draws.std(0).mean()),      # 后验宽度，用来诊断覆盖率
+                post_sd=float(draws.std(0).mean()),      # posterior width, used to diagnose coverage
                 bias=float((pm - truth).mean()),
                 cover=float(((lo <= truth) & (truth <= hi)).mean()),
                 sbc=(draws < truth[None, :]).mean(0))
@@ -358,7 +358,7 @@ def summarize(draws, truth, name):
 
 def main():
     global N_POP, I0
-    ap = argparse.ArgumentParser(description="Hybrid VAE：decoder = 可微 SIR + NN 残差")
+    ap = argparse.ArgumentParser(description="Hybrid VAE: decoder = differentiable SIR + NN residual")
     ap.add_argument("--n_train", type=int, default=16000)
     ap.add_argument("--n_test", type=int, default=500)
     ap.add_argument("--n_val", type=int, default=2000)
@@ -370,25 +370,25 @@ def main():
     ap.add_argument("--kl_warmup", type=int, default=0)
     ap.add_argument("--patience", type=int, default=0, help="0: fixed epochs, use last weights (Colab)")
     ap.add_argument("--iwae", type=int, default=1,
-                    help="重要性样本数 K；1 = 普通 ELBO，>1 = IWAE（收紧摊销 gap）")
+                    help="number of importance samples K; 1 = ordinary ELBO, >1 = IWAE (reduces the amortization gap)")
     ap.add_argument("--full_cov", type=int, default=1,
-                    help="q(z_phys|x) 用满协方差高斯；0 = 对角(均场，会显著低估边缘方差)")
+                    help="q(z_phys|x) as a full-covariance Gaussian; 0 = diagonal (mean field, clearly underestimates marginal variances)")
     ap.add_argument("--free_bits", type=float, default=0.0,
-                    help="每个残差潜维的最小 KL 配额(nat)，防 z_res 塌缩。默认 0："
-                         "数据符合 SIR 时不该强迫黑箱去编码噪声。确认有系统性误设"
-                         "(见 inspect_patterns.py 图3a 的修正幅度)时开到 ~0.5")
+                    help="minimum KL allowance (nats) of each residual latent dimension, against collapse of z_res. Default 0: "
+                         "when the data follow the SIR model, the black box should not be forced to encode noise. After systematic misspecification is confirmed "
+                         "(see the size of the correction in figure 3a of inspect_patterns.py), raise it to ~0.5")
     ap.add_argument("--anchor", type=int, default=1,
-                    help="强制残差曲线 f(0)=0，消掉与 β 的共线性")
+                    help="force the residual curve to start at f(0)=0, which removes the collinearity with β")
     ap.add_argument("--z_res_dim", type=int, default=4)
     ap.add_argument("--nn_scale", type=float, default=0.5,
-                    help="NN 残差强度；0 = 纯机理 VAE（对照组）")
+                    help="NN residual strength; 0 = purely mechanistic VAE (control group)")
     ap.add_argument("--residual_mode", choices=["obs", "beta"], default="beta")
     ap.add_argument("--misspec", type=float, default=0.0,
-                    help=">0 则造数据时让真 β 随时间下降（模型误设），测 hybrid 的价值")
+                    help=">0 makes the true β decrease over time in the simulated data (misspecified model), to test the value of the hybrid")
     ap.add_argument("--n_pop", type=float, default=N_POP)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", type=str, default="results_hybrid/colab_aligned",
-                    help="输出前缀（含目录，自动创建）")
+                    help="output prefix (including the folder, created automatically)")
     args = ap.parse_args()
 
     if os.path.dirname(args.out):
@@ -401,7 +401,7 @@ def main():
     print(f"[env] device={device}  residual_mode={args.residual_mode} "
           f"nn_scale={args.nn_scale} iwae_K={args.iwae} misspec={args.misspec}")
 
-    # ---- 数据 ----
+    # ---- data ----
     n_va = args.n_val
     n_all = args.n_train + args.n_test + n_va
     y, z_true, phys_true, _ = make_data(n_all, seed=args.seed, misspec=args.misspec,
@@ -410,8 +410,8 @@ def main():
         y[args.n_test + n_va:]
     ph_te = phys_true[:args.n_test].numpy()
     print(f"[data] train={len(y_tr)} val={len(y_va)} test={len(y_te)}  T={T_DAYS}  "
-          f"观测峰值(中位)={y_tr.max(1).values.median():.0f}  "
-          f"观测总数(中位)={y_tr.sum(1).median():.0f}")
+          f"observed peak (median)={y_tr.max(1).values.median():.0f}  "
+          f"observed total (median)={y_tr.sum(1).median():.0f}")
 
     log_y = torch.log1p(y_tr)
     m, s = log_y.mean(), log_y.std()
@@ -422,29 +422,29 @@ def main():
     x_tr, x_va, x_te = std(y_tr), std(y_va), std(y_te)
     y_tr, y_va, y_te = y_tr.to(device), y_va.to(device), y_te.to(device)
 
-    # ---- 训练 ----
+    # ---- training ----
     torch.manual_seed(args.seed)  # Colab resets immediately before model construction.
     model = HybridVAE(args.z_res_dim, args.nn_scale, args.residual_mode,
                       full_cov=bool(args.full_cov),
                       anchor=bool(args.anchor)).to(device)
     hist, best_ep = train(model, x_tr, y_tr, x_va, y_va, args, device)
 
-    # ---- 评估 ----
+    # ---- evaluation ----
     model.eval()
     draws = posterior_phys(model, x_te)                       # (n_draws, B, 3)
     res = [summarize(draws[:, :, j], ph_te[:, j], PHYS_NAMES[j]) for j in range(3)]
     r0_draws = draws[:, :, 0] / draws[:, :, 1]
     res.append(summarize(r0_draws, ph_te[:, 0] / ph_te[:, 1], "R0"))
 
-    print(f"\n  学到的过度离散 k = {model.log_k.exp().item():.2f} (真值 {NB_K})")
-    print("\n  参数        RMSE     post_sd     bias     corr    cover90")
+    print(f"\n  learned overdispersion k = {model.log_k.exp().item():.2f} (truth {NB_K})")
+    print("\n  param        RMSE     post_sd     bias     corr    cover90")
     for r in res:
         print(f"  {r['name']:8s} {r['rmse']:8.4f} {r['post_sd']:8.4f} "
               f"{r['bias']:+8.4f}  {r['corr']:6.3f}   {r['cover']:6.1%}")
-    print("  [读法] cover90 目标 90%。联合检查 RMSE、bias 和覆盖率；"
-          "误差来源需同模型对照验证。")
+    print("  [how to read] the target of cover90 is 90%. Check RMSE, bias, and coverage together; "
+          "the source of an error has to be verified against a control with the same model.")
 
-    # ---- 图 1：训练曲线 + recovery ----
+    # ---- Figure 1: training curve + recovery ----
     fig, axes = plt.subplots(1, 5, figsize=(21, 3.8))
     axes[0].plot(hist["train"], label="train")
     axes[0].plot(hist["val"], label="val")
@@ -467,7 +467,7 @@ def main():
     plt.savefig(f"{args.out}_recovery.png", dpi=120)
     plt.close()
 
-    # ---- 图 2：decoder 拆解 + SBC 校准直方图 ----
+    # ---- Figure 2: parts of the decoder + histogram for the SBC calibration ----
     with torch.no_grad():
         mu_p, _, mu_r, _ = model.enc(x_te[:3])
         lam_full = model.decode(mu_p, mu_r)

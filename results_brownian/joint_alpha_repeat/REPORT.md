@@ -1,22 +1,22 @@
-# 联合 α/β(t) VAE：三个训练随机种子的重复实验
+# Joint α/β(t) VAE: repetition with three training seeds
 
-## 结论
+## Conclusion
 
-在共享旧权重的这段新版训练流程中，改进稳定复现：三个种子的alpha覆盖率79.44%–79.74%，beta覆盖率83.14%–83.22%；与同一新测试集上的旧版61.23%/73.35%相比，覆盖率、RMSE和区间评分均改善。当前默认版在新测试中表现相近，故没有替换权重。三次全部仍明显欠覆盖，换随机种子没有解决这一问题。
+In this new training stage, which starts from shared old weights, the improvement is reproduced reliably: over the three seeds the alpha coverage is 79.44%–79.74% and the beta coverage 83.14%–83.22%. Compared with 61.23%/73.35% for the old version on the same new test set, coverage, RMSE, and interval score all improve. The current default version performs similarly on the new tests, so its weights were not replaced. All three runs still cover clearly too little; another seed does not solve this.
 
-诊断显示beta后期覆盖略低，峰值很晚的病例组也略差；真实alpha偏离先验中心0.2的模拟更容易漏覆盖，提示进一步检查偏差及后验形状。按真实参数分组的覆盖不需要逐组等于90%，也不能单凭此证明近似误差的成因。下一轮如修改模型，须使用新的独立测试集，不能根据本轮真值直接补区间。
+The diagnosis shows slightly lower beta coverage at late times and slightly worse results for outbreaks with a very late peak. Simulations whose true alpha is far from the prior center 0.2 are missed more often, which suggests a closer look at bias and posterior shape. Coverage in groups defined by the true parameters need not equal 90% in each group, and this alone does not show where the approximation error comes from. If the model is changed in the next round, a new independent test set is needed; the intervals must not be adjusted with the true values of this round.
 
-## 实验范围和信息隔离
+## Scope of the experiment and separation of information
 
-重复的是新版 curved 联合后验训练阶段，三次均从同一个冻结的旧 coupled 权重开始，不是整条历史训练流程从零独立重复。新增网络初始化、训练抽样/排列及模拟训练病例均使用不同随机数。架构、先验、固定物理参数、优化器、学习率计划和预算保持不变：各160轮，每轮2048条新病例，16次ELBO抽样。alpha是未知且疫情内恒定的恢复率；beta为Brownian log轨迹，无温度输入。
+What is repeated is the training stage of the new curved joint posterior. All three runs start from the same frozen old coupled weights; the complete training history was not repeated independently from scratch. The initialization of the new networks, the draws/permutations in training, and the simulated training cases use different random numbers. The architecture, priors, fixed physical parameters, optimizer, learning-rate schedule, and budget stay the same: 160 epochs each, 2048 new case series per epoch, 16 ELBO draws. alpha is the unknown recovery rate, constant within an outbreak; beta is a Brownian path on the log scale; no temperature input.
 
-每次只按同一512条验证病例的ELBO选权重。三个权重全部锁定并记录哈希后，才生成2048条新测试疫情（340001），所有模型在相同疫情上比较。真实参数仅用于测试评分和诊断，不用于训练、校准或模型选择。全部重复结果均报告，未选最好种子，未更换当前默认模型，未根据测试结果重训。
+Each run chooses its weights only by the ELBO on the same 512 validation series. The 2048 new test outbreaks (340001) were generated only after all three sets of weights had been locked and their hashes recorded, and all models are compared on the same outbreaks. The true parameters are used only for the test scores and the diagnosis, not for training, calibration, or model choice. All repetitions are reported; no best seed was picked, the current default model was not replaced, and nothing was trained again because of the test results.
 
-旧模型 previous 和当前已部署版本 current 在同一新测试集上重评。三个重复共享同一测试集，不能把它们当6144条独立测试疫情。下列覆盖率95%区间以整条疫情bootstrap计算，详细结果见metrics.json。三个种子的极差反映本次训练波动，不能当成总体置信区间。
+The old model previous and the deployed version current are evaluated again on the same new test set. The three repetitions share one test set and do not count as 6144 independent test outbreaks. The 95% intervals of the coverage below come from a bootstrap over whole outbreaks; for details see metrics.json. The range over the three seeds reflects the variation of these training runs and is not a confidence interval.
 
-## 同一新测试集结果
+## Results on the same new test set
 
-|模型|α 90%覆盖率|β逐日90%覆盖率|α RMSE|β RMSE|
+|Model|α 90% coverage|β daily 90% coverage|α RMSE|β RMSE|
 |---|---:|---:|---:|---:|
 |previous|61.23%|73.35%|0.03786|0.13210|
 |current|79.88%|83.12%|0.03439|0.12721|
@@ -24,15 +24,15 @@
 |seed202|79.74%|83.15%|0.03441|0.12721|
 |seed203|79.44%|83.14%|0.03432|0.12706|
 
-三个重复的α覆盖率范围：79.44%–79.74%；β覆盖率范围：83.14%–83.22%。
+Range over the three repetitions: α coverage 79.44%–79.74%, β coverage 83.14%–83.22%.
 
-β在第1–30、31–60、61–90、91–120天的三种子平均覆盖率分别为：84.76%, 83.35%, 82.57%, 82.00%。这是边际逐日覆盖，不是整条轨迹同时覆盖。
+β coverage averaged over the three seeds on days 1–30, 31–60, 61–90, 91–120: 84.76%, 83.35%, 82.57%, 82.00%. This is marginal coverage by day, not simultaneous coverage of the whole path.
 
-## 预先确定的分组诊断
+## Diagnosis by groups fixed in advance
 
-病例总数的低/中/高分组阈值仅来自验证病例：[5831.333333333333, 8524.0]。峰值日期以观测病例最大值的首次出现定义；多峰或平坦序列需谨慎解释。真实alpha分组仅用于评估说明，不是可提供给编码器的特征。所有分组为描述性分析，未进行多重检验校正，小组样本少时不能作强结论。尤其按真实alpha分组后，不应要求每组的贝叶斯区间都恰好覆盖90%；这里用它描述收缩和漏覆盖的位置，不能直接据此调整区间。
+The thresholds for low/medium/high total case counts come from the validation cases only: [5831.333333333333, 8524.0]. The peak day is the first day with the largest observed count; series with several peaks or a flat shape need care. Groups by true alpha serve only to explain the evaluation and are not features for the encoder. All groupings are descriptive, without correction for multiple testing, and small groups do not support strong conclusions. In groups by true alpha in particular, the Bayesian intervals should not be expected to cover exactly 90% in every group; the grouping shows where estimates shrink and miss, and it must not be used directly to adjust the intervals.
 
-|分组方式|组别|疫情数|三种子平均α覆盖率|三种子平均β覆盖率|
+|Grouping|Group|Outbreaks|Mean α coverage over three seeds|Mean β coverage over three seeds|
 |---|---|---:|---:|---:|
 |case_total|low|644|81.73%|83.22%|
 |case_total|middle|727|80.10%|82.35%|
@@ -45,6 +45,6 @@
 |true_alpha_evaluation_only|0.20-0.24|652|97.29%|91.31%|
 |true_alpha_evaluation_only|>=0.24|360|49.07%|67.99%|
 
-区间宽度、同时惩罚漏覆盖和过宽的区间评分、相对previous的配对bootstrap差值、漏在上/下界方向，分别见metrics.json和diagnostics.json。不能仅以覆盖率变高判断模型改进。
+For interval widths, the interval score (which penalizes both misses and excessive width), paired bootstrap differences from previous, and misses above/below, see metrics.json and diagnostics.json. Higher coverage alone does not show that a model has improved.
 
-本轮只验证固定先验与生成机制下、共享旧权重的训练阶段稳定性；尚未证明真实数据性能或模型误设下的可靠性。仍采用完整120天病例进行回顾性平滑，而非在线滤波。默认预测权重保持原curved版本。
+This round only tests how stable the training stage is with shared old weights, fixed priors, and a fixed simulation mechanism; performance on real data and reliability under misspecification are not shown. It still uses the complete 120 days of cases for retrospective smoothing, not online filtering. The default prediction weights remain the original curved version.

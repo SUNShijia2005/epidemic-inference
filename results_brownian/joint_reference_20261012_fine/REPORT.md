@@ -1,53 +1,53 @@
-# β(t) 与未知 α：同模型诊断（2026-10-12）
+# β(t) and unknown α: diagnosis under the same model (2026-10-12)
 
-本次回答的是当前 Brownian β(t) 模型中 α 为什么估计不佳。常数 β 的对照不能代替这个问题。当前生产 VAE 权重未变，本报告不是新模型性能报告。
+This report asks why α is estimated poorly in the current Brownian β(t) model. A comparison with constant β cannot answer that question. The production VAE weights are unchanged, and this is not a performance report of a new model.
 
-## 核心发现
+## Main findings
 
-1. **当前 VAE 有可测量的推断误差。** 在预先固定的 32 个病例上，α 的 90% 区间有 30 个比同模型数值参考窄，宽度比中位数 0.887，即约窄 11.3%。log α 中心相对于参考后验标准差的均方根偏差为 0.528。β 的逐日区间宽度比中位数为 0.917。
-2. **只用病例数据还能改善中心。** 保持后验协方差与二次变换不变，每个病例只优化中心 750 步；32 个病例的 ELBO 改善均超过配对 Monte Carlo 标准误的两倍。中心误差从 0.528 降至 0.325 个参考标准差，缩小 38.4%。这支持编码器输出有优化空间，但没有证明其解释了全部误差，也不代表单次前向 VAE 已经改好。该诊断没有读取参数真值；先保存拟合结果，再读取参考样本用于比较。
-3. **数据对 α 的约束也有限。** 数值参考中 log α 后验标准差与先验标准差之比中位数为 0.783；log β 与 log α 后验相关系数绝对值的中位数为 0.724。这表明二者存在明显的联合不确定性，但并不能直接证明结构性不可辨识，更不能据此断言 α 注定估不好。
-4. **暂时没有证据优先把 α 的单变量分布换得更复杂。** 参考 log α 偏度绝对值中位数仅 0.047。应优先针对病例到联合后验的中心映射和 β–α 联合相关结构开展 counts-only ELBO 改进；不能仅凭这个偏度排除尾部或联合分布形状的问题。
+1. **The current VAE has a measurable inference error.** On 32 outbreaks fixed in advance, 30 of the 90% intervals of α are narrower than the numerical reference under the same model; the median width ratio is 0.887, about 11.3% narrower. The root-mean-square deviation of the log α center is 0.528 reference posterior standard deviations. The median ratio of the daily interval widths of β is 0.917.
+2. **The center can still be improved with the case data alone.** With the posterior covariance and the quadratic transformation unchanged, only the center was optimized for 750 steps per outbreak; for all 32 outbreaks the ELBO improves by more than twice the paired Monte Carlo standard error. The error of the center falls from 0.528 to 0.325 reference standard deviations, 38.4% less. This supports that the encoder output can be optimized further, but it does not prove that this explains the whole error or that the single-pass VAE has been fixed. No true parameters were read for this diagnosis; the fits were saved first and the reference draws were read afterwards for the comparison.
+3. **The data also constrain α only to a limited degree.** In the numerical reference, the median ratio of posterior to prior standard deviation of log α is 0.783; the median absolute posterior correlation between log β and log α is 0.724. This shows a clear joint uncertainty of the two, but it does not directly prove structural non-identifiability, let alone that α can never be estimated well.
+4. **So far there is no evidence for giving α a more complex univariate distribution first.** The median absolute skewness of log α in the reference is only 0.047. The first target should be the map from the cases to the joint posterior center and the joint β–α correlation, improved with the counts-only ELBO; this skewness alone does not rule out problems in the tails or in the shape of the joint distribution.
 
-## 参考如何产生，是否可靠
+## How the reference was made and whether it is reliable
 
-- 完全相同的 121 维先验、120 天 Brownian log β、未知常数 α、SIR 两子步离散求解与负二项病例模型。
-- 模拟种子 520001，预先固定全部 32 个病例，没有挑选容易或结果好看的病例。
-- 每个病例 4 条链，每链预热 1500 次、保存 3000 次。
-- 冻结 VAE 只提供固定、可逆的线性预条件变换，采样目标仍是原始病例似然乘先验；不加入 VAE 后验密度。链初始化不读真值。
-- 检查全部 121 个潜变量、120 天 log β、120 天 log(β/α) 及 log 后验。
-- 最差 rank/folded split R-hat 为 1.004581，最小 bulk ESS 为 3261，最小 tail ESS 为 4941；正式采样中零发散，全部病例通过预设门槛。
-- 第一轮步长较大的参考出现发散，未用于结论；失败结果保存在相邻 `joint_reference_20261012` 目录。本轮把正式采样步长降至四分之一、增加 leapfrog 步数，未放宽门槛。
-- 收敛检查是数值证据，并非解析精确性保证。
+- Exactly the same 121-dimensional prior, 120-day Brownian log β, unknown constant α, discrete SIR solution with two substeps, and negative binomial case model.
+- Simulation seed 520001; all 32 outbreaks fixed in advance, with no selection of easy or good-looking ones.
+- 4 chains per outbreak, each with 1500 warmup and 3000 saved draws.
+- The frozen VAE only provides a fixed, invertible linear preconditioner; the sampling target is still the original likelihood of the cases times the prior, and the VAE posterior density does not enter. The chains start without reading the true values.
+- Checked: all 121 latent variables, log β on 120 days, log(β/α) on 120 days, and the log posterior.
+- The worst rank/folded split R-hat is 1.004581, the smallest bulk ESS 3261, the smallest tail ESS 4941; there were no divergences among the kept draws, and all outbreaks pass the limits set in advance.
+- The first reference, with a larger step size, had divergences and was not used for any conclusion; its failed results are in the neighboring folder `joint_reference_20261012`. This run lowered the step size to a quarter and raised the number of leapfrog steps; the limits were not relaxed.
+- Convergence checks are numerical evidence, not an analytic guarantee of exactness.
 
-## 32 病例的完整评价（不是新的总体覆盖率基准）
+## 32 outbreaks: complete evaluation (not a new benchmark of overall coverage)
 
-|指标|冻结 VAE|同模型数值参考|
+|Metric|Frozen VAE|Numerical reference under the same model|
 |---|---:|---:|
 |α RMSE|0.04280|0.03770|
-|α 90% 区间覆盖|26/32 = 81.25%|25/32 = 78.125%|
-|α 平均区间宽度|0.08993|0.10129|
+|α 90% interval coverage|26/32 = 81.25%|25/32 = 78.125%|
+|α mean interval width|0.08993|0.10129|
 |β RMSE|0.16938|0.15856|
-|β 逐日 90% 区间覆盖|81.72%|90.23%|
+|β daily 90% interval coverage|81.72%|90.23%|
 
-必须保留 α 参考覆盖率并未改善这一结果，不能说参考方法在所有指标上更好。32 个独立流行过程不足以稳定评价总体覆盖率；同一个过程里的 120 天也不能当作 120 个独立病例。这里用于定位问题的直接证据是**同一病例后验中心与宽度的差异**，不是从小样本覆盖率得出保证。
+The α coverage of the reference is not better, and this result must be kept; the reference method cannot be called better on every metric. 32 independent epidemics are too few for a stable estimate of overall coverage, and the 120 days of one epidemic do not count as 120 independent ones. The direct evidence that locates the problem here is **the difference in posterior center and width for the same outbreak**, not a guarantee derived from coverage in a small sample.
 
-## Bug 与数值问题的边界
+## Bugs and numerical issues: limits
 
-已有独立似然、梯度、曲率变换与预测计算检查未发现足以解释当前同模型偏差的公式 bug。原生接口缺少非法输入检查的问题已修复，但正常历史输入不会触发它。两子步 Euler 相对于高精度连续 SIR 存在积分误差，详见前次审计；本次 VAE 与参考共同使用该离散模型，因此二者差距不能直接归因于求解器不一致。真实应用前仍应单独处理积分精度。
+The existing independent checks of the likelihood, the gradients, the curvature transformation, and the prediction found no bug in a formula that could explain the present deviation under the same model. The missing check for invalid input in the native interface was fixed, but normal earlier inputs never triggered it. Euler with two substeps has an integration error relative to an accurate continuous SIR solution, see the previous check of the code; the VAE and the reference use the same discrete model here, so the gap between them cannot be attributed to different solvers. The integration accuracy still has to be dealt with separately before any real application.
 
-## 下一轮修改的具体目标
+## Concrete goals for the next change
 
-保留生成模型与先验，优先改善编码器输出的联合后验中心及相关结构，使用新模拟病例的普通 ELBO 训练和验证。可以尝试解冻并联合训练历史冻结的编码器层，与仅训练新增头的基线公平比较。逐病例局部优化仅作诊断；若纳入预测，必须明确变成带优化的推断，不能继续宣传单次前向预测。参考样本和真值均不得用于训练目标或区间校准。选模后再在新的、足够大的测试集报告 α 与 β 的 RMSE、覆盖率和区间宽度。
+Keep the generative model and the priors; first improve the joint posterior center and the correlation structure returned by the encoder, with training and validation by the ordinary ELBO on newly simulated cases. One option is to unfreeze the encoder layers that were frozen so far, train them jointly, and compare fairly with a baseline that trains only the new heads. Local optimization for each outbreak is for diagnosis only; if it becomes part of the prediction, this must be stated as inference with optimization and no longer advertised as single-pass prediction. Reference draws and true values must not enter the training objective or any interval calibration. After the model has been chosen, report the RMSE, coverage, and interval width of α and β on a new and sufficiently large test set.
 
-## 产物与复现
+## Output and reproduction
 
-- `comparison.json`：全部汇总与逐病例结果。
-- `convergence.json`：全部病例收敛检查。
-- `counts_only_local_center.json`：观测数据局部优化诊断。
-- `alpha_posterior_comparison.png`：固定前 3 个病例的 α 后验对照。
-- `width_and_center.png`：全部 32 个病例的区间与中心偏差。
-- 根目录运行 `python src/joint_brownian_reference.py --out <新目录> --step-scale 0.25`；参考通过后运行 `python src/compare_joint_brownian_reference.py --root <新目录>`。
-- 本轮局部诊断：`python src/diagnose_joint_reference_centers.py`（使用本报告目录已有病例；不修改生产模型）。
+- `comparison.json`: all summaries and the results for each outbreak.
+- `convergence.json`: convergence checks for all outbreaks.
+- `counts_only_local_center.json`: diagnosis by local optimization on the observed data.
+- `alpha_posterior_comparison.png`: comparison of the α posteriors for the first 3 outbreaks, fixed in advance.
+- `width_and_center.png`: deviations of interval width and center for all 32 outbreaks.
+- From the root run `python src/joint_brownian_reference.py --out <new_folder> --step-scale 0.25`; once the reference has passed, run `python src/compare_joint_brownian_reference.py --root <new_folder>`.
+- Local diagnosis of this round: `python src/diagnose_joint_reference_centers.py` (uses the existing outbreaks in this folder; does not change the production model).
 
-生产 checkpoint SHA256：`07c31fc6606c4a8cc264dcd2fe501e8994679cc44129d42b0b2f730e12276bf2`。
+Production checkpoint SHA256: `07c31fc6606c4a8cc264dcd2fe501e8994679cc44129d42b0b2f730e12276bf2`.

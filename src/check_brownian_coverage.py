@@ -27,6 +27,6 @@ def main():
     (OUT/'confirmation.json').write_text(json.dumps({'seed':96005,'curves':2048,'selected_epoch':ck['epoch'],
         'model_frozen_before_generation':True,'results':results},indent=2))
     print(json.dumps(results,indent=2),flush=True)
-    with (OUT/'REPORT.md').open('a') as f:f.write('\n## 冻结模型后的独立确认\n\n额外2048条新曲线（96005），不再改模型、不据此选模或调区间。\n\n```json\n'+json.dumps(results,indent=2)+'\n```\n')
+    with (OUT/'REPORT.md').open('a') as f:f.write('\n## Independent confirmation of the frozen model\n\nAnother 2048 new curves (96005); the model no longer changes, and they are not used to choose a model or adjust intervals.\n\n```json\n'+json.dumps(results,indent=2)+'\n```\n')
 
 if __name__=='__main__':main()

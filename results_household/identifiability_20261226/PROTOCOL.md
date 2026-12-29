@@ -1,44 +1,44 @@
-# 家庭模型：哪些参数能估出来，需要什么数据（实验方案）
+# Household model: which parameters can be estimated and which data are needed (protocol)
 
-写于正式 HMC 运行之前（2026-12-25 23:35，纽约时间）。写的时候已经看过：4 例试验（种子 1700110）的 HMC 结果，以及 256 例的快速近似结果（种子 1700100）。正式数据（种子 1700200）还没有做过任何推断。
+Written before the main HMC runs (2026-12-25 23:35, New York time). Already seen at that time: HMC results of 4 trial outbreaks (seed 1700110) and the fast approximation for 256 outbreaks (seed 1700100). No inference had been run on the main data (seed 1700200).
 
-## 模型
+## Model
 
-- 每个家庭 1 到 6 人，共 10 万人。一个易感者被传染的速率 = βc(t)·I(t)/N + βh·i/(n−1)^ψ；感染者以速率 α 恢复。n 是家庭人数，i 是家里现在有传染性的人数。
-- βc(t) 和 α 的先验与之前完全相同。新增两个参数：
-  - SAR：两人家庭里，一个感染者传给另一个人的概率。先验中位数 0.20，95% 范围 0.07–0.45。βh = α·SAR/(1−SAR)。
-  - ψ：家庭越大，每个人受到的传染压力越小的程度。先验 N(0.75, 0.4²)。
-- 病例数：报告率 0.10，负二项 κ = 10，120 天，与之前相同。
-- 家庭人数分布取自 7 月旧模拟器里的示意值，还不是正式来源。
+- Households have 1 to 6 members, 100,000 people in total. Infection rate of a susceptible person = βc(t)·I(t)/N + βh·i/(n−1)^ψ; infected people recover at rate α. n is the household size, i the number of members who are infectious now.
+- βc(t) and α have exactly the same priors as before. Two new parameters:
+  - SAR: probability that, in a household of two, an infected person infects the other. Prior median 0.20, 95% range 0.07–0.45. βh = α·SAR/(1−SAR).
+  - ψ: how much the pressure of infection on each person falls with household size. Prior N(0.75, 0.4²).
+- Case counts: reporting rate 0.10, negative binomial κ = 10, 120 days, as before.
+- The distribution of household sizes uses the illustrative values of the old simulator from July; it is not yet an official source.
 
-## 四种数据
+## Four kinds of data
 
-| 代号 | 数据 |
+| Code | Data |
 |---|---|
-| A | 只有每日病例数 |
-| B | A + 第 120 天对 2000 户做一次血检（家里几个人曾经感染） |
-| C | A + 第 15、30、…、120 天各对 250 户做核酸（家里几个人现在有传染性） |
-| D | A + 同样 8 轮、每轮 250 户，核酸和血检都做 |
+| A | daily case counts only |
+| B | A + one blood test in 2000 households on day 120 (how many members were ever infected) |
+| C | A + PCR tests in 250 households each on days 15, 30, …, 120 (how many members are infectious now) |
+| D | A + the same 8 rounds of 250 households with both PCR and blood tests |
 
-B、C、D 都是上门 2000 户次。检测假设完全准确，核酸阳性等于有传染性，这是简化。
+B, C, and D all take 2000 household visits. The tests are assumed to be perfect, and PCR positive means infectious; this is a simplification.
 
-## 两组模拟疫情
+## Two sets of simulated outbreaks
 
-- **model**：32 组参数从先验抽取，数据由分析时用的同一组方程生成。
-- **exact**：同样的 32 组参数，但疫情用逐人随机模拟（Gillespie）生成。用来检查“用方程代替随机模拟”会不会让结果出错。
-- 每组疫情在四种数据下用同一条病例曲线。
+- **model**: 32 sets of parameters drawn from the prior, data generated with the same equations as in the analysis.
+- **exact**: the same 32 sets of parameters, but the epidemic comes from a stochastic simulation of individuals (Gillespie). It checks whether using equations instead of a stochastic simulation distorts the results.
+- Each outbreak has the same case curve under all four kinds of data.
 
-## 推断和评价
+## Inference and evaluation
 
-- HMC：每例 8 条链，热身 400 步，保留 1000 步，目标接受率 0.85。合格标准：所有量的 split R-hat < 1.01，bulk 和 tail ESS ≥ 400，没有 divergence。不合格的用两倍步数和新种子重跑（有 divergence 时目标接受率改为 0.95），全部记录。
-- 推断只用数据。真实参数只在最后评价时使用。
-- 主要指标：后验标准差 ÷ 先验标准差（log α、logit SAR、ψ、log βc(t) 的逐日平均）。
-- 同时报告：后验均值的 RMSE ÷ 先验标准差、90% 区间覆盖率、后验均值对真值的斜率。
-- 说法事先定好：比值 < 0.5 说“能估出来”；0.5–0.8 说“能估出一部分”；> 0.8 说“基本估不出来”。
-- 快速近似（Fisher 信息，256 例）用来画“需要多少户”的曲线；先用 HMC 检查它准不准。
-- 补充：报告率也未知时（log 报告率的先验标准差 0.5）各参数还能估多准。只做快速近似，不做 HMC。
+- HMC: 8 chains per outbreak, 400 warmup steps, 1000 kept, target acceptance rate 0.85. Criteria: split R-hat < 1.01 for all quantities, bulk and tail ESS ≥ 400, no divergences. Runs that fail are repeated with twice the steps and a new seed (target acceptance rate 0.95 if there were divergences), and all are recorded.
+- Inference uses only the data. The true parameters are used only in the final evaluation.
+- Main measure: posterior standard deviation ÷ prior standard deviation (log α, logit SAR, ψ, and the daily average for log βc(t)).
+- Also reported: RMSE of the posterior mean ÷ prior standard deviation, coverage of the 90% intervals, slope of the posterior mean on the true value.
+- Wording set in advance: a ratio < 0.5 means "can be estimated"; 0.5–0.8 "partly"; > 0.8 "hardly at all".
+- The fast approximation (Fisher information, 256 outbreaks) is used for the curves of how many households are needed; its accuracy is checked against HMC first.
+- In addition: how well each parameter can be estimated when the reporting rate is unknown too (prior standard deviation 0.5 of the log reporting rate). Fast approximation only, no HMC.
 
-## 运行中的改动
+## Changes during the runs
 
-- **01:39，HMC 加了一条规则：** 如果某组参数让任何一个速率超过每天 40，就直接拒绝，不再解方程。原因是 exact 组 A 的第 19 例有一条链的起点落在这种区域，方程要算慢 100 倍，程序卡住。先验里出现这种参数的概率约 1.6×10⁻¹⁰，所以对结果没有影响。改动前已完成的 153 例没有重跑。
-- 改动时还没有看过任何一例的参数估计结果，只看过收敛情况。
+- **01:39, HMC got one more rule:** if a set of parameters makes any rate exceed 40 per day, it is rejected at once without solving the equations. The reason: in outbreak 19 of the exact set under A, one chain started in such a region, the equations became 100 times slower, and the program got stuck. Such parameters have a prior probability of about 1.6×10⁻¹⁰, so the results are not affected. The 153 runs finished before the change were not repeated.
+- At the time of the change no parameter estimates had been looked at, only the convergence.

@@ -1,40 +1,40 @@
 {
   "folders": [
     {
-      "name": "01 当前成果与交接",
+      "name": "01 Current results and handoff",
       "path": "CURRENT"
     },
     {
-      "name": "02 模型代码",
+      "name": "02 Model code",
       "path": "src"
     },
     {
-      "name": "03 检查与测试",
+      "name": "03 Checks and tests",
       "path": "tests"
     },
     {
-      "name": "04 Brownian 实验记录",
+      "name": "04 Brownian experiment records",
       "path": "results_brownian"
     },
     {
-      "name": "05 文档",
+      "name": "05 Documents",
       "path": "docs"
     },
     {
-      "name": "06 历史笔记本",
+      "name": "06 Earlier notebooks",
       "path": "notebooks"
     },
     {
-      "name": "07 历史归档",
+      "name": "07 Archive",
       "path": "archive"
     }
   ],
   "settings": {
     "python.defaultInterpreterPath": "/opt/anaconda3/envs/epidemic/bin/python",
     "python.analysis.extraPaths": [
-      "${workspaceFolder:02 模型代码}"
+      "${workspaceFolder:02 Model code}"
     ],
-    "terminal.integrated.cwd": "${workspaceFolder:02 模型代码}/..",
+    "terminal.integrated.cwd": "${workspaceFolder:02 Model code}/..",
     "explorer.sortOrder": "type",
     "files.exclude": {
       "**/__pycache__": true,

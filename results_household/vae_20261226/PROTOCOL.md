@@ -1,42 +1,42 @@
-# 家庭模型：VAE、HMC、ABC-MCMC 的比较（实验方案）
+# Household model: comparison of the VAE, HMC, and ABC-MCMC (protocol)
 
-写于正式训练和比较之前（2026-12-26 01:30，纽约时间）。
+Written before the main training and comparison (2026-12-26 01:30, New York time).
 
-写的时候已经做过的事：在开发数据上（训练种子 9001–9101、验证集种子 1710001、4 例试验疫情种子 1700110）定下了网络结构和训练长度。`identifiability_20261226` 的 32 组测试疫情只看过 HMC 的收敛情况，没有看过参数结果，也没有拿 VAE 或 ABC 跑过。
+Already done at that time: the network and the training length were settled on development data (training seeds 9001–9101, validation seed 1710001, 4 trial outbreaks with seed 1700110). For the 32 test outbreaks of `identifiability_20261226`, only the convergence of HMC had been looked at, not the parameter results, and neither the VAE nor ABC had been run on them.
 
-## 问题
+## Question
 
-在加了家庭的模型上，不用参数标签训练的 VAE 能不能得到和 HMC 一样的后验？ABC-MCMC 呢？各要多少时间？
+In the model with households, can a VAE trained without parameter labels give the same posterior as HMC? Can ABC-MCMC? How much time does each need?
 
-## 三种方法用同一个模型、同一份数据
+## Three methods with the same model and the same data
 
-模型、先验、数据种类 A–D 见 `../identifiability_20261226/PROTOCOL.md`。
+For the model, the priors, and the kinds of data A–D, see `../identifiability_20261226/PROTOCOL.md`.
 
-**VAE**（`src/household_vae.py`、`src/household_vae2.py`、`src/train_household_vae.py`）
+**VAE** (`src/household_vae.py`, `src/household_vae2.py`, `src/train_household_vae.py`)
 
-- 第一步：网络读一遍数据，直接给出后验。βc(t) 的后验均值写成“在给定 α、SAR、ψ 时，保持同一条感染曲线所需要的 βc(t)”，再加一个学出来的小修正。
-- 第二步：在第一步的答案上选 7 个固定点，用模型算 log p(z, 数据) − log q(z)。答案完全正确时它应该处处相等。一个小网络根据它的差别修正答案，共修正两轮。推断时每例要多算 14 次似然及其梯度。
-- 训练只用模拟的病例数和家庭检测，目标是 ELBO；第二步最后用与之前相同的重加权 wake 目标再训练 10 轮。没有参数标签，没有 HMC 结果，没有校准，推断时不做重要性加权。
-- 每种数据训练一个网络：第一步 120 轮，第二步 20 + 10 轮，每轮 1,024 例新模拟疫情。种子 2101（A）、2201（B）、2301（C）、2401（D）。A 和 D 另加两个种子（2102、2103、2402、2403），看不同训练之间差多少。主结果固定用第一个种子，不挑选。
-- 每例取 4,000 个独立抽样。第一步单独的结果也报告，用来看第二步有多大作用。
+- First stage: the network reads the data once and returns the posterior directly. The posterior mean of βc(t) is written as the βc(t) that keeps the same infection curve for given α, SAR, ψ, plus a small learned correction.
+- Second stage: at 7 fixed points on the answer of the first stage, the model computes log p(z, data) − log q(z). For an exactly right answer it would be the same everywhere. A small network corrects the answer from the differences, in two rounds. Inference takes 14 more likelihoods with gradients per outbreak.
+- Training uses only simulated case counts and household tests, with the ELBO as objective; at the end the second stage is trained for another 10 epochs with the same reweighted wake objective as before. No parameter labels, no HMC results, no calibration, no importance weighting at inference.
+- One network for each kind of data: first stage 120 epochs, second stage 20 + 10 epochs, with 1,024 newly simulated outbreaks per epoch. Seeds 2101 (A), 2201 (B), 2301 (C), 2401 (D). A and D get two more seeds (2102, 2103, 2402, 2403) to see how much training runs differ. The main result always uses the first seed; none is picked.
+- 4,000 independent draws per outbreak. The results of the first stage alone are reported too, to show how much the second stage contributes.
 
-**HMC**：直接用 `identifiability_20261226` 的结果。
+**HMC**: the results of `identifiability_20261226` are used directly.
 
-**ABC-MCMC**（`src/household_abc.cpp`）
+**ABC-MCMC** (`src/household_abc.cpp`)
 
-- 和 12 月 25 日的改进版相同：12 个十天病例合计，高斯核，h = 0.5，每条曲线模拟 16 份数据，8 条链。
-- 家庭检测用 3 个学出来的摘要：一个小网络从家庭检测的汇总数预测 α、SAR、ψ，用 20 万例先验模拟训练（这一步需要参数标签，是半自动 ABC 的常规做法）。
-- 只做 A 和 D，各 32 例。A：热身 10,000 步，正式 40,000 步。D：热身 5,000 步，正式 20,000 步（每步要多模拟 16 份家庭检测，慢得多；试验里 20,000 步已经足够收敛）。
-- 这一条在 01:40 改过，当时还没有开始任何正式的 VAE 或 ABC 运行。
+- As in the improved version of December 25: 12 ten-day case totals, Gaussian kernel, h = 0.5, 16 simulated data sets per curve, 8 chains.
+- The household tests enter through 3 learned summaries: a small network predicts α, SAR, ψ from the totals of the household tests, trained on 200,000 simulations from the prior (this step needs parameter labels, as is usual in semi-automatic ABC).
+- Only A and D, 32 outbreaks each. A: 10,000 warmup steps, 40,000 kept. D: 5,000 warmup steps, 20,000 kept (each step simulates 16 more sets of household tests, which is much slower; in the trials 20,000 steps were enough for convergence).
+- This item was changed at 01:40, before any main run of the VAE or ABC had started.
 
-## 测试数据
+## Test data
 
-- 主要比较：`identifiability_20261226/data.npz` 的 32 例，model 组四种数据都比，exact 组只比 VAE 和 HMC。
-- 补充：256 例新疫情（种子 1720001），只用 VAE，比较真值误差；精确后验用重要性抽样算，只作为参考答案，不算 VAE 的成绩。
+- Main comparison: the 32 outbreaks in `identifiability_20261226/data.npz`; the model set with all four kinds of data, the exact set for the VAE and HMC only.
+- In addition: 256 new outbreaks (seed 1720001) with the VAE only, for the error against the truth; the exact posterior is computed by importance sampling and serves only as a reference answer, not as a result of the VAE.
 
-## 评价
+## Evaluation
 
-- 离 HMC 多远：后验均值之差 ÷ HMC 后验标准差（取 RMS），后验标准差之比，一维 Wasserstein 距离 ÷ HMC 后验标准差。参数为 log α、logit SAR、ψ、log βc(t)。
-- 离真值多远：后验均值 RMSE、90% 区间覆盖率。
-- 时间：单独计时，两个 CPU 核。
-- 事先定的标准：均值之差的 RMS 小于 0.2 个标准差、标准差之比在 0.9–1.1 之间，就说“和 HMC 基本一样”；否则如实写差多少。
+- Distance from HMC: difference of the posterior means ÷ HMC posterior standard deviation (as RMS), ratio of the posterior standard deviations, one-dimensional Wasserstein distance ÷ HMC posterior standard deviation. Parameters: log α, logit SAR, ψ, log βc(t).
+- Distance from the truth: RMSE of the posterior mean, coverage of the 90% intervals.
+- Time: measured separately, two CPU cores.
+- Criteria set in advance: if the RMS difference of the means is below 0.2 standard deviations and the ratio of the standard deviations lies within 0.9–1.1, the result is called nearly the same as HMC; otherwise the difference is reported as it is.

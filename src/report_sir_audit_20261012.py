@@ -32,38 +32,38 @@ def main():
     fig.text(.5,.07,'Same parameters and daily beta paths; DOP853 reference. This is not a parameter-estimation error or a coverage correction.',ha='center',fontsize=10)
     for a in ax:a.grid(alpha=.15)
     fig.savefig(OUT/'integration_audit.png',dpi=170);plt.close(fig)
-    (OUT/'REPORT.md').write_text(f'''# 2026-10-12：VAE / SIR 代码与误差来源排查
+    (OUT/'REPORT.md').write_text(f'''# 2026-10-12: check of the VAE / SIR code and the sources of error
 
-## 结论
+## Conclusion
 
-1. **简单的固定参数SIR并非完全估不准。** 在512条新模拟疫情（519001）上，冻结的纯SIR VAE恢复率相关性{simple['vae']['correlation']:.3f}、RMSE {simple['vae']['rmse']:.5f}、90%覆盖率{simple['vae']['coverage90']:.2%}；同一模型的数值后验参考RMSE {simple['numerical_posterior']['rmse']:.5f}、覆盖率{simple['numerical_posterior']['coverage90']:.2%}。本批样本的两种覆盖率恰好相同，不代表后验完全一样；其抽样区间包含90%。
-2. **简单SIR的剩余误差更像中心误差，不能一概说区间太窄。** VAE/参考区间宽度比中位数{simple['median_vae_to_reference_interval_width']:.3f}；后验均值偏差按参考标准差归一化后的RMS为{simple['posterior_mean_error_in_reference_sd_rms']:.3f}。即使数值后验也有非零参数恢复误差，噪声病例不保证精确恢复每次生成值。
-3. **当前时间变化VAE仍有编码器优化余量。** 在另外16条新病例上，固定协方差和曲率、仅用病例ELBO调整后验中心，16/16条ELBO都改善且超过两倍配对MC标准误；平均改善{local['arms']['mean_only']['mean_elbo_improvement']:.3f} nats。再允许Gaussian基础尺度调整，平均改善{local['arms']['mean_and_scales']['mean_elbo_improvement']:.3f} nats。这只证明存在局部优化余量，不能宣称已确定全部欠覆盖原因、找到精确后验或提高了覆盖率。没有在这16条上按真值挑选改进。
-4. **SIR数值积分需要改进。** 在16条预先固定的先验轨迹上，每天2步Euler相对高精度连续SIR的预期病例曲线L1相对误差平均{integ['euler_substeps']['2']['mean_relative_L1']:.2%}、最大{integ['euler_substeps']['2']['max_relative_L1']:.2%}。16步时平均{integ['euler_substeps']['16']['mean_relative_L1']:.2%}，64步时{integ['euler_substeps']['64']['mean_relative_L1']:.2%}。这是病例曲线离散化误差，不是参数误差，也不是覆盖率差。旧实验生成与拟合使用同一2步离散模型，因此不能把此前欠覆盖直接归因于这个误差。
+1. **The simple SIR with constant parameters is not impossible to estimate.** On 512 newly simulated outbreaks (519001), the frozen pure SIR VAE has a correlation of {simple['vae']['correlation']:.3f}, an RMSE of {simple['vae']['rmse']:.5f}, and a 90% coverage of {simple['vae']['coverage90']:.2%} for the recovery rate; the numerical posterior reference of the same model has an RMSE of {simple['numerical_posterior']['rmse']:.5f} and a coverage of {simple['numerical_posterior']['coverage90']:.2%}. The two coverages happen to be equal in this batch, which does not mean that the posteriors are identical; the sampling interval contains 90%.
+2. **The remaining error of the simple SIR looks like an error of the center; the intervals cannot simply be called too narrow.** The median ratio of VAE to reference interval width is {simple['median_vae_to_reference_interval_width']:.3f}; the RMS error of the posterior mean, in units of the reference standard deviation, is {simple['posterior_mean_error_in_reference_sd_rms']:.3f}. Even the numerical posterior has a recovery error, since noisy cases do not guarantee exact recovery of each generated value.
+3. **The encoder of the current time-varying VAE still leaves room for optimization.** On another 16 new case series, with covariance and curvature fixed and the posterior center adjusted by the ELBO of the cases only, the ELBO improves for 16/16 series by more than twice the paired MC standard error; the mean gain is {local['arms']['mean_only']['mean_elbo_improvement']:.3f} nats. When the base scale of the Gaussian may change as well, the mean gain is {local['arms']['mean_and_scales']['mean_elbo_improvement']:.3f} nats. This only shows room for local optimization. It does not mean that all causes of the low coverage are known, that the exact posterior was found, or that the coverage improved. No improvement was picked by the true values of these 16 series.
+4. **SIR numerical integration needs to be improved.** On 16 prior paths fixed in advance, the expected case curve from Euler with 2 steps per day differs from an accurate continuous SIR solution by a relative L1 error of {integ['euler_substeps']['2']['mean_relative_L1']:.2%} on average and {integ['euler_substeps']['2']['max_relative_L1']:.2%} at most. With 16 steps the average is {integ['euler_substeps']['16']['mean_relative_L1']:.2%}, with 64 steps {integ['euler_substeps']['64']['mean_relative_L1']:.2%}. This is a discretization error of the case curve, not a parameter error and not a gap in coverage. The old experiments used the same discrete 2-step model for simulation and fitting, so the earlier low coverage cannot be attributed directly to this error.
 
-## Bug检查及实际修复
+## Bug checks and fixes made
 
-- 独立NumPy SIR与当前PyTorch解码器逐项一致（本次最大均值差{decoder['independent_numpy_vs_torch_max_mean_abs_error']:.3g}）。
-- 独立负二项PMF与C++似然最大绝对差{decoder['independent_NB_vs_compiled_max_loglik_abs_error']:.3g}；初始beta、多个beta增量和alpha梯度的有限差分检查最大缩放误差{decoder['finite_difference_max_scaled_gradient_error']:.3g}。
-- 联合后验KL、单位Jacobian、非零曲率下的梯度、矩与区间、一次编码器调用检查通过。检查通过仅限覆盖的样本/路径，不是保证所有代码无bug。
-- **修复了C++似然接口缺少形状/批大小/有限值检查的问题。** 之前若传错数组，底层无法知道边界；现在在进入C++前明确拒绝非法输入。合法训练和推断输入的计算未改变，因此这不是现有欠覆盖的解释。
-- 本轮没有修改生产权重、默认预测模型、先验或区间分位数。也没有静默换积分器；直接换积分器会改变似然，需要独立验证和重新训练。
+- A separate NumPy SIR agrees with the current PyTorch decoder element by element (largest difference of the means this time: {decoder['independent_numpy_vs_torch_max_mean_abs_error']:.3g}).
+- A separate negative binomial PMF differs from the C++ likelihood by at most {decoder['independent_NB_vs_compiled_max_loglik_abs_error']:.3g} in absolute value; finite-difference checks of the gradients for the initial beta, several beta increments, and alpha show a largest scaled error of {decoder['finite_difference_max_scaled_gradient_error']:.3g}.
+- The checks of the joint posterior KL, the unit Jacobian, the gradients with nonzero curvature, the moments and intervals, and the single encoder call passed. This holds only for the samples/paths covered and does not guarantee that all code is free of bugs.
+- **Fixed: the C++ likelihood interface lacked checks of shape/batch size/finite values.** Before, the low-level code could not know the bounds if a wrong array was passed; now invalid input is rejected before it enters C++. The computation for valid training and inference input is unchanged, so this does not explain the low coverage.
+- This round did not change the production weights, the default prediction model, the priors, or the interval quantiles. The integrator was not swapped silently either; a new integrator changes the likelihood and needs separate verification and new training.
 
-## 数值参考可信度与边界
+## Reliability and limits of the numerical reference
 
-固定SIR数值参考：标准化潜变量范围±6，501×501网格；前32条用751×751复核。最大边界质量{simple['numerical_checks']['max_boundary_mass']:.3g}，后验均值最大变化{simple['numerical_checks']['max_mean_difference_501_751']:.3g}，区间端点最大变化{simple['numerical_checks']['max_interval_endpoint_difference_501_751']:.3g}。参考仍有网格离散化误差，覆盖率只能按本次分辨率解释。
+Numerical reference for the constant SIR: standardized latent variables in ±6, 501×501 grid; the first 32 checked with 751×751. Largest boundary mass {simple['numerical_checks']['max_boundary_mass']:.3g}, largest change of a posterior mean {simple['numerical_checks']['max_mean_difference_501_751']:.3g}, largest change of an interval endpoint {simple['numerical_checks']['max_interval_endpoint_difference_501_751']:.3g}. The reference still has a discretization error from the grid, so the coverage holds only for this resolution.
 
-固定SIR只有常数beta和alpha未知，不能冒充整个Brownian beta(t)模型的参考。原Brownian结果约80%/83%的覆盖率与本次简单SIR结果属于不同任务，不能直接做模型优劣的同任务比较。
+The constant SIR has only the constants beta and alpha as unknowns, so it must not be passed off as a reference for the complete Brownian beta(t) model. The coverage of about 80%/83% in the Brownian results belongs to a different task than the simple SIR results here, so the two cannot be compared as models for the same task.
 
-局部ELBO调整仅用于诊断，不是部署方法、不是新的VAE成绩，也不作为教师训练编码器。`joint_diagnostic_counts.npy`是优化的唯一观测输入，没有读取参数真值。模型哈希确认未变。
+The local ELBO adjustment is for diagnosis only. It is not a method to deploy, not a new VAE result, and not a teacher for training the encoder. `joint_diagnostic_counts.npy` is the only observed input to the optimization; no true parameter values were read. The hash of the model was confirmed to be unchanged.
 
-## 下一步优先顺序
+## Priorities for the next step
 
-先为高精度SIR求解器建立独立验证，再以单因素对照检验积分精度对训练和恢复的影响；同时保留原模型作对照。之后针对已观察到的编码器中心误差改进学习，而不是仅依据真值分组手动调宽区间。Brownian模型是否还存在主要的后验形状误差，需要同模型参考进一步区分，当前证据不足以断言原因唯一。
+First set up a separate verification of an accurate SIR solver, then test in a single-factor comparison how the integration accuracy affects training and recovery, with the original model kept as control. After that, improve learning for the observed error of the encoder center instead of widening intervals by hand for groups defined by the truth. Whether the Brownian model also has a major error in the posterior shape needs a reference under the same model; the present evidence does not show a single cause.
 
-所有真值和数值参考仅用于审计评分；未进入训练或校准。本批新病例从此是诊断数据，后续模型最终评价必须换新的独立测试集。
+All true values and numerical references serve only for the scores of this check; they never entered training or calibration. From now on this new batch counts as diagnostic data, and the final evaluation of later models must use a new independent test set.
 
-[简单SIR图](simple_sir_audit.png) · [积分精度图](integration_audit.png)
+[Figure for the simple SIR](simple_sir_audit.png) · [figure on integration accuracy](integration_audit.png)
 ''')
     print('Report and two diagnostic figures saved.')
 

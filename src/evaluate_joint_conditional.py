@@ -59,20 +59,20 @@ def main():
  for name in paths:
   for par in ['alpha','beta']:
    r=results[name][par];rows.append(f'|{name}|{par}|{r["rmse"]:.5f}|{r["coverage90"]:.2%}|{r["mean_interval_width"]:.5f}|{r["interval_score90"]:.5f}|')
- report="""# β(t) 与未知 α：随 α 改变的条件协方差
+ report="""# β(t) and unknown α: conditional covariance that changes with α
 
-本轮新后验保留原来的 α–β 二次均值关系，并允许给定 α 时 log β 轨迹的剩余不确定性随 α 改变。标准化 α 为 z，每天的条件残差乘 exp(s_t(y) tanh(z))；s_t 由观测病例网络输出且限制在 ±0.5。该变换可逆，计算相应雅可比；KL 的新项用 32 点高斯积分计算，并通过独立 Monte Carlo 与 128 点积分检查。传播模型、先验、病例噪声、ELBO 权重和区间分位数均不改变。
+The new posterior keeps the quadratic α–β relation of the mean and lets the remaining uncertainty of the log β path, given α, change with α. With z the standardized α, the conditional residual of each day is multiplied by exp(s_t(y) tanh(z)); s_t is returned by a network from the observed cases and limited to ±0.5. The transformation is invertible and its Jacobian is computed; the new term of the KL uses Gaussian quadrature with 32 points and was checked by independent Monte Carlo and quadrature with 128 points. The transmission model, the priors, the case noise, the ELBO weights, and the interval quantiles are unchanged.
 
-## 公平对照
+## Fair comparison
 
-original 是前一轮默认联合训练模型；continued 使用原结构继续训练；conditional 为新后验。两训练组预算相同：120 轮，每轮 1024 条新模拟病例，32 个似然样本，均端到端训练。训练种子 710000–710119，验证种子 720001。输入仅病例，不使用真实参数、隐藏状态、无噪声均值、参考后验教师或区间校准。没有逐病例优化，仍是整段病例的回顾性推断。
+original is the default jointly trained model of the previous round; continued trains the original structure further; conditional is the new posterior. Both training arms have the same budget: 120 epochs, 1024 newly simulated case series per epoch, 32 likelihood draws, trained end to end. Training seeds 710000–710119, validation seed 720001. The input is the cases only: no true parameters, hidden states, noise-free means, reference posterior as teacher, or interval calibration. No outbreak is optimized separately, and inference is still retrospective on the whole case series.
 
-先通过验证病例 ELBO 选各组 checkpoint，再用 256 抽样验证目标选择最终版本；锁定哈希后才生成种子 730001 的 2048 条新测试疫情。真值仅用于评价和图。
+The checkpoint of each arm is chosen by the ELBO on the validation cases, then the final version by the validation objective with 256 draws; the 2048 new test outbreaks with seed 730001 were generated only after the hashes had been locked. The true values are used only for the evaluation and the figures.
 
-## 同一新测试集
+## Same new test set
 
-|版本|参数|RMSE↓|90%区间覆盖|平均区间宽度|区间评分↓|
+|Version|Parameter|RMSE↓|90% interval coverage|Mean interval width|Interval score↓|
 |---|---|---:|---:|---:|---:|
-"""+'\n'.join(rows)+f"\n\n验证负 ELBO：{scores}；选中 **{winner}**。\n\n数值积分检查：{numerical}。覆盖率 bootstrap 按整条疫情计算，β 为逐日边际覆盖，不是同时覆盖。配对 RMSE 变化置信区间见 metrics.json。单训练种子、同机制模拟的结果不能直接代表真实疫情性能。图固定展示前 3 个测试病例。\n"
+"""+'\n'.join(rows)+f"\n\nValidation negative ELBO: {scores}; selected: **{winner}**.\n\nCheck of the numerical integration: {numerical}. The bootstrap of the coverage resamples whole outbreaks; for β it is marginal coverage by day, not simultaneous coverage. For confidence intervals of the paired RMSE changes, see metrics.json. Results from one training seed and simulations with the same mechanism do not directly represent performance on real epidemics. The figure always shows the first 3 test outbreaks.\n"
  (root/'REPORT.md').write_text(report)
 if __name__=='__main__':main()

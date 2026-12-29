@@ -6,90 +6,90 @@ The latest [three-seed stability check](results_brownian/joint_alpha_repeat/REPO
 
 The default is `results_brownian/joint_iwae_20261013/wake/model.pt`, selected by counts-only validation before testing. It uses a reweighted wake encoder-training objective, retaining the same attention VAE, conditional posterior family, SIR decoder, priors and one-pass prediction. On 2048 fresh paired tests, alpha 90% coverage improves 81.05%→87.26%, beta pointwise coverage 84.32%→88.40%. Learned intervals widen, while interval scores improve by 6.5% and 2.8% respectively. Point-estimation RMSE is essentially unchanged and both intervals still under-cover 90%. No parameter labels, external posterior teacher, calibration, prediction-time weighting or local fitting. Same-budget ordinary continuation fails to improve; IWAE-DReG is retained as a separate unselected alternative. See the [current report](results_brownian/joint_iwae_20261013/REPORT.md). Earlier checkpoints remain available.
 
-当前方案只估计 β、α，固定已知 ρ=0.10、k=10。训练只使用病例观测，当前采用重加权 wake 编码器更新；预测运行一次编码器。最新实验候选与默认模型分别保留。
+The current approach estimates β and α only, with known fixed ρ=0.10, k=10. Training uses case observations only, with reweighted wake updates of the encoder; a prediction runs the encoder once. The latest experimental candidate and the default model are kept separately.
 
-## 新增：不使用温度的 β(t) 随机轨迹实验
+## New: experiment with a random path β(t), without temperature
 
-先固定 α、ρ、k、初始条件和波动幅度，令 log β 按 Brownian 日增量变化，用病例学习整条轨迹的后验。训练仅用普通 ELBO，属于回顾性 smoothing。见 [实验说明](results_brownian/README.md) 和 [首轮结果](results_brownian/pilot/REPORT.md)。这是独立实验，不替换原模型。
+With α, ρ, k, the initial conditions, and the size of the fluctuations fixed, log β changes by daily Brownian increments and the posterior of the whole path is learned from the cases. Training uses the ordinary ELBO only; this is retrospective smoothing. See the [description of the experiment](results_brownian/README.md) and the [first results](results_brownian/pilot/REPORT.md). This is a separate experiment and does not replace the original model.
 
-第二轮已完成同预算继续训练与每轮新数据对照，见 [Brownian β 欠覆盖诊断](results_brownian/continuation/REPORT.md)。新测试集上覆盖率由70.13%提升至约74%，仍明显低于90%。
+The second round compared continued training with new data in every epoch under the same budget, see the [diagnosis of the low coverage for Brownian β](results_brownian/continuation/REPORT.md). On the new test set the coverage rose from 70.13% to about 74%, still clearly below 90%.
 
-## 先看这几个文件
+## Start with these files
 
-- **第二轮温度实验**：[弯曲后验与同预算高斯对照](results_temperature/curved/evaluation/REPORT.md)。同一批全新测试中，β(t) 区间覆盖率从上一轮模型的 79.99% 升至 83.88%，仍低于90%；点估计的额外收益有限。
-- **温度实验的改进对照**：[新旧模型在同一批新测试数据上的比较](results_temperature/improvement/evaluation/REPORT.md)。每轮使用新模拟病例，β(t) RMSE 约降低 2.8%，但区间仍欠覆盖。
-- **新增温度实验**：[β(t) 轨迹与测试结果](results_temperature/evaluation/REPORT.md)，假设温度可观测，生成与解码使用同一温度关系。
-- **参数估计图**：[β、α、R₀ 真值与估计值](results_elbo/sampling_ablation/evaluation/parameter_recovery.png)
-- **最新结果**：[实验报告](results_elbo/sampling_ablation/evaluation/REPORT.md)
-- **新旧版本对比**：[中文 Word 文档](docs/Alpha_参数估计新旧版本对比.docx)
-- **完整实验说明**：[模型、训练和历史结果](docs/EXPERIMENT_GUIDE.md)
+- **Second temperature experiment**: [curved posterior against a Gaussian control with the same budget](results_temperature/curved/evaluation/REPORT.md). On the same new tests, the interval coverage for β(t) rose from 79.99% with the model of the previous round to 83.88%, still below 90%; the extra gain in the point estimates is limited.
+- **Improvement of the temperature experiment**: [old and new models on the same new test data](results_temperature/improvement/evaluation/REPORT.md). With newly simulated cases in every epoch, the RMSE of β(t) is about 2.8% lower, but the intervals still cover too little.
+- **New temperature experiment**: [paths of β(t) and test results](results_temperature/evaluation/REPORT.md), assuming that the temperature is observed; simulation and decoding use the same temperature relation.
+- **Figure of the parameter estimates**: [true and estimated β, α, R₀](results_elbo/sampling_ablation/evaluation/parameter_recovery.png)
+- **Latest results**: [experiment report](results_elbo/sampling_ablation/evaluation/REPORT.md)
+- **Comparison of the old and new versions**: a Word document in Chinese, not in this repository.
+- **Full guide**: [model, training, and earlier results](docs/EXPERIMENT_GUIDE.md)
 
-最新 2,000 条曲线测试：候选模型的 α 相关性为 0.8846、RMSE 为 0.01896、90% 区间覆盖率为 88.75%。这是固定 ρ/k 的两参数模拟实验，不能与原三参数 Colab 的 0.616 作等条件比较。
+Latest test on 2,000 curves: for α, the candidate model has a correlation of 0.8846, an RMSE of 0.01896, and a 90% interval coverage of 88.75%. This is a two-parameter simulation with fixed ρ/k, so it cannot be compared on equal terms with the 0.616 of the original three-parameter Colab.
 
-## 文件放在哪里
+## Where the files are
 
-| 位置 | 用途 |
+| Location | Purpose |
 |---|---|
-| `run.py` | 常用操作的统一入口 |
-| [src](src/) | 当前模型、训练、评价和绘图代码 |
-| [results_elbo](results_elbo/) | 两参数实验的模型、指标、图和合成数据 |
-| [results_temperature](results_temperature/) | 新的温度驱动 β(t) 对照实验 |
-| [docs](docs/) | 文档和详细实验说明 |
-| [notebooks](notebooks/) | 历史三参数 Colab 及配套说明 |
-| [tests](tests/) | 当前模型与 Colab 对齐检查 |
-| [archive](archive/) | 旧项目、备份和停用的探索 |
-| [results_hybrid](results_hybrid/) | 历史三参数结果 |
+| `run.py` | single entry point for common tasks |
+| [src](src/) | code of the current model, training, evaluation, and figures |
+| [results_elbo](results_elbo/) | models, metrics, figures, and synthetic data of the two-parameter experiments |
+| [results_temperature](results_temperature/) | new control experiments with temperature-driven β(t) |
+| [docs](docs/) | documents and detailed guide to the experiments |
+| [notebooks](notebooks/) | earlier three-parameter Colab and its notes |
+| [tests](tests/) | checks that the current model matches the Colab |
+| [archive](archive/) | old projects, backups, and discontinued attempts |
+| [results_hybrid](results_hybrid/) | earlier three-parameter results |
 
-## 常用操作
+## Common tasks
 
-在项目根目录打开终端，使用已安装 PyTorch、NumPy、Matplotlib 的 Python 环境。
+Open a terminal in the project root and use a Python environment with PyTorch, NumPy, and Matplotlib.
 
 ```bash
-# 生成最新候选的参数散点图，读取保存结果，不重新训练
+# Scatter plots of the parameters for the latest candidate; reads saved results, no retraining
 python run.py plot
 
-# 使用当前默认模型推断
+# Inference with the current default model
 python run.py predict counts.npy
 
-# 使用最新实验候选推断
+# Inference with the latest experimental candidate
 python run.py predict counts.npy --checkpoint results_elbo/sampling_ablation/mc32/model.pt
 
-# 查看训练选项
+# Show the training options
 python run.py train-base --help
 ```
 
-`counts.npy` 是 120 天病例数，形状为 `(120,)` 或 `(N, 120)`。命令中的相对路径以项目根目录为基准。
+`counts.npy` holds the case counts of 120 days, with shape `(120,)` or `(N, 120)`. Relative paths in the commands start from the project root.
 
-默认权重：`results_elbo/curved_hybrid/model.pt`。
-最新候选：`results_elbo/sampling_ablation/mc32/model.pt`。
-上述两参数默认权重保持不变；下面的温度模型是单独训练的新实验。
+Default weights: `results_elbo/curved_hybrid/model.pt`.
+Latest candidate: `results_elbo/sampling_ablation/mc32/model.pt`.
+These default weights of the two-parameter model stay unchanged; the temperature model below is a new experiment, trained separately.
 
-## 温度驱动 β(t) 的实验
+## Experiment with temperature-driven β(t)
 
-这一独立对照输入病例和已观测温度，估计 β0、α、温度效应 κ；使用明确的温度公式与 SIR 解码，暂不含原 Hybrid 的自由神经残差。它没有替换旧模型。
+This separate control takes the cases and the observed temperature as input and estimates β0, α, and the temperature effect κ. It decodes with an explicit temperature formula and the SIR model, for now without the free neural residual of the original hybrid. It does not replace the old model.
 
-在 1,000 条新曲线上，β(t) 日点 RMSE 为 0.04277，κ 相关性为 0.9377；但 β(t) 逐日 90% 区间只覆盖约 77.52%，α 相关性为 0.7581。说明能恢复部分时变信号，尚不能声称准确后验。
+On 1,000 new curves, the daily RMSE of β(t) is 0.04277 and the correlation for κ is 0.9377, but the daily 90% intervals of β(t) cover only about 77.52%, and the correlation for α is 0.7581. Part of the change over time can be recovered, but an accurate posterior cannot be claimed yet.
 
 ```bash
 python run.py plot-temperature
 python run.py predict-temperature observations.npz --output results_temperature/prediction.npz
 ```
 
-输入文件含 `y` 和 `temperature` 两个数组，均为 120 天曲线。更多说明见 [温度实验说明](results_temperature/README.md)。
+The input file contains the two arrays `y` and `temperature`, both 120-day curves. For more, see the [description of the temperature experiment](results_temperature/README.md).
 
-继续训练的独立比较使用全新 2,000 条测试曲线：原模型与新数据训练候选的 β(t) RMSE 分别为 0.04541、0.04413，90% 覆盖率分别为 79.48%、80.46%。这是小幅改善，仍未达到准确后验。与上一段的 1,000 条测试不同，应使用本段的新旧配对结果比较。候选不覆盖原权重，使用方式：
+A separate comparison after continued training uses 2,000 new test curves: the RMSE of β(t) is 0.04541 for the original model and 0.04413 for the candidate trained on new data, with 90% coverage of 79.48% and 80.46%. This is a small improvement, still short of an accurate posterior. These tests differ from the 1,000 above, so use the paired results of this paragraph to compare old and new. The candidate does not overwrite the original weights. Usage:
 
 ```bash
 python run.py predict-temperature observations.npz --checkpoint results_temperature/improvement/fresh/model.pt --output results_temperature/improvement/prediction.npz
 ```
 
-第二轮增加可弯曲后验，并设同预算高斯继续训练对照。独立新测试中，上轮模型与弯曲候选的 β(t) RMSE 为 0.07570、0.07384，α 相关性为 0.7788、0.7878；β(t) 区间覆盖率为 79.99%、83.88%。这一批极端曲线对 RMSE 影响较大，必须在同一测试集内比较。弯曲与同预算高斯的点估计误差几乎相同，主要收益在区间；不能声称已准确恢复后验。独立预测入口：
+The second round adds a curved posterior and a control: a Gaussian trained further with the same budget. On new independent tests, the model of the previous round and the curved candidate have RMSE of β(t) 0.07570 and 0.07384, correlation for α 0.7788 and 0.7878, and interval coverage for β(t) 79.99% and 83.88%. Extreme curves in this batch have a large effect on the RMSE, so compare only within the same test set. The point estimates of the curved model and of the Gaussian with the same budget have almost the same error; the main gain is in the intervals. An accurately recovered posterior cannot be claimed. Separate entry point for predictions:
 
 ```bash
 python run.py predict-temperature-curved observations.npz --output results_temperature/curved/prediction.npz
 ```
 
-## 检查与历史记录
+## Checks and earlier records
 
 ```bash
 python tests/check_elbo_only.py
@@ -98,7 +98,7 @@ python tests/check_mixture_elbo.py
 python tests/check_colab_alignment.py
 ```
 
-数据种子、训练约束及各阶段记录见 [实验记录](results_elbo/PROTOCOL.md)。历史报告中的脚本名现在位于 `src/`；原命令加上 `src/` 前缀即可从根目录运行。历史 Colab 的输出不代表最新两参数实验的输出。
+For the data seeds, the training constraints, and the records of each stage, see the [experiment record](results_elbo/PROTOCOL.md). The scripts named in earlier reports are now in `src/`; add the prefix `src/` to the original commands to run them from the root. Outputs of the earlier Colab are not outputs of the latest two-parameter experiments.
 
 ## Brownian interval coverage update
 

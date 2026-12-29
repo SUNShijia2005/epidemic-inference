@@ -29,29 +29,29 @@ def main():
         lo=min(truth.min(),pred.min());hi=max(truth.max(),pred.max());ax.plot([lo,hi],[lo,hi],'k--')
         ax.set(xlabel='True parameter',ylabel='Posterior mean',title=f'{name}: r={r["models"][selected]["parameters"][name]["corr"]:.3f}');ax.grid(alpha=.15)
     fig.tight_layout();fig.savefig(out/'parameters.png',dpi=170);plt.close(fig)
-    lines=['# 温度 β(t)：正确性约束下的改进实验','',
-        '## 本轮结论','',
-        '每轮新模拟病例的方案被验证集选中。在同一批新测试曲线上，β(t) RMSE 从 0.04541 降为 0.04413（约降低 2.8%），α 相关性从 0.7745 升为 0.7852。90% 区间覆盖率从 79.48% 升至 80.46%，仍明显偏低。结论是小幅改善，没有彻底解决，也没有保证每条曲线更好。','',
-        '## 做了什么','',
-        '保持温度公式、SIR、先验、噪声、编码器结构和普通 ELBO 不变。比较原模型、继续学习原来 8,000 条病例、每轮学习新生成的 8,000 条病例三个方案。后两者都从原模型开始，用相同优化设置继续 100 轮。新病例的真实参数仅用于模拟，进入训练函数的只有病例和温度。','',
-        '没有真实参数监督、后验教师、测试时优化、手工放大区间，也没有用测试结果选模型。','',
-        '## 验证集选择','',
-        f'仅按病例与温度的验证 ELBO 选择：**{selected}**。ELBO 负值损失越低越好。选择及权重哈希写入 selection.json 后，才生成全新 2,000 条测试曲线（种子 54003）。这不是原来的六张图所在测试集。','',
-        '| 方案 | 验证损失 |','|---|---:|']
-    names={'original':'原模型','fixed':'继续原数据','fresh':'每轮新数据'}
+    lines=['# Temperature and β(t): improvement experiment with correctness constraints','',
+        '## Conclusion of this round','',
+        'The validation set chose the version with newly simulated cases in every epoch. On the same new test curves, the RMSE of β(t) falls from 0.04541 to 0.04413 (about 2.8% lower) and the α correlation rises from 0.7745 to 0.7852. The 90% interval coverage rises from 79.48% to 80.46%, still clearly too low. This is a small improvement, not a complete solution, and not every curve is guaranteed to get better.','',
+        '## What was done','',
+        'The temperature formula, the SIR model, the priors, the noise, the encoder, and the ordinary ELBO stay the same. Three versions are compared: the original model, continued training on the original 8,000 case series, and training on 8,000 newly generated case series in every epoch. The last two both start from the original model and continue for 100 epochs with the same optimizer settings. The true parameters of the new cases serve only for the simulation; the training function receives only cases and temperature.','',
+        'There is no supervision by true parameters, no posterior teacher, no optimization at test time, no widening of intervals by hand, and no model choice by test results.','',
+        '## Choice on the validation set','',
+        f'Chosen by the validation ELBO of cases and temperature only: **{selected}**. Lower loss (negative ELBO) is better. The 2,000 completely new test curves (seed 54003) were generated only after the choice and the hashes of the weights had been written to selection.json. This is not the test set of the original six panels.','',
+        '| Version | Validation loss |','|---|---:|']
+    names={'original':'Original model','fixed':'Continued on the original data','fresh':'New data in every epoch'}
     for n,v in r['selection']['validation_scores'].items():lines.append(f'| {names[n]} | {v["mean"]:.5f} |')
-    lines+=['','## 同一批新测试数据上的结果','','| 方案 | β(t) RMSE↓ | β(t) 90%区间覆盖率 | α相关性 | κ相关性 | 温度影响方向正确率 |','|---|---:|---:|---:|---:|---:|']
+    lines+=['','## Results on the same new test data','','| Version | β(t) RMSE↓ | β(t) 90% interval coverage | α correlation | κ correlation | Direction of the temperature effect correct |','|---|---:|---:|---:|---:|---:|']
     for n,v in r['models'].items():lines.append(f'| {names[n]} | {v["beta_path"]["rmse"]:.5f} | {v["beta_path"]["cover90"]:.2%} | {v["parameters"]["alpha"]["corr"]:.4f} | {v["parameters"]["kappa"]["corr"]:.4f} | {v["kappa_sign_accuracy"]:.2%} |')
     if selected!='original':
         v=r['paired_vs_original'][selected];oldm=r['models']['original'];newm=r['models'][selected]
-        lines+=['','## 改进有多确定','',f'选中模型减去原模型的 β(t) 均方误差差值：{v["mse_difference"]:.7f}；按整条曲线配对自助抽样的 95% 区间：{v["mse_difference_bootstrap95"]}。负值表示误差降低。',f'逐条曲线有 {v["fraction_curves_lower_rmse"]:.2%} 的 RMSE 更小，不能说每条都改善。',f'β(t) 区间平均宽度：原模型 {oldm["average_band_width"]:.5f}，选中模型 {newm["average_band_width"]:.5f}。区间由学到的后验直接生成，没有按真值调宽。']
-    lines+=['','## 解释限制','',
-        '模型仍然看到温度，温度影响公式已知；这不是只凭病例估计任意 β(t)。解码器仍是温度公式加 SIR，没有原 Hybrid 的自由神经残差。','',
-        '三维高斯后验是一种近似。若覆盖率仍低于 90%，就不能称为准确后验。模型可能在病例信息不足时仍有偏差。本轮仅一个继续训练随机种子，自助抽样不包含重新训练的波动。','',
-        '新测试只在选定方案后评价一次；原模型、原报告和默认预测入口未覆盖。继续训练的数据由同一模拟机制生成，结论仅适用于这个合成分布，未验证现实疾病。','',
-        '## 图','',
-        '![前六条新测试曲线：黑线真值，橙线原估计，蓝线新估计](comparison.png)','',
-        '![参数估计](parameters.png)','',
-        '复现：在项目目录依次运行 `python src/improve_temperature_beta.py --mode fixed`、`python src/improve_temperature_beta.py --mode fresh`、`python src/evaluate_temperature_improvement.py`、`python src/plot_temperature_improvement.py`。已有评估记录时，评估脚本主动停止以保护已冻结选择。预测可用 `python run.py predict-temperature --help` 查看自定义 checkpoint 参数。','']
+        lines+=['','## How certain is the improvement','',f'Difference of the mean squared error of β(t), chosen minus original model: {v["mse_difference"]:.7f}; 95% interval from a paired bootstrap over whole curves: {v["mse_difference_bootstrap95"]}. Negative values mean a smaller error.',f'The RMSE is smaller for {v["fraction_curves_lower_rmse"]:.2%} of the curves, so not every curve improves.',f'β(t) mean interval width: original model {oldm["average_band_width"]:.5f}, chosen model {newm["average_band_width"]:.5f}. The intervals come directly from the learned posterior and were not widened with the truth.']
+    lines+=['','## Limits of the interpretation','',
+        'The model still sees the temperature, and the formula of its effect is known; this is not the estimation of any β(t) from cases alone. The decoder is still the temperature formula plus the SIR model, without the free neural residual of the original hybrid.','',
+        'The three-dimensional Gaussian posterior is an approximation. As long as the coverage is below 90%, it cannot be called an accurate posterior. The model may still be biased when the cases carry little information. This round has only one seed of continued training, and the bootstrap does not include the variation from training again.','',
+        'The new test was evaluated only once, after the version had been chosen; the original model, the original report, and the default entry point for predictions were not overwritten. The data for continued training come from the same simulation mechanism, so the conclusions hold only for this synthetic distribution; real diseases were not tested.','',
+        '## Figures','',
+        '![First six new test curves: black = truth, orange = original estimate, blue = new estimate](comparison.png)','',
+        '![Parameter estimates](parameters.png)','',
+        'To reproduce, run in the project folder in this order: `python src/improve_temperature_beta.py --mode fixed`, `python src/improve_temperature_beta.py --mode fresh`, `python src/evaluate_temperature_improvement.py`, `python src/plot_temperature_improvement.py`. If an evaluation record exists, the evaluation script stops to protect the frozen choice. For predictions with your own checkpoint, see the options in `python run.py predict-temperature --help`.','']
     (out/'REPORT.md').write_text('\n'.join(lines))
 if __name__=='__main__':main()

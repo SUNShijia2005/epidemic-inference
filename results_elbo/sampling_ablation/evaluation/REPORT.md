@@ -1,66 +1,66 @@
-# 增加 ELBO 抽样数的对照
+# Comparison: more ELBO draws
 
-验证集在生成测试数据前选择了：**继续训练，32 次抽样**。本报告使用种子 13103 的 2,000 条新曲线。
+Before the test data were generated, the validation set chose: **Continued training, 32 draws**. This report uses 2,000 new curves with seed 13103.
 
-所选版本相对当前默认版本的 α RMSE 变化为降低 0.67%；覆盖率变化为 +0.60 个百分点。
+The α RMSE of the chosen version is 0.67% lower than that of the current default; its coverage differs by +0.60 percentage points.
 
-**解释：相对默认模型有小幅改善，但不能全部归因于增加抽样。** 新版本还包含上一轮新数据训练和本轮继续训练。
-32 次与 8 次抽样的直接对照中，MSE 差异的 95% 配对区间包含零；本轮没有明确证明增加抽样能提高 α 点估计精度。
-验证集分数差也很小，不能据此声称 32 次抽样稳定优于 8 次。默认权重暂未替换。
+**Interpretation: a small improvement over the default model, but not all of it is due to more draws.** The new version also includes the training on new data of the previous round and the continued training of this round.
+32 against 8 draws compared directly: the 95% paired interval of the MSE difference contains zero; this round does not clearly show that more draws make the point estimates of α more accurate.
+The difference in the validation scores is small too, so 32 draws cannot be called reliably better than 8. The default weights have not been replaced so far.
 
-## 为什么尝试这个改动
+## Why this change was tried
 
-冻结上一轮模型，只用原训练集的两个批次，各重复 64 次随机抽样。检查 α 均值输出层梯度的波动，没有用真实参数或数值参考。
+With the model of the previous round frozen, two batches of the original training set are each drawn 64 times at random. This checks the noise of the gradient in the output layer for the mean of α, without true parameters or a numerical reference.
 
-| 批次 | 8 次抽样梯度噪声 RMS | 32 次抽样梯度噪声 RMS | 32 / 8 |
+| Batch | Gradient noise with 8 draws, RMS | Gradient noise with 32 draws, RMS | 32 / 8 |
 |---|---:|---:|---:|
 | 0 | 1.849 | 0.863 | 0.467 |
 | 1 | 1.742 | 0.888 | 0.510 |
 
-训练信号的随机波动确实降低；这本身不证明泛化精度一定提高。
+The random noise of the training signal does fall; this alone does not show that the accuracy on new data must improve.
 
-## 对照设置
+## Setup of the comparison
 
-- 同一个起始权重、相同模型和训练集标准化。每轮 8,000 条新模拟观测，共 40 轮。
-- 新观测种子 30000–30039、批次顺序种子 40000–40039；两个分支的数据和批次一致。
-- 唯一改变是普通 ELBO 中的似然抽样数 8 / 32；不是 IWAE，不改变 KL 权重。
-- 32 次抽样用更多计算，不能声称它在相同算力预算下更好。
-- 验证保存权重用 64 次抽样；最终选择用五组随机流、每组 128 次抽样的观测 ELBO。
-- 仍只估计 β、α，ρ/k 已知。训练不给真实参数和参考后验；预测一次编码器前向，无逐曲线优化。
+- The same starting weights, model, and standardization of the training set. 8,000 newly simulated observed curves per epoch, 40 epochs.
+- Seeds 30000–30039 for the new observations and 40000–40039 for the order of the batches; both branches have the same data and batches.
+- The only change is the number of likelihood draws in the ordinary ELBO, 8 / 32; this is not IWAE, and the KL weight does not change.
+- 32 draws need more computation, so they cannot be called better for the same computing budget.
+- Weights are saved by the validation ELBO with 64 draws; the final choice uses the ELBO of the observations with five random streams of 128 draws each.
+- Still only β and α are estimated, with known ρ/k. Training gets no true parameters and no reference posteriors; a prediction is one forward pass of the encoder, without curve-by-curve optimization.
 
-## 新测试集 α 结果
+## Results for α on the new test set
 
-| 版本 | 相关性 | RMSE | 90% 区间实际覆盖率 |
+| Version | Correlation | RMSE | Actual coverage of the 90% intervals |
 |---|---:|---:|---:|
-| 当前默认 Hybrid | 0.8830 | 0.01909 | 88.15% |
-| 上一轮新数据 Hybrid | 0.8843 | 0.01899 | 88.55% |
-| 继续训练，8 次抽样 | 0.8844 | 0.01898 | 88.40% |
-| 继续训练，32 次抽样 | 0.8846 | 0.01896 | 88.75% |
-| 纯 SIR 数值参考 | 0.8896 | 0.01858 | 90.05% |
+| Current default Hybrid | 0.8830 | 0.01909 | 88.15% |
+| Previous-round new-data Hybrid | 0.8843 | 0.01899 | 88.55% |
+| Continued training, 8 draws | 0.8844 | 0.01898 | 88.40% |
+| Continued training, 32 draws | 0.8846 | 0.01896 | 88.75% |
+| Pure SIR, numerical reference | 0.8896 | 0.01858 | 90.05% |
 
-**纯 SIR 参考不包含神经网络修正，不是完整 Hybrid 的精确后验。** 它在同一病例生成模型下仍有非零误差；不能把恢复真值的全部误差都归咎于编码器。
+**The pure SIR reference has no neural correction and is not the exact posterior of the complete hybrid.** It has a nonzero error even under the model that generated the cases, so the encoder is not to blame for the whole error in recovering the truth.
 
-## 配对比较
+## Paired comparison
 
-同一测试样本配对自助抽样 4,000 次；以下区间没有包含重新训练的波动，不参与模型选择。
+Paired bootstrap over the same test samples, 4,000 times; the intervals below do not include the variation from training again and play no part in the model choice.
 
-- mc32_minus_mc8：MSE 差异 -0.00000070，95% 区间 [-0.00000228, 0.00000084]；覆盖率差异 +0.35 个百分点，95% 区间 [+0.00, +0.75]。
-- mc32_minus_default：MSE 差异 -0.00000485，95% 区间 [-0.00000797, -0.00000172]；覆盖率差异 +0.60 个百分点，95% 区间 [+0.10, +1.10]。
+- mc32_minus_mc8: MSE difference -0.00000070, 95% interval [-0.00000228, 0.00000084]; coverage difference +0.35 percentage points, 95% interval [+0.00, +0.75].
+- mc32_minus_default: MSE difference -0.00000485, 95% interval [-0.00000797, -0.00000172]; coverage difference +0.60 percentage points, 95% interval [+0.10, +1.10].
 
-## 验证集选择
+## Choice on the validation set
 
-| 候选 | 平均负 ELBO（越低越好） |
+| Candidate | Mean negative ELBO (lower is better) |
 |---|---:|
-| 当前默认 Hybrid | 349.472610 |
-| 上一轮新数据 Hybrid | 349.451983 |
-| 继续训练，8 次抽样 | 349.446893 |
-| 继续训练，32 次抽样 | 349.446783 |
+| Current default Hybrid | 349.472610 |
+| Previous-round new-data Hybrid | 349.451983 |
+| Continued training, 8 draws | 349.446893 |
+| Continued training, 32 draws | 349.446783 |
 
-## 核查与限制
+## Checks and limitations
 
-- 网格边界最大质量 9.25e-07；前 32 条曲线粗细网格 α 均值最大变化 3.89e-06。
-- 普通 ELBO 与后验变换的测试通过；公共推断接口只调用一次编码器，权重不变。
-- 仅一个训练随机种子、合成数据；没有验证真实病例或模型失配。
-- 不与原三参数 Colab 成绩直接比较。没有更改默认推断权重。
+- Largest mass at the grid boundary 9.25e-07; largest change of an α mean between the coarse and the fine grid on the first 32 curves 3.89e-06.
+- The tests of the ordinary ELBO and the posterior transformation passed; the common inference interface calls the encoder only once and does not change the weights.
+- Only one training seed and synthetic data; real cases and misspecified models were not tested.
+- No direct comparison with the results of the original three-parameter Colab. The default weights for inference were not changed.
 
-验证选中的候选权重：`results_elbo/sampling_ablation/mc32/model.pt`。
+Weights of the candidate chosen by validation: `results_elbo/sampling_ablation/mc32/model.pt`.

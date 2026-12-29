@@ -1,97 +1,97 @@
-# 家庭加年龄：VAE 和 HMC 的比较
+# Households and age: comparison of the VAE with HMC
 
-2026-12-26。方案在 `../PROTOCOL.md`（正式运行前写好）。哪些参数能估出来，见 `../identifiability_20261226/REPORT.md`。全部是模拟数据，没有做 ABC-MCMC。
+2026-12-26. The protocol is in `../PROTOCOL.md` (written before the main runs). For which parameters can be estimated, see `../identifiability_20261226/REPORT.md`. All data are simulated; ABC-MCMC was not run.
 
-## 结论
+## Conclusion
 
-1. **有家庭检测时（GD），VAE 和 HMC 基本一样。** 后验均值差 0.10–0.14 个 HMC 标准差，事先定的标准是小于 0.2。
-2. **只有分年龄的病例数时（G），VAE 没有达到标准。** α 差 0.37 个标准差，其他量都在 0.2 以内。看到结果以后没有改网络。
-3. **第二步修正仍然很关键。** GD 只用第一步时，每个量都偏 0.4–1.0 个标准差。
-4. **VAE 每例 0.9 秒，HMC 约 54 秒。** 但是训练一次要约 2.6 小时，疫情数超过约 175 例才划算。
+1. **With household tests (GD), the VAE is nearly the same as HMC.** The posterior means differ by 0.10–0.14 HMC standard deviations; the criterion set in advance was less than 0.2.
+2. **With case counts by age alone (G), the VAE misses the criterion.** α differs by 0.37 standard deviations, all other quantities by less than 0.2. The network was not changed after the results were seen.
+3. **The correction in the second stage still matters a lot.** With the first stage alone, every quantity in GD is off by 0.4–1.0 standard deviations.
+4. **The VAE takes 0.9 seconds per outbreak, HMC about 54 seconds.** But one training run takes about 2.6 hours, so it pays off only beyond about 175 outbreaks.
 
-## VAE 离 HMC 有多远
+## VAE vs HMC: how far apart
 
-32 例模拟疫情，后验均值和 HMC 的差，单位是 HMC 的后验标准差（RMS）。
+32 simulated outbreaks; difference of the posterior means from HMC, in units of the HMC posterior standard deviation (RMS).
 
-| 数据 | 方法 | α | SAR | ψ | ε | q | βc(t) |
+| Data | Method | α | SAR | ψ | ε | q | βc(t) |
 |---|---|---:|---:|---:|---:|---:|---:|
-| G 分年龄的病例数 | **VAE** | **0.37** | 0.12 | 0.09 | 0.12 | 0.18 | 0.17 |
-| | 只有第一步 | 0.49 | 0.19 | 0.15 | 0.43 | 0.42 | 0.29 |
-| GD 再加核酸和血检 | **VAE** | 0.14 | 0.11 | 0.10 | 0.12 | 0.12 | 0.13 |
-| | 只有第一步 | 0.54 | 0.97 | 0.93 | 0.71 | 0.86 | 0.45 |
+| G case counts by age | **VAE** | **0.37** | 0.12 | 0.09 | 0.12 | 0.18 | 0.17 |
+| | First stage only | 0.49 | 0.19 | 0.15 | 0.43 | 0.42 | 0.29 |
+| GD plus PCR and blood tests | **VAE** | 0.14 | 0.11 | 0.10 | 0.12 | 0.12 | 0.13 |
+| | First stage only | 0.54 | 0.97 | 0.93 | 0.71 | 0.86 | 0.45 |
 
-后验标准差是 HMC 的 0.94–1.02 倍（G）和 0.99–1.06 倍（GD），都在 0.9–1.1 以内。HMC 自己的抽样误差约 0.01。
+The posterior standard deviations are 0.94–1.02 times (G) and 0.99–1.06 times (GD) those of HMC, all within 0.9–1.1. The sampling error of HMC itself is about 0.01.
 
-图（PDF）：[后验均值对比](figures/agreement.pdf)
+Figure (PDF): [comparison of the posterior means](figures/agreement.pdf)
 
-## α 差在哪里
+## Where α differs
 
-- 32 例的中位数是 0.17，有 3 例超过 0.5，最大 1.3。
-- 看到结果以后又查了一下（不在方案里）：感染人数多的那一半疫情（感染了 86% 以上的人），差 0.48；另一半差 0.20。几乎所有人都感染时，倒推传播率很不稳定，这和原来的模型在病例总数过大时的弱点一样。
-- 影响有多大：按 HMC 的后验计算，这个差别会让 α 的 RMSE 平均大约 8%（GD 只有约 1%）。
+- 32 outbreaks: the median is 0.17, 3 exceed 0.5, the largest is 1.3.
+- A further look after the results (not in the protocol): in the half of the outbreaks with more infections (more than 86% of the people infected) the difference is 0.48, in the other half 0.20. When almost everybody is infected, working back to the transmission rate is very unstable; the original model has the same weakness when the total case count is very large.
+- How much it matters: under the HMC posterior, this difference makes the RMSE of α about 8% larger on average (only about 1% for GD).
 
-## 换成随机模拟的疫情
+## Outbreaks from the stochastic simulation
 
-逐人随机模拟的 32 例：
+32 outbreaks from the stochastic simulation of individuals:
 
-| 数据 | α | SAR | ψ | ε | q | βc(t) |
+| Data | α | SAR | ψ | ε | q | βc(t) |
 |---|---:|---:|---:|---:|---:|---:|
 | G | **0.36** | 0.16 | 0.13 | 0.17 | **0.27** | 0.18 |
 | GD | 0.18 | 0.10 | 0.11 | 0.18 | 0.17 | 0.16 |
 
-GD 仍在标准以内。G 的 α 和 q 超出。
+GD still meets the criterion. For G, α and q exceed it.
 
-## 离真值有多远
+## Distance from the truth
 
-1,024 例新疫情（种子 1800400），保护规则一直打开：
+1,024 new outbreaks (seed 1800400), with the safeguard always on:
 
-| 数据 | | α | SAR | ψ | ε | q | βc(t) |
+| Data | | α | SAR | ψ | ε | q | βc(t) |
 |---|---|---:|---:|---:|---:|---:|---:|
-| G | RMSE ÷ 先验标准差 | 0.71 | 0.90 | 0.95 | 0.87 | 0.26 | 0.53 |
-| | 90% 区间覆盖率 | 88% | 89% | 90% | 89% | 87% | 91% |
-| GD | RMSE ÷ 先验标准差 | 0.35 | 0.47 | 0.58 | 0.78 | 0.15 | 0.39 |
-| | 90% 区间覆盖率 | 91% | 93% | 92% | 89% | 90% | 90% |
+| G | RMSE ÷ prior standard deviation | 0.71 | 0.90 | 0.95 | 0.87 | 0.26 | 0.53 |
+| | 90% interval coverage | 88% | 89% | 90% | 89% | 87% | 91% |
+| GD | RMSE ÷ prior standard deviation | 0.35 | 0.47 | 0.58 | 0.78 | 0.15 | 0.39 |
+| | 90% interval coverage | 91% | 93% | 92% | 89% | 90% | 90% |
 
-保护规则（修正后 ELBO 低 1 以上就退回）在 G 上触发 4 次，在 GD 上触发 1 次。
+The safeguard (go back if the ELBO after the correction is lower by more than 1) was triggered 4 times for G and 1 time for GD.
 
-## 换随机种子重新训练
+## Training again with other seeds
 
-GD 另外训练了两次。同一批 32 例上，和 HMC 的差几乎不变，都在标准以内：
+GD was trained two more times. On the same 32 outbreaks the difference from HMC hardly changes and always meets the criterion:
 
-| 种子 | α | SAR | ψ | ε | q | βc(t) |
+| Seed | α | SAR | ψ | ε | q | βc(t) |
 |---|---:|---:|---:|---:|---:|---:|
-| 4201（主结果） | 0.14 | 0.11 | 0.10 | 0.12 | 0.12 | 0.13 |
+| 4201 (main result) | 0.14 | 0.11 | 0.10 | 0.12 | 0.12 | 0.13 |
 | 4202 | 0.12 | 0.05 | 0.04 | 0.12 | 0.12 | 0.12 |
 | 4203 | 0.12 | 0.06 | 0.06 | 0.14 | 0.15 | 0.12 |
 
-后验标准差之比是 0.99–1.06。主结果固定用第一个种子，不挑选。
+The ratio of the posterior standard deviations is 0.99–1.06. The main result always uses the first seed; none was picked.
 
-G 按方案只训练了一次，所以不知道 α 的偏差是不是每次训练都会有。
+G was trained only once, as planned, so it is not known whether the deviation of α appears in every training run.
 
-## 时间
+## Time
 
-两个 CPU 核，没有显卡，8 例的平均，计时时没有运行别的程序。
+Two CPU cores, no GPU, mean of 8 outbreaks, no other program running during the timing.
 
 | | G | GD |
 |---|---:|---:|
-| VAE（4,000 个抽样） | 0.94 秒 | 0.86 秒 |
-| HMC（包括找坐标） | 54 秒 | 53 秒 |
-| VAE 训练（单核） | 2.6 小时 | 2.5 小时 |
-| 多少例以后 VAE 更省时间 | 175 | 175 |
+| VAE (4,000 draws) | 0.94 s | 0.86 s |
+| HMC (including the search for coordinates) | 54 s | 53 s |
+| VAE training (one core) | 2.6 hours | 2.5 hours |
+| Outbreaks after which the VAE saves time | 175 | 175 |
 
-比家庭模型慢，是因为状态从 83 个变成 267 个，第二步要检查的点从 7 个变成 11 个，而且逐日倒推传播率要解更大的方程。
+It is slower than for the household model because the number of states goes from 83 to 267, the second stage checks 11 points instead of 7, and working back to the transmission rate day by day means solving larger equations.
 
-## 限制
+## Limitations
 
-- 只有分年龄的病例数、又几乎人人感染时，α 要用 HMC 核对。
-- 每种数据要单独训练一个网络。户数、检测日期变了，也要重新训练。
-- 训练用的先验和测试用的先验相同。模型和真实情况不一致时，VAE 和 HMC 会一起错。
-- 模型的简化见 `../identifiability_20261226/REPORT.md`。
+- With case counts by age alone and almost everybody infected, α has to be checked with HMC.
+- Each kind of data needs its own trained network. A different number of households or different test dates also require new training.
+- Training and testing use the same prior. If the model does not match reality, the VAE and HMC will both be wrong.
+- For the simplifications of the model, see `../identifiability_20261226/REPORT.md`.
 
-## 核对
+## Checks
 
-- VAE 的密度用正反两个方向各算一遍；梯度和有限差分一致（`tests/check_age.py`）。
-- HMC 用不需要梯度的切片抽样核对过（`../identifiability_20261226/check_hmc.txt`）。
-- 训练只用模拟的病例数、年龄和家庭检测。没有参数标签，没有 HMC，没有校准，推断时不加权。
-- 训练中途计算机重启过一次，之后从存盘处接着训练，重做的几轮和中断前逐位相同（见 `../PROTOCOL.md`）。
-- 和 HMC 比较的数字、覆盖率和时间用另一套代码重新算过，全部一致。“同样的总感染数、不同的 q 和 ε”那个例子也用另写的求解程序重算过，结果相同。
+- VAE density computed in both directions; gradients agree with finite differences (`tests/check_age.py`).
+- HMC was checked against slice sampling, which needs no gradients (`../identifiability_20261226/check_hmc.txt`).
+- Training uses only simulated case counts, ages, and household tests: no parameter labels, no HMC, no calibration, no weighting at inference.
+- The computer restarted once during training. Training then continued from the saved state, and the repeated epochs were identical to those before, digit by digit (see `../PROTOCOL.md`).
+- The comparison with HMC, the coverage, and the times were computed again with separate code, and all agree. The example with the same total infections and different q and ε was also computed again with a separately written solver, with the same result.

@@ -1,25 +1,25 @@
-# SIR 求解方法的选择
+# SIR solver: how it was chosen
 
-2026-12-24。选择标准写在 `src/compare_sir_solvers.py` 开头，先于运行。参考解是每天 64 步的 log-state RK4，它与 SciPy DOP853 的最大差异是 4e-12。
+2026-12-24. The criteria were written at the top of `src/compare_sir_solvers.py` before the run. The reference solution is log-state RK4 with 64 steps per day; it differs from SciPy DOP853 by at most 4e-12.
 
-| 方法 | 每天右端计算次数 | 病例曲线误差，平均 | 最大 | 对数似然误差，中位数 | 最大 | 通过 |
+| Method | Evaluations of the right-hand side per day | Error of the case curve, mean | Largest | Log-likelihood error, median | Largest | Passed |
 |---|---:|---:|---:|---:|---:|---|
-| Euler 2 步（原方法） | 2 | 12.2% | 45.3% | 5.1 | 48.8 | 否 |
-| Euler 16 步 | 16 | 1.5% | 5.8% | 0.23 | 2.8 | 否 |
-| Euler 64 步 | 64 | 0.4% | 1.4% | 0.05 | 0.63 | 否 |
-| 普通 RK4，1 步 | 4 | 0.007% | 0.20% | 0.0003 | 0.05 | 否，极端参数下会出现无效值 |
-| log-state 中点法，2 步 | 4 | 0.08% | 0.72% | 0.010 | 0.28 | 否 |
-| **log-state RK4，1 步** | 4 | **0.0006%** | **0.035%** | 0.00002 | 0.007 | **是，选用** |
+| Euler 2 steps (original method) | 2 | 12.2% | 45.3% | 5.1 | 48.8 | no |
+| Euler 16 steps | 16 | 1.5% | 5.8% | 0.23 | 2.8 | no |
+| Euler 64 steps | 64 | 0.4% | 1.4% | 0.05 | 0.63 | no |
+| Ordinary RK4, 1 step | 4 | 0.007% | 0.20% | 0.0003 | 0.05 | no, invalid values under extreme parameters |
+| log-state midpoint, 2 steps | 4 | 0.08% | 0.72% | 0.010 | 0.28 | no |
+| **log-state RK4, 1 step** | 4 | **0.0006%** | **0.035%** | 0.00002 | 0.007 | **yes, chosen** |
 
-其余方法见 `comparison.json`。每行用 4,096 条先验轨迹；另用 4,096 条放大 2.5 倍的极端参数检查负值和无效值。
+For the other methods, see `comparison.json`. Each row uses 4,096 prior paths; another 4,096 extreme parameter sets, enlarged 2.5 times, check for negative and invalid values.
 
-## 为什么用 log-state
+## Why log-state
 
-令 s = log(S/S0)，i = log(I)，则 ds/dt = −βI/N，di/dt = βS/N − α。疫情早期 I 近似指数增长，i 近似直线，一步就很准；S 和 I 恒为正；每日新增写成 −S·expm1(Δs)，恒为正，也没有大数相减的舍入误差。
+Let s = log(S/S0) and i = log(I). Then ds/dt = −βI/N and di/dt = βS/N − α. Early in an epidemic I grows almost exponentially and i is almost a straight line, so one step is already accurate. S and I are always positive. The daily new infections are written as −S·expm1(Δs), which is always positive and has no rounding error from subtracting large numbers.
 
-## 检查（`tests/check_joint_rk4.py`）
+## Checks (`tests/check_joint_rk4.py`)
 
-- 与 SciPy 逐日积分相比，最差曲线误差 5.4e-6。
-- 对数似然与 `scipy.stats.nbinom` 最大差 8e-12。
-- 梯度：有限差分误差 6e-7 以内，自动微分误差 3e-10 以内（含极端参数）。
-- 单次似然加梯度约 21 微秒，原来约 13 微秒。
+- Against daily SciPy integration, the worst curve error is 5.4e-6.
+- The log-likelihood differs from `scipy.stats.nbinom` by at most 8e-12.
+- Gradients: within 6e-7 of finite differences and within 3e-10 of automatic differentiation (including extreme parameters).
+- One likelihood with gradient takes about 21 microseconds, against about 13 before.

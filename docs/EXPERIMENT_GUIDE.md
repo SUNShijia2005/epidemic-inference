@@ -1,113 +1,113 @@
-# 整理说明
+# Note on the reorganization
 
-本页保留实验详细记录。当前代码位于 `src/`，历史 Colab 位于 `notebooks/`；下面命令均从项目根目录运行。旧 conditional VAE 位于 `archive/conditional_vae/`，停用探索位于 `archive/unused_inference/`。
+This page keeps the detailed record of the experiments. The current code is in `src/`, the earlier Colab in `notebooks/`; all commands below run from the project root. The old conditional VAE is in `archive/conditional_vae/`, discontinued attempts in `archive/unused_inference/`.
 
-# Hybrid SIR-VAE 项目
+# Hybrid SIR-VAE project
 
 
-## 当前结果：只用观测数据和 ELBO，仍有欠覆盖
+## Current result: observations and ELBO only, coverage still too low
 
-最新完成[训练抽样数对照](../results_elbo/sampling_ablation/evaluation/REPORT.md)：
-在新一批 2,000 条曲线上，默认 Hybrid 的 α RMSE 为 0.01909、覆盖率为 88.15%；
-继续训练的 8 次抽样版本为 0.01898、88.40%，32 次抽样版本为 0.01896、88.75%。
-增加抽样确实降低了训练梯度波动，但相对 8 次抽样的精度收益很小；不能称为彻底解决。
-验证集选中 32 次抽样候选，权重单独保存在 `results_elbo/sampling_ablation/mc32/model.pt`。
-默认推断权重仍未替换，全部训练继续只用观测 ELBO。
+Most recent: [comparison of the number of draws in training](../results_elbo/sampling_ablation/evaluation/REPORT.md):
+on a new batch of 2,000 curves, the default hybrid has an RMSE of 0.01909 and a coverage of 88.15% for α;
+after continued training, the version with 8 draws has 0.01898 and 88.40%, the version with 32 draws 0.01896 and 88.75%.
+More draws do reduce the noise of the training gradient, but the gain in accuracy over 8 draws is very small, so the problem cannot be called solved.
+The validation set chose the candidate with 32 draws; its weights are saved separately in `results_elbo/sampling_ablation/mc32/model.pt`.
+The default weights for inference were not replaced, and all training still uses only the ELBO of the observations.
 
-上一轮完成[每轮新训练曲线的单因素对照](../results_elbo/fresh_ablation/evaluation/REPORT.md)：
-在另外 2,000 条新曲线上，原 Hybrid 的 α RMSE 为 0.01923、90% 覆盖率为 88.30%；
-验证集选中的新数据训练版为 0.01912、88.35%。同预算继续使用固定数据的对照为
-0.01918、88.70%。新数据略微改善点估计，没有改善覆盖率，**并未彻底解决**。
-实验候选保存在 `results_elbo/fresh_ablation/hybrid_fresh/model.pt`，可显式传入
-`infer_elbo_only.py --checkpoint`；这次没有替换默认权重，也没有改动模型结构。
+The round before: [single-factor comparison with new training curves in every epoch](../results_elbo/fresh_ablation/evaluation/REPORT.md):
+on another 2,000 new curves, the original hybrid has an RMSE of 0.01923 and a 90% coverage of 88.30% for α;
+the version trained on new data, chosen on the validation set, has 0.01912 and 88.35%. The control with the same budget on fixed data has
+0.01918 and 88.70%. New data improve the point estimates slightly but not the coverage, so this is **not a complete solution**.
+The candidate is saved in `results_elbo/fresh_ablation/hybrid_fresh/model.pt`; pass it explicitly with
+`infer_elbo_only.py --checkpoint`. This time neither the default weights nor the model structure changed.
 
-当前推断入口是 `infer_elbo_only.py`，默认读取验证集选定的
-`results_elbo/curved_hybrid/model.pt`。只估计 β、α，固定已知 ρ=0.10、k=10；
-保留神经网络 + SIR decoder。训练仅用 ELBO，测试只运行一次编码器，
-不提供真实参数/参考后验，也不做逐曲线优化。
+The current entry point for inference is `infer_elbo_only.py`. By default it reads the model chosen on the validation set,
+`results_elbo/curved_hybrid/model.pt`. It estimates β and α only, with known fixed ρ=0.10, k=10;
+the decoder of neural network + SIR is kept. Training uses the ELBO only, the test runs the encoder once,
+no true parameters/reference posteriors are given, and no curve is optimized separately.
 
-第三批全新 1,000 条测试曲线上，α 相关性 **0.881**、RMSE **0.0192**、
-90% 区间覆盖率 **86.9%**。点估计有改善，但后验仍欠覆盖，**不能称为彻底解决**。
-参考 [最终完整报告](../results_elbo/final_holdout/REPORT.md) 和
-[实验约束与数据隔离](../results_elbo/PROTOCOL.md)。
+On the third batch of 1,000 completely new test curves, α has a correlation of **0.881**, an RMSE of **0.0192**, and a
+90% interval coverage of **86.9%**. The point estimates are better, but the posterior still covers too little, so this **cannot be called a complete solution**.
+See the [final full report](../results_elbo/final_holdout/REPORT.md) and the
+[constraints of the experiment and separation of the data](../results_elbo/PROTOCOL.md).
 
-训练入口：`train_elbo_only.py`（基础训练）、`train_curved_elbo.py`（后验形状对照）；
-`train_mixture_elbo.py` 是未被验证集选择的混合后验候选。阶段模型和报告均已保留，
-前两批测试转为开发记录，最终选择在第三批测试生成之前固定。
-纯 SIR 数值参考在同一最终数据上的 α 相关性为 0.893、RMSE 为 0.0183、覆盖率为 88.5%；
-它不包含神经残差，不能称为完整 Hybrid 的精确后验。
+Entry points for training: `train_elbo_only.py` (basic training), `train_curved_elbo.py` (comparison of posterior shapes);
+`train_mixture_elbo.py` is a mixture-posterior candidate that the validation set did not choose. The models and reports of each stage are kept,
+the first two test batches became development records, and the final choice was fixed before the third test batch was generated.
+On the same final data, the numerical reference for the pure SIR model has a correlation of 0.893, an RMSE of 0.0183, and a coverage of 88.5% for α;
+it has no neural residual and cannot be called the exact posterior of the complete hybrid.
 
-进一步的[冻结模型诊断](../results_elbo/diagnosis/REPORT.md)显示，纯 SIR 可弯曲后验的
-区间宽度中位数已达到参考的 99.6%，仍有中心误差。因此欠覆盖不能直接等同于
-“区间太窄”。第三批数据现用于开发诊断；后续训练更新的评价另用新保留数据。
+A further [diagnosis of the frozen model](../results_elbo/diagnosis/REPORT.md) shows that the median interval width of the curved posterior for the pure SIR model
+already reaches 99.6% of the reference, while an error of the center remains. Low coverage therefore does not simply mean that
+the intervals are too narrow. The third batch now serves for development and diagnosis; later training updates are evaluated on new held-out data.
 
-此前尝试过后验指导训练和逐曲线优化，这些探索保留在本地，不包含在本次上传的
-ELBO 方案中；它们的成绩不能用作当前模型的成绩。下面的三参数 Colab 对齐
-版本保留作为历史基准，不与最新两参数实验混用。
+Posterior-guided training and curve-by-curve optimization were tried before. These attempts are kept separately and are not part of the uploaded
+ELBO approach; their results must not be presented as results of the current model. The three-parameter version below, aligned with the Colab,
+is kept as an earlier baseline and must not be mixed with the latest two-parameter experiments.
 
-## 原三参数 Colab 对齐基准
+## Baseline aligned with the original three-parameter Colab
 
-- `sir_hybrid_vae.py`：训练、评估和保存模型。
-- `Hybrid_SIR_VAE_report.ipynb`：可独立运行的 Colab，同一模型和主实验配置。
-- `SIR_VAE_report_revised.ipynb`：配套项目说明。
-- `tests/check_colab_alignment.py`：与保存的原 Colab 比较模拟器、decoder、ELBO 和梯度。
+- `sir_hybrid_vae.py`: trains, evaluates, and saves the model.
+- `Hybrid_SIR_VAE_report.ipynb`: Colab that runs on its own, with the same model and the configuration of the main experiment.
+- `SIR_VAE_report_revised.ipynb`: accompanying description of the project.
+- `tests/check_colab_alignment.py`: compares the simulator, decoder, ELBO, and gradients with the saved original Colab.
 
-## 模型与参数
+## Model and parameters
 
-模型依据有代码的 Colab：encoder 近似推断 β、α、ρ 的联合后验；decoder 先令
-β(t)=β·exp(0.5 f(t))，再求解 SIR。f(0)=0，残差潜变量为 4 维，物理后验为满协方差高斯。
+The model follows the Colab that contains code: the encoder approximates the joint posterior of β, α, ρ; the decoder first sets
+β(t)=β·exp(0.5 f(t)) and then solves the SIR model. f(0)=0, the residual latent variable has 4 dimensions, and the posterior of the physical parameters is a full-covariance Gaussian.
 
-| 项目 | 统一设置 |
+| Item | Common setting |
 |---|---|
-| 人口 / 初始感染 / 观测天数 | 100,000 / 20 / 120 |
-| 训练 / 验证 / 测试 | 16,000 / 2,000 / 500（项目报告的数据规模） |
-| β、α、ρ 先验中位数 | 0.35、0.20、0.10 |
-| 对数先验标准差 | 0.25、0.20、0.30 |
-| 观测 | 负二项；生成时 k=10，推断时学习全局 k |
-| 目标 / 轮数 | 普通 ELBO / 120 |
-| batch / 学习率 | 128 / 0.002，余弦衰减 |
-| KL 预热 / 早停 | 关闭 / 关闭，使用最后一轮权重 |
-| 种子 / 观测种子偏移 | 0 / 999，与原 Colab 一致 |
-| 参数后验抽样 | 400 次 |
+| Population / initial infections / observed days | 100,000 / 20 / 120 |
+| Training / validation / test | 16,000 / 2,000 / 500 (data size in the project report) |
+| β, α, ρ prior medians | 0.35, 0.20, 0.10 |
+| Prior standard deviations of the logs | 0.25, 0.20, 0.30 |
+| Observations | negative binomial; k=10 in the simulation, inference learns a global k |
+| Objective / epochs | ordinary ELBO / 120 |
+| batch / learning rate | 128 / 0.002, cosine decay |
+| KL warmup / early stopping | off / off, weights of the last epoch |
+| Seed / offset of the observation seed | 0 / 999, as in the original Colab |
+| Posterior draws of the parameters | 400 |
 
-ρ 是正的报告倍数，当前对数正态先验没有把它限制在 1 以下。
-参数点估计是后验样本均值；重建图是将潜变量均值送入 decoder 的拟合曲线。
+ρ is a positive reporting factor; the current lognormal prior does not restrict it to values below 1.
+The point estimates are means of posterior draws; the reconstruction plots show the fitted curves that the decoder returns for the mean of the latent variables.
 
-## 运行
+## Running
 
 ```bash
 /opt/anaconda3/envs/epidemic/bin/python src/sir_hybrid_vae.py
 ```
 
-新文件前缀为 `results_hybrid/colab_aligned`；输出模型、图和 `_metrics.json`，后者包含完整配置及每个参数的指标。默认不会使用历史模型继续训练。
+New files have the prefix `results_hybrid/colab_aligned`; the output is the model, the figures, and `_metrics.json` with the complete configuration and the metrics of each parameter. By default, training does not continue from earlier models.
 
-复现原 Colab 主实验的数据规模：
+To reproduce the data size of the main experiment in the original Colab:
 
 ```bash
 /opt/anaconda3/envs/epidemic/bin/python src/sir_hybrid_vae.py --n_train 8000 --n_val 600 --n_test 600 --out results_hybrid/colab_original
 ```
 
-Notebook 中的干预强度扫描是独立实验：每组 3,000/400/400 条曲线、50 轮，保留原 Colab 设置。
+The scan over the intervention strength in the notebook is a separate experiment: 3,000/400/400 curves per group, 50 epochs, with the settings of the original Colab.
 
-## 结果状态与历史
+## State of the results and history
 
-统一配置尚未完成全量训练；Notebook 已清除旧输出和不能沿用的结果结论。
-历史 `sir_final2` 是观测曲线修正 0.3、IWAE=5 的实验，其相关性 0.968/0.771/0.946/0.964
-不能作为新配置的结果。`results_hybrid/` 中历史权重和图保留；修改前代码、说明和 Notebook
-位于 `archive/pre_colab_alignment/`。桌面原始两份 Colab 未修改。
+The full training with the common configuration has not been done; old outputs and conclusions that no longer hold were removed from the notebook.
+The earlier `sir_final2` is an experiment with a correction of the observed curve of 0.3 and IWAE=5; its correlations 0.968/0.771/0.946/0.964
+are not results of the new configuration. The earlier weights and figures in `results_hybrid/` are kept; the code, notes, and Notebook
+from before the change are in `archive/pre_colab_alignment/`. The two original Colabs on the desktop were not changed.
 
-## 后验诊断的边界
+## Limits of the posterior diagnosis
 
-生成器没有神经修正且固定 k=10，因此当前 hybrid 还不是严格同模型对照。
-`check_posterior_vs_grid.py` 的网格忽略神经修正，仅作 constant-SIR 参考；默认拒绝
-把启用残差的 checkpoint 当作完整模型的精确后验。若明确研究这个不同模型的参考，
-可加 `--allow_reduced_reference`，并自行检查网格分辨率与范围收敛。
-α 恢复较弱的原因尚未确定，不能宣称已达到理论上限。
+The simulator has no neural correction and a fixed k=10, so the current hybrid is not yet a strict comparison under the same model.
+`check_posterior_vs_grid.py` uses a grid that ignores the neural correction and is only a constant-SIR reference; by default it refuses
+to treat a checkpoint with the residual switched on as the exact posterior of the complete model. To study the reference of this different model on purpose,
+add `--allow_reduced_reference` and check the convergence in grid resolution and range yourself.
+α is recovered less well for reasons that are not yet known; a theoretical limit cannot be claimed.
 
-## 其他文件
+## Other files
 
-`vae_full.py` 和 `simulate_data/` 属于旧 conditional VAE 项目，没有在本次调整。
-历史 checkpoint 的诊断加载保留旧观测种子偏移 12345 和旧验证集划分，避免用新规则重建旧数据。
+`vae_full.py` and `simulate_data/` belong to the old conditional VAE project and were not changed this time.
+Earlier checkpoints are loaded for diagnosis with the old offset 12345 of the observation seed and the old validation split, so that old data are not rebuilt with new rules.
 
 ## Project background
 
@@ -115,27 +115,27 @@ Earlier work explored parameter inference for a stochastic age- and household-st
 
 Tools: Python, PyTorch, NumPy, Pandas.
 
-## 两参数模型的使用与复现
+## Use and reproduction of the two-parameter model
 
-需要 Python、PyTorch、NumPy、Matplotlib。从仓库根目录运行。
-输入 `counts.npy` 是一条 `(120,)` 或多条 `(N, 120)` 非负每日病例数。
+Needs Python, PyTorch, NumPy, and Matplotlib. Run from the root of the repository.
+The input `counts.npy` holds one series `(120,)` or several `(N, 120)` of non-negative daily case counts.
 
 ```bash
-# 当前默认模型：一次编码器推断
+# Current default model: inference with one pass of the encoder
 python src/infer_elbo_only.py counts.npy
 
-# 显式使用最新实验候选（默认模型尚未替换）
+# Explicit use of the latest experimental candidate (the default model has not been replaced)
 python src/infer_elbo_only.py counts.npy --checkpoint results_elbo/sampling_ablation/mc32/model.pt
 
-# 验证普通 ELBO、后验变换以及单次编码器推断
+# Check the ordinary ELBO, the posterior transformation, and the inference with one pass of the encoder
 python tests/check_elbo_only.py
 python tests/check_curved_elbo.py
 python tests/check_mixture_elbo.py
 ```
 
-`experiment_alpha.py` 提供两参数模拟器和纯 SIR 网格诊断辅助函数。
-训练路线依次为 `train_elbo_only.py`、`train_curved_elbo.py`、
-`train_fresh_elbo.py`、`train_sampling_elbo.py`；具体参数与数据种子见
-[实验记录](../results_elbo/PROTOCOL.md)。保存的权重、指标、合成测试数据和报告位于
-`results_elbo/`。历史测试集一旦用于后续诊断，会标为开发数据；重新运行评价脚本
-不等于获得一批未使用过的新测试数据。
+`experiment_alpha.py` provides the two-parameter simulator and helper functions for the grid diagnosis of the pure SIR model.
+Training goes in this order: `train_elbo_only.py`, `train_curved_elbo.py`,
+`train_fresh_elbo.py`, `train_sampling_elbo.py`; for the parameters and data seeds see the
+[experiment record](../results_elbo/PROTOCOL.md). The saved weights, metrics, synthetic test data, and reports are in
+`results_elbo/`. Once an earlier test set has been used for diagnosis, it is marked as development data; running the evaluation script again
+does not give new, unused test data.

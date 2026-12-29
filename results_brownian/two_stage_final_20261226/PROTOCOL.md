@@ -1,22 +1,22 @@
-# 两步 VAE 的正式评价（实验方案）
+# Main evaluation of the two-stage VAE (protocol)
 
-写于训练种子 3104、3105 和运行下面任何评价之前（2026-12-26 13:20，纽约时间）。
+Written before seeds 3104 and 3105 were trained and before any of the evaluations below were run (2026-12-26 13:20, New York time).
 
-**目的：** 用两步 VAE 代替原来的单步 VAE，相关的表、图和数字全部重新计算。
+**Aim:** replace the earlier one-stage VAE by the two-stage VAE and compute all related tables, figures, and numbers again.
 
-**方法已经固定，不再改：**
-- 网络、训练程序和训练长度与 `../two_stage_vae_20261226/PROTOCOL.md` 相同。
-- 推断时一律打开保护规则 `guarded`（64 次抽样估计 ELBO，低 1 以上就退回）。规则在 12 月 26 日早上定下，原因见 `../two_stage_vae_20261226/REPORT.md`。
-- 没有参数标签，没有 HMC 教师，推断时不给抽样加权。
+**The method is fixed and no longer changes:**
+- Network, training program, and training length are those of `../two_stage_vae_20261226/PROTOCOL.md`.
+- Inference always uses the safeguard `guarded` (the ELBO is estimated with 64 draws; if it is lower by more than 1, go back). The rule was set on the morning of December 26; for the reason see `../two_stage_vae_20261226/REPORT.md`.
+- No parameter labels, no HMC teacher, no weighting of draws at inference.
 
-**种子：** 3101–3105，共五个。3101–3103 已有，3104、3105 用同一程序新训练。五个都报告。主模型是验证 bound 最低的那个。
+**Seeds:** 3101–3105, five in total. 3101–3103 exist already; 3104 and 3105 are trained with the same program. All five are reported. The main model is the one with the lowest validation bound.
 
-**评价：**
-1. **新的 4,096 例（种子 1600005）。** 五个网络都训练完、哈希写入 `selection.json` 之后才生成，只用一次。同时评价原来的单步 VAE（种子 911–915）和更早的默认模型。每例 4,000 次抽样。另外报告不加保护时的结果和退回的例数。
-2. **有 HMC 和 ABC 结果的 256 例（种子 1610001）。** 数据、HMC、ABC 和打分程序（`abc_study.py`）都不变，只换 VAE。补充：只用第一步的结果。
-3. **模型设错。** 16 种情形、每种 512 例（种子 1630001）、五个种子、每例 2,000 次抽样。三档标准、预测检验和 HMC 对照都不变。
-4. **时间。** 计算机换过（2.6 GHz 变为 2.1 GHz），所以两步 VAE、单步 VAE、HMC、标准 ABC 和分解 ABC 在现在的机器上全部重新计时。还是原来的 8 例，单核，没有别的程序在跑。训练时间也按单核计。
+**Evaluation:**
+1. **4,096 new outbreaks (seed 1600005).** Generated only after all five networks have been trained and their hashes written to `selection.json`, and used only once. The earlier one-stage VAE (seeds 911–915) and the older default model are evaluated as well. 4,000 draws per outbreak. The results without the safeguard and the number of outbreaks that go back are reported too.
+2. **The 256 outbreaks with HMC and ABC results (seed 1610001).** The data, HMC, ABC, and the scoring program (`abc_study.py`) are unchanged; only the VAE is replaced. In addition: results of the first stage alone.
+3. **Wrong models.** 16 cases with 512 outbreaks each (seed 1630001), five seeds, 2,000 draws per outbreak. The three categories, the predictive check, and the comparison with HMC are unchanged.
+4. **Time.** The computer has changed (2.6 GHz to 2.1 GHz), so the two-stage VAE, the one-stage VAE, HMC, standard ABC, and factorized ABC are all timed again on the present machine, on the same 8 outbreaks, one core, with no other program running. Training time is also for one core.
 
-**主要比较：** 主模型与 HMC、三种 ABC、单步主模型 913 的配对 RMSE 之比，95% 区间按疫情重抽样 5,000 次。
+**Main comparison:** paired ratios of RMSE of the main model to HMC, the three versions of ABC, and the one-stage main model 913, with 95% intervals from resampling the outbreaks 5,000 times.
 
-结果好坏都报告。看到结果以后不再改方法、不挑种子。
+Good and bad results are reported alike. After the results are seen, the method no longer changes and no seed is picked.

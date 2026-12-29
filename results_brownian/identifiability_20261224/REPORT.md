@@ -1,77 +1,77 @@
-# 只看病例数时，α 为什么难估
+# Why α is hard to estimate from case counts alone
 
-2026-12-24。代码 `src/identifiability.py`，256 例，种子 1620001。
+2026-12-24. Code `src/identifiability.py`, 256 outbreaks, seed 1620001.
 
-## 结论
+## Conclusion
 
-**如果 β(t) 可以自由变化，病例数本身不含任何能确定 α 的信息。** 任何 α 都能配上一条 β(t)，产生完全相同的新增曲线。我们能估出 α，全靠先验假设 β(t) 每天变化不大。
+**If β(t) can vary freely, the case counts themselves contain no information that determines α.** For any α there is a β(t) that gives exactly the same curve of new infections. α can be estimated only because the prior assumes that β(t) changes little from day to day.
 
-## 推导
+## Derivation
 
-设每日新增感染速率 x(t) > 0，S₀、I₀、N 已知。任取 α > 0，令
+Let x(t) > 0 be the rate of new infections, with S₀, I₀, N known. For any α > 0 define
 
 ```
 S(t)   = S0 − ∫₀ᵗ x
-I_α(t) = I0·e^(−αt) + ∫₀ᵗ e^(−α(t−s)) x(s) ds          （恒为正）
-β_α(t) = N·x(t) / ( S(t)·I_α(t) )                      （恒为正）
+I_α(t) = I0·e^(−αt) + ∫₀ᵗ e^(−α(t−s)) x(s) ds          (always positive)
+β_α(t) = N·x(t) / ( S(t)·I_α(t) )                      (always positive)
 ```
 
-代入即得 S' = −β_α S I_α/N = −x，I_α' = x − αI_α。所以 (β_α, α) 是 SIR 的解，且新增曲线正好是 x。α 任意，证毕。
+Substitution gives S' = −β_α S I_α/N = −x and I_α' = x − αI_α. So (β_α, α) solves the SIR model, and its curve of new infections is exactly x. Since α was arbitrary, this completes the proof.
 
-**跟再生数的关系。** 有效再生数 R_eff(t) = β_α S/(Nα) = x(t) / ∫ x(s)·α e^(−α(t−s)) ds（忽略初始项）。这正是 Cori 等人（2013）那类方法的形式：必须从外部给定世代间隔，这里就是均值为 1/α 的指数分布。它们需要这个输入，原因和这里 α 估不出来是同一个。
+**Relation to the reproduction number.** The effective reproduction number is R_eff(t) = β_α S/(Nα) = x(t) / ∫ x(s)·α e^(−α(t−s)) ds (ignoring the initial term). This is the form of methods such as Cori et al. (2013), which need the generation interval from outside; here it is an exponential distribution with mean 1/α. They need this input for the same reason that α cannot be estimated here.
 
-## 已有文献
+## Existing literature
 
-这个不可识别性**不是新结果**，已有文献给出过：
+This non-identifiability is **not a new result**; it is in the literature:
 
-- Pollicott, Wang & Weiss (2012), *J. Biol. Dyn.* 6(2):509–523：给定恢复率，几乎任何感染曲线都能由时变传播率的 SIR 精确拟合。
-- Mummert (2012), *J. Math. Biol.* 67(3):483–507：由新增病例反推 β(t)，并讨论恢复率的可能范围。
-- Hossain & Alam (2026), arXiv:2611.25440：对分数阶 SIR（含普通 SIR）证明，β 不受限时恢复率和初始感染数都不可识别。
+- Pollicott, Wang & Weiss (2012), *J. Biol. Dyn.* 6(2):509–523: for a given recovery rate, almost any infection curve can be fitted exactly by an SIR model with a time-varying transmission rate.
+- Mummert (2012), *J. Math. Biol.* 67(3):483–507: derives β(t) from new cases and discusses the possible range of the recovery rate.
+- Hossain & Alam (2026), arXiv:2611.25440: proves for the fractional SIR (including the ordinary SIR) that with unrestricted β neither the recovery rate nor the initial number of infections is identifiable.
 
-- Inouzhe 等 (2023), arXiv:2301.06385：用贝叶斯 P 样条估 β(t)，文中指出恢复率与 β(t) 不能同时识别。
-- arXiv:2610.05556 (2026)：检索摘要显示它也证明了“只看新增时 β(t) 与移除率不可识别”，并提醒后验变窄可能来自先验。原文因访问限制没有读到，它与这里的结论最接近。
+- Inouzhe et al. (2023), arXiv:2301.06385: estimate β(t) with Bayesian P-splines and point out that the recovery rate and β(t) cannot be identified together.
+- arXiv:2610.05556 (2026): according to the abstract, it also proves that β(t) and the removal rate are not identifiable from new cases alone, and it warns that a narrower posterior may come from the prior. The full text could not be read because of access restrictions; it is the closest to the conclusion here.
 
-所以“α 估不准是因为不可识别”是已知结论。这里补充的是下面的**定量部分**：先验的平滑程度决定了 α 能学到多少，以及这个上限与 VAE、HMC 误差的对接。文献检索没有做全，不能说这是首次。
+So it is already known that α is hard to estimate because it is not identifiable. What is added here is the **quantitative part** below: how the smoothness of the prior determines how much can be learned about α, and how this limit relates to the errors of the VAE and HMC. The literature search was not complete, so no claim of being first is made.
 
-## 数值验证
+## Numerical check
 
-- 对 256 条疫情，把 α 分别设成 0.10、0.15、0.20、0.30、0.40，各自反推 β_α，再正向模拟：新增曲线最大差异是峰值的 7×10⁻¹⁵。
-- 用真 α 反推，得到真 β(t)，最大误差 3×10⁻⁶。
+- For 256 outbreaks, α is set to 0.10, 0.15, 0.20, 0.30, and 0.40, β_α is derived for each, and the model is run forward: the curves of new infections differ by at most 7×10⁻¹⁵ of the peak.
+- With the true α, the derivation returns the true β(t), with a largest error of 3×10⁻⁶.
 
-## 就算数据完美，α 能确定到什么程度
+## How well α can be determined even with perfect data
 
-假设每个感染者都被看到、没有噪声。此时给定 α，新增曲线与 β(t) 一一对应，α 的后验可以在网格上精确算出（公式见代码开头）。
+Suppose that every infection is seen, without noise. Given α, the curve of new infections and β(t) then correspond one-to-one, and the posterior of α can be computed exactly on a grid (formula at the top of the code).
 
-| β 的日波动 σ | α 后验标准差 / 先验标准差 | α 相关系数 | 90% 区间覆盖率 |
+| β daily fluctuation σ | α posterior standard deviation / prior standard deviation | α correlation | 90% interval coverage |
 |---:|---:|---:|---:|
 | 0.005 | 0.08 | 0.996 | 89.5% |
 | 0.01 | 0.16 | 0.983 | 89.5% |
 | 0.02 | 0.31 | 0.942 | 89.5% |
-| **0.05（当前模型）** | **0.56** | **0.80** | 89.5% |
+| **0.05 (current model)** | **0.56** | **0.80** | 89.5% |
 | 0.10 | 0.66 | 0.73 | 91.0% |
 | 0.20 | 0.69 | 0.74 | 91.8% |
 
-覆盖率接近 90%，说明这个精确后验算对了。前四行都是 89.5% 是巧合：另用种子 991 的 1,024 例复查，覆盖率为 89.6%、90.2%、90.4%（σ = 0.005、0.02、0.05），被覆盖的疫情也各不相同。σ 很大时停在 0.69 左右而不是 1，因为 β 的起点仍有先验（中位数 0.35）。
+The coverage is close to 90%, so the exact posterior was computed correctly. The 89.5% in all of the first four rows is a coincidence: another check on 1,024 outbreaks with seed 991 gives coverages of 89.6%, 90.2%, and 90.4% (σ = 0.005, 0.02, 0.05), and the outbreaks covered differ as well. For very large σ the value stays near 0.69 instead of 1 because the starting point of β still has a prior (median 0.35).
 
-**对当前模型的含义**（σ = 0.05）：
+**What this means for the current model** (σ = 0.05):
 
-- 数据完美时，α 的不确定性仍有先验的 56%。
-- 实际数据（报告率 10%，κ = 10）下，HMC 给出约 75%（`reference_ceiling_20261224`，256 例；下表的 64 例是 74%）。
-- 所以多报告一些病例、减少噪声，最多把 75% 降到 56%；想更准，必须有**病例数以外的信息**，比如世代间隔或感染期的研究。
+- With perfect data, 56% of the prior uncertainty about α remains.
+- With realistic data (reporting rate 10%, κ = 10), HMC gives about 75% (`reference_ceiling_20261224`, 256 outbreaks; 74% for the 64 outbreaks in the table below).
+- More reported cases and less noise can therefore lower the 75% to 56% at best; anything more accurate needs **information beyond case counts**, such as studies of the generation interval or the infectious period.
 
-## 实际上报数据（报告率 10%，κ = 10）
+## Realistic reported data (reporting rate 10%, κ = 10)
 
-每个 σ 用同样的 64 例，HMC 计算，方案事先写在 `protocol_noisy.json`。表中是 α 后验标准差除以先验标准差，括号里是 95% 区间。
+Each σ uses the same 64 outbreaks, analyzed with HMC; the protocol was written in advance in `protocol_noisy.json`. The table shows the posterior standard deviation of α divided by the prior standard deviation, with 95% intervals in parentheses.
 
-| β 的日波动 σ | 无噪声 | 有噪声 | 有噪声时 α 相关 | 重跑的例数 |
+| β daily fluctuation σ | Without noise | With noise | α correlation with noise | Outbreaks run again |
 |---:|---:|---:|---:|---:|
-| 0.01 | 0.16 | 0.55（0.52–0.58） | 0.81 | 0 |
-| 0.02 | 0.30 | 0.63（0.60–0.65） | 0.78 | 0 |
-| 0.05 | 0.54 | 0.74（0.72–0.77） | 0.65 | 4 |
-| 0.1 | 0.64 | 0.83（0.82–0.85） | 0.49 | 11 |
+| 0.01 | 0.16 | 0.55 (0.52–0.58) | 0.81 | 0 |
+| 0.02 | 0.30 | 0.63 (0.60–0.65) | 0.78 | 0 |
+| 0.05 | 0.54 | 0.74 (0.72–0.77) | 0.65 | 4 |
+| 0.1 | 0.64 | 0.83 (0.82–0.85) | 0.49 | 11 |
 
-- 第一次运行时，σ = 0.05 有 4 例、σ = 0.1 有 11 例没过收敛检查，按方案用更小步长和 6,000 次抽样重跑，全部通过。
-- **σ = 0.2 没有可用结果：** 37 例重跑后仍有 11 例不收敛（最大 Rhat 2.1），四条链互不一致，可能停在不同的峰上。图中没有画这个点，也不对它下结论。第一次运行的结果保留在 `results_noisy_first_run.json`。
-- β 越平稳，α 越好估，但噪声让好处变小：σ = 0.01 时，无噪声只剩 16%，有噪声还剩 55%。
+- In the first run, 4 outbreaks at σ = 0.05 and 11 at σ = 0.1 failed the convergence checks. As laid down in the protocol, they were run again with a smaller step size and 6,000 draws, and all passed.
+- **σ = 0.2 has no usable result:** after 37 outbreaks were run again, 11 still did not converge (largest Rhat 2.1); the four chains disagree and may sit on different modes. This point is not drawn in the figure, and no conclusion is made about it. The results of the first run are kept in `results_noisy_first_run.json`.
+- The more stable β is, the easier it is to estimate α, but noise reduces the benefit: at σ = 0.01, 16% remains without noise and 55% with noise.
 
-图：`alpha_information.pdf`。
+Figure: `alpha_information.pdf`.

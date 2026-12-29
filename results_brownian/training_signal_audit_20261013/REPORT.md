@@ -1,27 +1,27 @@
-# 原VAE训练信号审计
+# Check of the training signal of the original VAE
 
-本轮不改生产权重，不加预测后处理。用新模拟病例检查训练信号和此前失败的refinement小实验。所有优化仅使用病例，未使用参数真值或参考后验。
+This round changes no production weights and adds no post-processing of predictions. Newly simulated cases are used to check the training signal and the earlier small refinement experiment that failed. All optimization uses the cases only, without true parameters or reference posteriors.
 
-## 找到的实验设计薄弱处
+## Weak point found in the design of the experiment
 
-此前“局部优化能改善”的诊断用了1000步，但refinement试验每批只做8步局部优化，然后让网络学习该结果。不能把后者失败解释成前者的改进一定无法学习。
+The earlier diagnosis that local optimization helps used 1000 steps, but the refinement experiment ran only 8 steps of local optimization per batch and then let the network learn the result. The failure of the latter does not mean that the improvement of the former can never be learned.
 
-这次在同一批32个新病例上直接比较：
+This time the two are compared directly on the same 32 new outbreaks:
 
-- 8步后，平均观测ELBO改善0.02911 nats/病例，配对Monte Carlo标准误0.00257。
-- 延续到256步后，改善0.39759，标准误0.00333，约为8步的13.7倍。
-- 这衡量训练目标，不是参数准确率或覆盖率；只有一个固定批次，不代表总体推广收益，也未证明256步已收敛。
+- 8 steps: the mean ELBO of the observations improves by 0.02911 nats per outbreak, with a paired Monte Carlo standard error of 0.00257.
+- After 256 steps the gain is 0.39759, standard error 0.00333, about 13.7 times that of 8 steps.
+- This measures the training objective, not the accuracy of the parameters or the coverage. It is one fixed batch, so it does not represent an overall gain, and it does not show that 256 steps have converged.
 
-8步结果虽然有所改善，但附加学习项的梯度范数115.23，原ELBO梯度范数26.94，比例4.28。两项梯度夹角余弦0.742，既不是完全一致，也不是完全相反。直接等权相加后受全局裁剪，原始梯度整体乘约0.073。这个权重设置使较浅的局部结果对更新有较强影响，是值得修正的设计，尚不能断言它就是所有失败的因果来源。
+The result after 8 steps is somewhat better, but the gradient of the added learning term has norm 115.23 against 26.94 for the original ELBO gradient, a ratio of 4.28. The cosine between the two gradients is 0.742, neither fully aligned nor opposed. After adding them with equal weight and global clipping, the raw gradient is multiplied by about 0.073. With this weighting the shallow local result has a strong influence on the update. This design should be corrected, but it cannot be claimed to be the cause of every failure.
 
-## 没有支持的简单解释
+## Simple explanations that are not supported
 
-在固定首批64条病例上，32抽样与256抽样的平均梯度方向都比较稳定，独立32抽样梯度余弦中位数0.958，256为0.995；alpha-head分别约0.998和1.000。更大抽样降低噪声，但没有直接证明仅靠增加抽样就能解决欠覆盖。其他批次噪声程度不同，详细记录见results.json。
+On the fixed first batch of 64 outbreaks, the direction of the mean gradient is fairly stable with both 32 and 256 draws: the median cosine between independent gradients is 0.958 with 32 draws and 0.995 with 256; for the alpha head about 0.998 and 1.000. More draws reduce the noise, but this does not show that more draws alone would solve the low coverage. The noise level differs in other batches; for details see results.json.
 
-8批、每批8次的原训练梯度检查均触发clip=10。频繁裁剪值得监测，但Adam有自适应缩放，因此不能把裁剪倍数直接当成实际学习率缩水，更不能据此直接删除裁剪。
+In 8 batches with 8 checks each, the original training gradient always triggered clip=10. Frequent clipping should be watched, but Adam rescales adaptively, so the clipping factor is not the same as a smaller learning rate, and this is no reason to remove the clipping.
 
-## 结论
+## Conclusion
 
-当前最具体的发现是前一轮训练改法没有充分检验“学习更充分的局部优化结果”：8步局部优化偏浅，附加项梯度却较强。下一次应先确保局部目标有足够改善，再检查附加项权重是否合适，并用相同计算预算和新验证病例做对照。保持预测为一次VAE前向；不能将这些局部诊断成绩当成正式模型成绩。
+The most concrete finding so far: the previous training change did not really test learning from a well optimized local result, because 8 steps of local optimization are too few while the gradient of the added term is strong. Next time, first make sure that the local objective improves enough, then check whether the weight of the added term is suitable, and compare with the same computing budget and new validation cases. Predictions stay one forward pass of the VAE; these local diagnostic results must not be presented as results of the main model.
 
-这不是发现了一个已证实解释全部欠覆盖的公式bug。本轮生产模型保持不变，结论不能覆盖未检查的误差来源。
+No bug in a formula was found that would explain all of the low coverage. The production model is unchanged in this round, and the conclusions do not extend to sources of error that were not checked.

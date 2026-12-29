@@ -1,46 +1,46 @@
-# 代码导航
+# Guide to the code
 
-从项目根目录运行 `python run.py ...`，或 `python src/脚本名.py ...`。
+From the project root, run `python run.py ...` or `python src/script_name.py ...`.
 
-| 要看什么 | 文件 |
+| What | File |
 |---|---|
-| 一次编码器推断 | `infer_elbo_only.py` |
-| SIR 与 Hybrid 基础模型 | `sir_hybrid_vae.py` |
-| 两参数模拟器与纯 SIR 数值参考 | `experiment_alpha.py` |
-| MLP 编码器与基础 ELBO | `train_elbo_only.py` |
-| 当前可弯曲后验 | `train_curved_elbo.py` |
-| 每轮新数据的对照 | `train_fresh_elbo.py` |
-| 8 与 32 次抽样的对照 | `train_sampling_elbo.py` |
-| 最新候选评价 | `evaluate_sampling_elbo.py` |
-| 最新参数直线散点图 | `plot_parameter_recovery.py` |
+| Inference with one pass of the encoder | `infer_elbo_only.py` |
+| SIR and hybrid base models | `sir_hybrid_vae.py` |
+| Two-parameter simulator and numerical reference for the pure SIR model | `experiment_alpha.py` |
+| MLP encoder and basic ELBO | `train_elbo_only.py` |
+| Current curved posterior | `train_curved_elbo.py` |
+| Control with new data in every epoch | `train_fresh_elbo.py` |
+| 8 against 32 draws | `train_sampling_elbo.py` |
+| Evaluation of the latest candidate | `evaluate_sampling_elbo.py` |
+| Latest scatter plots of the parameters with the identity line | `plot_parameter_recovery.py` |
 
-`evaluate_*` 是各阶段评价，`summarize_*` 生成报告和图，`diagnose_*` 用于问题定位。`train_mixture_elbo.py` 是未采用为默认版本的混合后验候选。
-`inspect_patterns.py`、`check_posterior_vs_grid.py` 服务于历史三参数 Hybrid，使用时注意 checkpoint 所属版本。
+`evaluate_*` evaluates each stage, `summarize_*` writes reports and figures, and `diagnose_*` helps to locate problems. `train_mixture_elbo.py` is a mixture-posterior candidate that was not made the default.
+`inspect_patterns.py` and `check_posterior_vs_grid.py` belong to the earlier three-parameter hybrid; check which version a checkpoint comes from.
 
-## 温度驱动 β(t) 的独立同模型对照
+## Separate control with temperature-driven β(t) and the same model
 
-- `temperature_beta_vae.py`：共享生成器、温度公式、SIR 解码器与条件编码器。
-- `train_temperature_beta.py`：仅用病例和温度训练普通 ELBO。
-- `evaluate_temperature_beta.py`：验证集选择与新的测试集评价。
-- `plot_temperature_beta.py`：温度示例、β(t) 恢复、参数散点图和报告。
-- `predict_temperature_beta.py`：一次编码器推断温度驱动的 β(t)。
-- `improve_temperature_beta.py`：固定数据与每轮新数据的继续训练对照，无参数监督。
-- `evaluate_temperature_improvement.py`：先固定验证集选择，再评价全新测试数据。
-- `plot_temperature_improvement.py`：新旧模型在同一批新曲线上的比较图及报告。
-- `temperature_curved_vae.py`：单位雅可比的弯曲后验，保留原温度与 SIR 解码器。
-- `train_temperature_curved.py`：高斯后验与弯曲后验在同一批新训练数据上的对照。
-- `evaluate_temperature_curved.py`：验证后固定选择，在独立新测试集上评价。
-- `plot_temperature_curved.py`、`predict_temperature_curved.py`：本轮图表、报告和一次编码器预测。
+- `temperature_beta_vae.py`: shared simulator, temperature formula, SIR decoder, and conditional encoder.
+- `train_temperature_beta.py`: trains with the ordinary ELBO, using cases and temperature only.
+- `evaluate_temperature_beta.py`: choice on the validation set and evaluation on a new test set.
+- `plot_temperature_beta.py`: temperature examples, recovery of β(t), scatter plots of the parameters, and the report.
+- `predict_temperature_beta.py`: infers temperature-driven β(t) with one pass of the encoder.
+- `improve_temperature_beta.py`: compares continued training on fixed data with new data in every epoch, without parameter supervision.
+- `evaluate_temperature_improvement.py`: fixes the choice on the validation set first, then evaluates completely new test data.
+- `plot_temperature_improvement.py`: figures and report comparing the old and new models on the same new curves.
+- `temperature_curved_vae.py`: curved posterior with unit Jacobian, keeps the original temperature and SIR decoder.
+- `train_temperature_curved.py`: compares a Gaussian and a curved posterior on the same new training data.
+- `evaluate_temperature_curved.py`: fixes the choice after validation and evaluates on a new independent test set.
+- `plot_temperature_curved.py`, `predict_temperature_curved.py`: figures and report of this round, and prediction with one pass of the encoder.
 
-这里温度可观测，温度函数形式预设，未知参数为 β0、α、κ；暂不加入原 Hybrid 的自由神经残差。
+Here the temperature is observed and the form of the temperature function is given; the unknown parameters are β0, α, κ. The free neural residual of the original hybrid is left out for now.
 
-## Brownian log β 的独立可行性实验
+## Brownian log β: separate feasibility experiment
 
-- `brownian_beta_vae.py`：随机轨迹先验、SIR 解码器、具有相关性的高斯增量后验和普通 ELBO。
-- `experiment_brownian_beta.py`：训练、验证选模、独立测试与图表。
-- `predict_brownian_beta.py`：只输入120天病例的回顾性轨迹估计。
+- `brownian_beta_vae.py`: prior of the random path, SIR decoder, Gaussian posterior with correlated increments, and the ordinary ELBO.
+- `experiment_brownian_beta.py`: training, choice of the model on the validation set, independent test, and figures.
+- `predict_brownian_beta.py`: retrospective estimate of the path from 120 days of cases only.
 
-固定其他参数和波动幅度，不使用温度；见 `results_brownian/README.md`。
+The other parameters and the size of the fluctuations are fixed, and no temperature is used; see `results_brownian/README.md`.
 
 Brownian extensions: `brownian_markov_vae.py` (failed coverage candidate), `brownian_precision_vae.py` (rank-24 information posterior), their `train_*` scripts, `check_brownian_coverage.py` (frozen-model confirmation), and `calibrate_brownian_intervals.py` (separate simulated-truth split conformal calibration).
 

@@ -1,98 +1,98 @@
-# 加了家庭以后，哪些参数能估出来，需要什么数据
+# With households: which parameters can be estimated and which data are needed
 
-2026-12-26。实验方案在 `PROTOCOL.md`（正式运行前写好），数字在 `results.json`。
+2026-12-26. The protocol is in `PROTOCOL.md` (written before the main runs), the numbers are in `results.json`.
 
-## 结论
+## Conclusion
 
-1. **只有病例数时，加家庭结构没有用。** 家庭内传染的两个参数（SAR、ψ）基本估不出来，α 也不比原来估得更准。
-2. **血检能估家庭参数，核酸能估 α。** 两样都做，三个常数和 βc(t) 都明显变准。
-3. **需要的户数不小。** 想把 SAR 的不确定性降到先验的一半，大约要血检 2,900 户。
-4. **用方程代替随机模拟没有带来看得出的误差。** 所以这个模型有标准答案（HMC），可以拿来检验 VAE 和 ABC。
+1. **With case counts alone, adding households does not help.** The two parameters of transmission within households (SAR, ψ) can hardly be estimated, and α is estimated no better than before.
+2. **Blood tests give the household parameters, PCR tests give α.** With both, all three constants and βc(t) become clearly more accurate.
+3. **Many households are needed.** Halving the prior uncertainty about SAR takes blood tests in about 2,900 households.
+4. **Using equations instead of a stochastic simulation causes no visible error.** So this model has a reference answer (HMC) against which the VAE and ABC can be tested.
 
-## 为什么只有病例数不行
+## Why case counts alone are not enough
 
-图（PDF）：[同一条病例曲线，三种解释](figures/same_curve.pdf)
+Figure (PDF): [one case curve, three explanations](figures/same_curve.pdf)
 
-左图是三种家庭传染强度（SAR 0.08、0.20、0.40）给出的每日期望报告数。三条线完全重合，最大差别是峰值的 10⁻¹³。只要把社区传播 βc(t) 相应调低一点（中图），就能抵消家庭传染的变化。
+The left panel shows the expected daily reports for three strengths of household transmission (SAR 0.08, 0.20, 0.40). The three lines coincide, with a largest difference of 10⁻¹³ of the peak. A suitably lower transmission in the community βc(t) (middle panel) cancels the change within households.
 
-但家里几个人被感染（右图）完全不同：SAR 0.08 时，四口之家全部感染的占 4%；SAR 0.40 时占 17%。所以必须有家庭数据。
+But the number of infected members per household (right panel) is completely different: with SAR 0.08, everybody is infected in 4% of the households of four; with SAR 0.40, in 17%. So household data are necessary.
 
-一般地说：
+In general:
 
-- **病例数**只告诉我们每天总共多少人感染。任意给定 α、SAR、ψ，都能找到一条 βc(t) 配出同样的曲线，只要家庭内传染本身不超过总数。
-- **疫情结束时的血检**由“从社区被感染的机会”和 βh/α、ψ 决定，和 α 本身无关。所以它能估 SAR 和 ψ，不能估 α。
-- **核酸**告诉我们现在有多少人有传染性。它和每天新增一比，就得到感染期，也就是 α。
+- **Case counts** only tell how many people are infected in total each day. For any α, SAR, ψ there is a βc(t) that gives the same curve, as long as the infections within households do not exceed the total.
+- **Blood tests at the end** depend on the chance of infection from the community and on βh/α and ψ, but not on α itself. So they can estimate SAR and ψ, but not α.
+- **PCR tests** tell how many people are infectious now. Compared with the daily new infections, this gives the infectious period, and thus α.
 
-## 结果
+## Results
 
-32 例模拟疫情，每种数据各跑一次 HMC。表里是**剩下的不确定性**：后验标准差 ÷ 先验标准差。1 表示什么也没学到。
+32 simulated outbreaks with one HMC run for each kind of data. The table shows the **remaining uncertainty**: posterior standard deviation ÷ prior standard deviation. 1 means that nothing was learned.
 
-| 数据 | α | SAR | ψ | βc(t) |
+| Data | α | SAR | ψ | βc(t) |
 |---|---:|---:|---:|---:|
-| A 只有病例数 | 0.74 | **0.96** | **0.99** | 0.61 |
-| B + 最后血检 2,000 户 | 0.61 | 0.47 | 0.53 | 0.57 |
-| C + 核酸 8 轮 × 250 户 | 0.33 | 0.74 | 0.87 | 0.53 |
-| D + 核酸和血检 8 轮 × 250 户 | 0.31 | 0.44 | 0.54 | 0.41 |
+| A case counts only | 0.74 | **0.96** | **0.99** | 0.61 |
+| B + blood tests in 2,000 households at the end | 0.61 | 0.47 | 0.53 | 0.57 |
+| C + PCR tests, 8 rounds × 250 households | 0.33 | 0.74 | 0.87 | 0.53 |
+| D + PCR and blood tests, 8 rounds × 250 households | 0.31 | 0.44 | 0.54 | 0.41 |
 
-图（PDF）：[四种数据](figures/designs.pdf)
+Figure (PDF): [four kinds of data](figures/designs.pdf)
 
-按事先定好的说法（小于 0.5 算“能估出来”，大于 0.8 算“基本估不出来”）：
+In the wording set in advance (below 0.5 = can be estimated, above 0.8 = hardly at all):
 
-- A：SAR 和 ψ 基本估不出来。
-- B：SAR 能估出来，α 和 ψ 能估出一部分。
-- C：α 能估出来，SAR 能估出一部分，ψ 基本估不出来。
-- D：α、SAR、βc(t) 能估出来，ψ 能估出一部分。
+- A: SAR and ψ can hardly be estimated.
+- B: SAR can be estimated, α and ψ partly.
+- C: α can be estimated, SAR partly, ψ hardly at all.
+- D: α, SAR, βc(t) can be estimated, ψ partly.
 
-## 需要多少户
+## How many households are needed
 
-图（PDF）：[户数](figures/households_needed.pdf)
+Figure (PDF): [number of households](figures/households_needed.pdf)
 
-这张图用快速近似（256 例）算出。在同样的 32 例上，它和 HMC 的结果最多差 0.05。
+This figure comes from the fast approximation (256 outbreaks). On the same 32 outbreaks it differs from HMC by at most 0.05.
 
-| 把不确定性降到先验的一半 | α | SAR | ψ |
+| Halving the prior uncertainty | α | SAR | ψ |
 |---|---:|---:|---:|
-| B 血检（最后一次） | 做不到 | 约 2,900 户 | 约 4,700 户 |
-| C 核酸（分 8 轮） | 约 700 户次 | 超过 12,800 | 超过 12,800 |
-| D 两样都做（分 8 轮） | 约 540 户次 | 约 2,200 户次 | 约 4,900 户次 |
+| B blood tests (once at the end) | not possible | about 2,900 households | about 4,700 households |
+| C PCR tests (8 rounds) | about 700 visits | more than 12,800 | more than 12,800 |
+| D both (8 rounds) | about 540 visits | about 2,200 visits | about 4,900 visits |
 
-2,000 户不是随便定的：日内瓦的血检研究有 2,267 户、4,534 人（Bi 等，2021）。
+2,000 households are a realistic number: the serology study in Geneva had 2,267 households with 4,534 people (Bi et al., 2021).
 
-## 用方程代替随机模拟，会不会出错
+## Does using equations instead of a stochastic simulation cause errors
 
-HMC 用的是人口很多时的方程。真实疫情是一个人一个人随机传染的，一开始只有 20 个感染者，运气影响很大。所以另外用逐人随机模拟（10 万人）生成了同样 32 组参数的疫情，再用同一个 HMC 去估。
+HMC uses equations that hold for a large population. A real epidemic spreads at random from person to person, and with only 20 infections at the start, chance matters a lot. So outbreaks with the same 32 sets of parameters were also generated by a stochastic simulation of individuals (100,000 people) and analyzed with the same HMC.
 
-- 剩下的不确定性和上表最多差 0.02。
-- 90% 区间盖住真值的比例，三个常数平均 90%（随机模拟组）和 88%（方程组）。每格只有 32 例，单个格子的误差约 ±10 个百分点。
-- 最低的一格是方程组 C 的 α，78%；随机模拟组的同一格是 91%。32 个格子里出现一个这样的偏差不奇怪。
+- The remaining uncertainty differs from the table above by at most 0.02.
+- 90% intervals cover the truth in 90% (stochastic simulation) and 88% (equations) of the cases, averaged over the three constants. Each cell has only 32 outbreaks, so the error of a single cell is about ±10 percentage points.
+- The lowest cell is α under C with the equations, 78%; the same cell with the stochastic simulation has 91%. One such deviation among 32 cells is not surprising.
 
-## 如果报告率也不知道
+## If the reporting rate is unknown as well
 
-上面都假设报告率正好是 10%。如果报告率也要估（先验中位数 10%，95% 范围约 4%–27%），快速近似的结果是：
+All of the above assumes a reporting rate of exactly 10%. If the reporting rate has to be estimated too (prior median 10%, 95% range about 4%–27%), the fast approximation gives:
 
-- 只有核酸时，α 从 0.39 变差到 0.45。
-- 有血检时几乎不变，因为血检同时把报告率定下来了（不确定性降到先验的 15%）。
+- With PCR tests alone, α gets worse, from 0.39 to 0.45.
+- With blood tests almost nothing changes, because they also determine the reporting rate (its uncertainty falls to 15% of the prior).
 
-这是血检的另一个好处。真实数据里报告率通常不知道，所以 D 比 C 稳妥。
+This is another advantage of blood tests. In real data the reporting rate is usually unknown, so D is safer than C.
 
-## 限制
+## Limitations
 
-- 检测假设完全准确，核酸阳性等于有传染性。真实的核酸阳性期更长，抗体也会漏检。
-- 家庭之间没有差别，没有年龄，家庭内的接触只由人数决定。
-- 家庭人数的比例是 1–6 人：28%、34%、16%、13%、6%、3%。合并成“1 人、2–3 人、4–5 人、6 人以上”后是 28%、50%、19%、3%，和联合国家庭数据库里美国 2015 年的 27.9%、49.5%、18.8%、3.8% 接近。2 人和 3 人、4 人和 5 人之间怎么分，还需要一个来源，可以用美国普查局的表 HH-4。
-- SAR 和 ψ 的先验是本研究设定的，参考了 Cauchemez 等（2009）。日内瓦的估计是 17.3%，英国 ONS 调查是 15%–35%，都在先验范围内。
-- 每组只有 32 例，所以比较方法之间的小差别要看下一步的实验。
+- The tests are assumed to be perfect, and PCR positive means infectious. In reality people stay PCR positive for longer, and antibody tests miss some infections.
+- Households do not differ, there is no age, and contacts within households depend only on the size.
+- The shares of household sizes 1–6 are 28%, 34%, 16%, 13%, 6%, 3%. Grouped as 1, 2–3, 4–5, and 6 or more members they are 28%, 50%, 19%, 3%, close to the values for the United States in 2015 in the UN household database, 27.9%, 49.5%, 18.8%, 3.8%. The split between 2 and 3 members and between 4 and 5 members still needs a source, for example table HH-4 of the US Census Bureau.
+- SAR and ψ have priors set in this study, based on Cauchemez et al. (2009). The estimate from Geneva is 17.3% and the UK ONS survey gives 15%–35%, both within the prior range.
+- Each set has only 32 outbreaks, so small differences between the methods have to wait for the next experiment.
 
-## 怎么做的，核对过什么
+## How it was done and what was checked
 
-- 模型 `src/household_model.hpp`，HMC `src/household_hmc.cpp`，近似 `src/household_information.py`，流程 `src/household_identifiability.py`。
-- 256 次 HMC 全部合格：R-hat 最大 1.010，ESS 最少 1,813，没有 divergence。其中 29 次第一遍不合格，按方案加长重跑后合格（`repeated_runs.json`）。
-- 模型和似然用另外写的程序核对（`tests/check_household.py`）。HMC 用另一种不需要梯度的抽样方法核对（`tests/check_household_hmc.py`）。
-- 第一版 HMC 在只有病例数时有很多 divergence，会漏掉家庭传染较强的那部分后验。原因是后验太弯。改成沿着“保持病例曲线”的方向走以后解决了，正式结果全部用新版。
+- Model `src/household_model.hpp`, HMC `src/household_hmc.cpp`, approximation `src/household_information.py`, workflow `src/household_identifiability.py`.
+- 256 HMC runs all passed: largest R-hat 1.010, smallest ESS 1,813, no divergences. 29 of them failed the first time and passed after the longer repetition laid down in the protocol (`repeated_runs.json`).
+- The model and the likelihood were checked with separately written code (`tests/check_household.py`). HMC was checked with another sampling method that needs no gradients (`tests/check_household_hmc.py`).
+- With case counts alone, the first version of HMC had many divergences and missed the part of the posterior with strong household transmission, because the posterior is too curved. Moving along directions that keep the case curve solved this, and all main results use the new version.
 
-## 相关文献
+## Related literature
 
-- Bi 等 (2021), *Nature Communications* 12:3643：日内瓦 2,267 户血检，估计家庭内和家庭外的感染风险。
-- House 等 (2022), *Statistical Methods in Medical Research* 31:1738–1756：英国 ONS 多轮核酸调查，家庭不超过 6 人。
-- Kinyanjui, Pellis, House (2016), *Epidemics* 16:17–26：家庭抽样的户数和次数怎样影响信息量。
-- Brooks, House, Pellis (2026), arXiv:2603.25235：只有总数、没有按家庭人数分开的数据时，传染强度和人数效应不能同时估出来。
-- Walker 等 (2017), *PLoS ONE* 12(10):e0185910：从家庭数据同时估家庭内、家庭间传染和恢复率。
+- Bi et al. (2021), *Nature Communications* 12:3643: blood tests in 2,267 households in Geneva; estimates the risk of infection inside and outside the household.
+- House et al. (2022), *Statistical Methods in Medical Research* 31:1738–1756: UK ONS survey with repeated PCR tests, households of up to 6 members.
+- Kinyanjui, Pellis, House (2016), *Epidemics* 16:17–26: how the number of households and of sampling times affects the information.
+- Brooks, House, Pellis (2026), arXiv:2603.25235: with totals only, not split by household size, the strength of transmission and the effect of size cannot both be estimated.
+- Walker et al. (2017), *PLoS ONE* 12(10):e0185910: estimates transmission within and between households and the recovery rate together from household data.

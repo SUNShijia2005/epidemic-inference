@@ -1,21 +1,21 @@
-# 未知alpha与Brownian beta(t)的联合VAE
+# Unknown alpha and Brownian beta(t): joint VAE
 
-现在每条疫情的alpha未知，但在该疫情内保持常数。先验log(alpha)~N(log(0.2),0.2²)，沿用历史模型的alpha先验。beta(t)仍为Brownian log轨迹。rho=0.1、k=10、人口100000、初始感染20、beta波动幅度0.05仍已知。没有温度输入。
+The alpha of each outbreak is now unknown but constant within it. Prior log(alpha)~N(log(0.2),0.2²), the alpha prior of the earlier models. beta(t) is still a Brownian path on the log scale. rho=0.1, k=10, population 100000, 20 initial infections, and the fluctuation size 0.05 of beta are still known. There is no temperature input.
 
-编码器直接输出121维联合高斯近似后验（120个beta初值/增量坐标和1个alpha坐标），从基础精度矩阵I+UUᵀ出发，加入行列式为1的alpha-beta剪切变换，表达传播率与恢复率的混淆方向；仍是联合高斯，KL精确计算。时序编码器和新增alpha输出头共同训练，旧初始网络冻结。SIR解码器使用抽样得到的未知alpha，不再使用固定0.2。
+The encoder directly returns a 121-dimensional joint Gaussian approximation of the posterior (120 coordinates for the initial value/increments of beta and 1 for alpha). It starts from the base precision matrix I+UUᵀ and adds an alpha-beta shear with determinant 1, which expresses the direction in which the transmission rate and the recovery rate are confused. The result is still a joint Gaussian, and the KL is computed exactly. The time-series encoder and the new alpha output head are trained together; the old network for the initial value is frozen. The SIR decoder uses the drawn unknown alpha instead of the fixed 0.2.
 
-训练只用病例ELBO，不使用真实参数标签、MCMC教师或区间校准。新病例一次前向得到beta和alpha后验摘要及log尺度相关性。训练60轮，每轮2048条新模拟曲线；验证512条只按ELBO选第60轮，之后才生成2048条新测试曲线。
+Training uses only the ELBO of the cases: no labels of true parameters, no MCMC teacher, no interval calibration. For new cases, one forward pass gives posterior summaries of beta and alpha and their correlation on the log scale. Training took 60 epochs with 2048 newly simulated curves each; on 512 validation curves, epoch 60 was chosen by the ELBO alone, and only then were 2048 new test curves generated.
 
-- beta轨迹RMSE：0.14510
-- beta逐日90%区间覆盖率：72.65%
-- alpha RMSE：0.03739
-- alpha相关性：0.4476
-- alpha90%区间覆盖率：62.16%
-- 不看病例的alpha先验均值RMSE：0.04017
+- beta path RMSE: 0.14510
+- beta daily 90% interval coverage: 72.65%
+- alpha RMSE: 0.03739
+- alpha correlation: 0.4476
+- alpha 90% interval coverage: 62.16%
+- RMSE of the alpha prior mean, without looking at the cases: 0.04017
 
-固定alpha旧模型在相同未知alpha数据上的结果保存在metrics.json，只是错误固定alpha的对照；不能把此前已知alpha数据上的覆盖率与本轮直接比较。本轮仅单训练种子和同机制模拟，beta与alpha更容易混淆，不能保证可识别性或准确后验。
-## 使用与限制
+The results of the old fixed-alpha model on the same data with unknown alpha are in metrics.json; they only show what happens when alpha is fixed wrongly. The earlier coverage on data with known alpha cannot be compared directly with this round. This round has a single training seed and simulations from the same mechanism; beta and alpha are easier to confuse, and neither identifiability nor an accurate posterior is guaranteed.
+## Use and limitations
 
-默认 `run.py predict-brownian` 已接到本实验版，同时输出 alpha 和 beta 的后验均值与90%区间。固定 alpha 的旧权重仍保留，可通过显式指定 checkpoint 使用。新版恢复了联合估计的任务范围，但目前估计精度和区间可靠性仍不足，不能视为已完成校准的模型。alpha 后验均值明显向先验中心收缩。
+The default `run.py predict-brownian` now uses this experimental version and returns posterior means and 90% intervals of both alpha and beta. The old weights with fixed alpha are kept and can be used by naming the checkpoint explicitly. The new version restores joint estimation, but its accuracy and the reliability of its intervals are still insufficient, so it does not count as a calibrated model. The posterior mean of alpha clearly shrinks toward the center of the prior.
 
-已验证未知 alpha 解码器的解析梯度与自动微分一致、联合协方差与KL计算一致，并完成默认预测入口检查。前5条病例的均值和区间与批量测试结果一致；相关性摘要因浮点批处理差异的最大绝对差约0.000096。预测没有使用真值或区间校准。
+Checked: the analytic gradient of the decoder with unknown alpha agrees with automatic differentiation, the joint covariance agrees with the KL computation, and the default prediction entry point works. For the first 5 case series, means and intervals agree with the batch test results; the correlation summary differs by at most about 0.000096 because of floating-point batching. The predictions use no true values and no interval calibration.

@@ -1,15 +1,15 @@
 """
-数据体检 check_training_data.py
+Health check of the data: check_training_data.py
 ================================================================================
-几秒钟跑完，确认生成的 (θ, x) 训练集健不健康。重点查四件事：
-  1. 空疫情样本：初始 40 个感染者有时直接熄火，incidence 全 0 或极小 ——
-     这种样本对 VAE 是纯噪声，占比过高要处理（加大 I0、或过滤）。
-  2. 先验覆盖：R0、SAR、rho 等有没有铺满先验范围（没有断层/塌缩）。
-  3. θ 和 x 有没有 NaN / Inf（数值炸掉）。
-  4. 家户信号：SAR 越高，size-2 家户「两人都感染」的比例应越高
-     —— 这是 proposal 说的、让网路能学到 beta_h 的关键信号，画出来确认它真的存在。
+Runs in a few seconds and confirms that the generated (θ, x) training set is sound. It checks four things:
+  1. Samples without an epidemic: the 40 initial infections sometimes die out at once, so incidence is all 0 or tiny.
+     Such samples are pure noise for the VAE. If there are too many, act (larger I0, or filter them out).
+  2. Prior coverage: do R0, SAR, rho, etc. fill the prior range (no gaps, no collapse).
+  3. Do θ and x contain NaN / Inf (numerical blow-up)?
+  4. Household signal: the higher the SAR, the larger the share of size-2 households with both members infected.
+     This is the key signal in the proposal from which the network can learn beta_h; the plot confirms that it really exists.
 
-用法：
+Usage:
   python check_training_data.py --dir ./training_data
 """
 
@@ -24,7 +24,7 @@ import matplotlib.pyplot as plt
 def load_all(data_dir):
     paths = sorted(glob.glob(os.path.join(data_dir, "shard_*.npz")))
     if not paths:
-        raise SystemExit(f"在 {data_dir} 找不到 shard_*.npz")
+        raise SystemExit(f"{data_dir} contains no shard_*.npz")
     scal, q, inc, hh = [], [], [], []
     names = None
     for p in paths:
@@ -48,53 +48,53 @@ def main(data_dir):
     R0 = scal[:, idx["R0"]]; SAR = scal[:, idx["SAR"]]
     rho = scal[:, idx["rho"]]; alpha = scal[:, idx["alpha"]]
 
-    print(f"===== 数据体检：{data_dir} =====")
-    print(f"分片数 {n_shards}，样本数 {n}")
-    print(f"incidence 形状 {inc.shape}，hh_finalsize 形状 {hh.shape}，q 形状 {q.shape}")
+    print(f"===== Health check of the data: {data_dir} =====")
+    print(f"{n_shards} shards, number of samples {n}")
+    print(f"incidence shape {inc.shape}, hh_finalsize shape {hh.shape}, q shape {q.shape}")
 
     # 1. NaN / Inf
     bad_theta = (~np.isfinite(scal)).any(1) | (~np.isfinite(q)).any(1)
     bad_x = (~np.isfinite(inc)).any((1, 2)) | (~np.isfinite(hh)).any(1)
-    print(f"\n[1] 数值检查：θ 含 NaN/Inf 的样本 {bad_theta.sum()}，"
-          f"x 含 NaN/Inf 的样本 {bad_x.sum()}  "
-          f"{'✅ 干净' if (bad_theta.sum()+bad_x.sum())==0 else '⚠️ 有问题'}")
+    print(f"\n[1] numerical check: samples with NaN/Inf in θ {bad_theta.sum()}, "
+          f"samples with NaN/Inf in x {bad_x.sum()}  "
+          f"{'✅ clean' if (bad_theta.sum()+bad_x.sum())==0 else '⚠️ problem found'}")
 
-    # 2. 空疫情：整条 incidence 的总通报数
-    total_reported = inc.sum((1, 2))       # 每个样本一生的总通报病例
+    # 2. no epidemic: total number of reports over the whole incidence curve
+    total_reported = inc.sum((1, 2))       # total reported cases of each sample
     dead = total_reported == 0
-    tiny = total_reported < 5              # 几乎没起来
-    print(f"\n[2] 疫情规模（总通报病例 / 样本）：")
-    print(f"    中位数 {np.median(total_reported):.0f}，"
-          f"5%分位 {np.percentile(total_reported,5):.0f}，"
-          f"95%分位 {np.percentile(total_reported,95):.0f}")
-    print(f"    完全没通报 (=0) 的样本：{dead.sum()} ({dead.mean()*100:.1f}%)")
-    print(f"    几乎没起来 (<5)  的样本：{tiny.sum()} ({tiny.mean()*100:.1f}%)")
+    tiny = total_reported < 5              # almost no epidemic
+    print(f"\n[2] epidemic size (total reported cases / sample):")
+    print(f"    median {np.median(total_reported):.0f}, "
+          f"5% quantile {np.percentile(total_reported,5):.0f}, "
+          f"95% quantile {np.percentile(total_reported,95):.0f}")
+    print(f"    samples without any report (=0): {dead.sum()} ({dead.mean()*100:.1f}%)")
+    print(f"    samples with almost no epidemic (<5): {tiny.sum()} ({tiny.mean()*100:.1f}%)")
     if tiny.mean() > 0.15:
-        print("    ⚠️ 空/微疫情占比偏高(>15%)。这些样本对 VAE 信息量低。")
-        print("       可考虑：把 simulate 的初始感染者从 40 调高，或训练时下采样这些样本。")
+        print("    ⚠️ share of samples with no or a tiny epidemic is high (>15%). They carry little information for the VAE.")
+        print("       options: raise the initial infections in simulate above 40, or downsample these samples in training.")
     else:
-        print("    ✅ 空疫情占比可接受。")
+        print("    ✅ share of samples without an epidemic is acceptable.")
 
-    # 3. 先验覆盖
-    print(f"\n[3] 先验覆盖（应铺满、无断层）：")
+    # 3. prior coverage
+    print(f"\n[3] prior coverage (should be full, without gaps):")
     for nm, v, lo, hi in [("R0", R0, 1.2, 2.3), ("SAR", SAR, 0.02, 0.19),
                           ("rho", rho, 0.005, 0.05)]:
         print(f"    {nm:>4}: [{v.min():.3f}, {v.max():.3f}]  "
-              f"(先验区间约 [{lo}, {hi}])  均值 {v.mean():.3f}")
+              f"(prior range about [{lo}, {hi}])  mean {v.mean():.3f}")
 
-    # 4. 家户信号：SAR vs size-2 两人都感染的比例
+    # 4. household signal: SAR vs share of size-2 households with both members infected
     both2 = hh[:, hh_index(2, 2)]
-    # 只看有起疫情的样本，空样本的家户比例没意义
+    # Uses only samples with an epidemic; the household share means nothing in empty samples
     live = ~tiny
     if live.sum() > 10:
         corr = np.corrcoef(SAR[live], both2[live])[0, 1]
-        print(f"\n[4] 家户识别信号：corr(SAR, P(both|size-2)) = {corr:.3f}  "
-              f"{'✅ 正相关，信号在' if corr > 0.2 else '⚠️ 相关性弱，需检查'}")
+        print(f"\n[4] signal for households: corr(SAR, P(both|size-2)) = {corr:.3f}  "
+              f"{'✅ positive correlation, the signal is there' if corr > 0.2 else '⚠️ weak correlation, needs checking'}")
     else:
         corr = np.nan
-        print("\n[4] 有效样本太少，跳过家户信号检查")
+        print("\n[4] too few valid samples, household signal check skipped")
 
-    # ---- 画 4 张图 ----
+    # ---- Draw 4 panels ----
     fig, ax = plt.subplots(2, 2, figsize=(13, 9))
 
     ax[0, 0].hist(np.log10(np.maximum(total_reported, 0.5)), bins=40, color="#4c72b0")
@@ -119,14 +119,14 @@ def main(data_dir):
     plt.tight_layout()
     out = os.path.join(data_dir, "data_health_check.png")
     plt.savefig(out, dpi=120)
-    print(f"\n图已存成 {out}")
+    print(f"\nfigure saved as {out}")
 
-    # ---- 一句话总结 ----
+    # ---- Summary in one line ----
     ok = (bad_theta.sum() + bad_x.sum() == 0) and tiny.mean() <= 0.15 \
          and (np.isnan(corr) or corr > 0.2)
-    print("\n" + ("✅ 总体：数据健康，可以拿去训练 VAE。"
+    print("\n" + ("✅ Overall: the data are sound and can be used to train the VAE."
                   if ok else
-                  "⚠️ 总体：有需要留意的地方，见上面 ⚠️ 标记。"))
+                  "⚠️ Overall: some points need attention, see the ⚠️ marks above."))
 
 
 if __name__ == "__main__":

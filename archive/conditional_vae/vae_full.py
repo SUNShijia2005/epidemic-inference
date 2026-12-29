@@ -1,29 +1,29 @@
 """
-全量 cVAE（自回归 decoder + free-bits）：专治 q 的 posterior collapse
+Full cVAE (autoregressive decoder + free bits): aimed at q and its posterior collapse
 ================================================================================
-基线 vae_full.py 已验证方法 work（平均 corr(ϑ)≈0.57、覆盖率≈89%），但 recovery
-图显示 q[20-39]/q[40-59]/q[60+] 出现「横云」——decoder 对这些弱信息维度直接吐先验
-均值（posterior collapse）。实验也证明：调低 beta_kl 会发散，不是解法。
+The baseline vae_full.py showed that the method works (mean corr(ϑ)≈0.57, coverage≈89%), but in the recovery
+figure q[20-39]/q[40-59]/q[60+] are flat clouds: for these weakly informed dimensions the decoder simply returns the prior
+mean (posterior collapse). Experiments also showed that a lower beta_kl diverges, so that is not a solution.
 
-本版做两处结构性升级，其余（数据、embedding、encoder、评估、画图）与基线完全一致：
+This version has two structural upgrades; everything else (data, embedding, encoder, evaluation, figures) is identical to the baseline:
 
-  1. 自回归 decoder（对齐 proposal 的链式分解 p(q,α,βc,βh|x,z)·p(ψM|x,z)·p(ψH|ψM,·)）
-     基线：14 维一次性从一个高斯头吐出，各维条件独立 → 弱维度塌回先验。
-     本版：按固定顺序逐维生成，第 k 维 p(θ_k | x, z, θ_{<k}) 能看到前面已定的维度。
-           顺序刻意设计为：强识别参数(beta_c,beta_h,alpha,psi_H) → q 链(每个 q 看得到
-           前面的 q 和强参数) → psi_M → nuisance(rho,delay,nb) 垫底。
-           年龄易感性 q 相邻组本就强相关，让难的 q[60+] 参考已推准的邻居，
-           就能把它从横云里拽起来。训练用 teacher forcing（条件于真值 θ_{<k}），
-           推断用逐维采样（条件于已采样的 θ_{<k}）。
+  1. Autoregressive decoder (follows the chain factorization of the proposal p(q,α,βc,βh|x,z)·p(ψM|x,z)·p(ψH|ψM,·))
+     Baseline: one Gaussian head returns all 14 dimensions at once, conditionally independent → weak dimensions collapse to the prior.
+     This version: generated one dimension at a time in a fixed order; dimension k, p(θ_k | x, z, θ_{<k}), sees the earlier ones.
+           The order is chosen on purpose: well identified parameters (beta_c,beta_h,alpha,psi_H) → chain of q (each q sees the
+           earlier q and the strong parameters) → psi_M → nuisance (rho,delay,nb) last.
+           The susceptibilities q of neighboring age groups are strongly correlated, so the difficult q[60+] can use its well inferred neighbors,
+           which should pull it out of the flat cloud. Training uses teacher forcing (conditions on the true θ_{<k}),
+           inference draws one dimension at a time (conditions on the θ_{<k} already drawn).
 
-  2. free-bits KL（替代「调 beta_kl」这条错路）
+  2. free-bits KL (instead of the wrong path of tuning beta_kl)
      ------------------------------------------------------------------------
-     给每个潜维度留一个最小 KL 配额（free_bits，单位 nat）：配额内不惩罚。
-     既防潜变量塌缩、又不像削 beta_kl 那样引发发散。beta_kl 仍固定 1.0。
+     Each latent dimension keeps a minimum KL allowance (free_bits, in nats) that is not penalized.
+     This prevents collapse of the latent variables without the divergence caused by cutting beta_kl. beta_kl stays fixed at 1.0.
 
-用法：
+Usage:
   python vae_full_ar.py --data simulate_data/training_data/training_data.npz --epochs 120
-  # 想调 free-bits 强度： --free_bits 0.2
+  # To change the strength of free bits: --free_bits 0.2
 """
 
 import argparse
@@ -35,7 +35,7 @@ import matplotlib.pyplot as plt
 
 
 # ============================================================================
-# 0) 读数据 + 组装 14 维目标（剔除固定的 q 参考组）——与基线一致
+# 0) Read the data + assemble the 14-dimensional target (without the fixed reference group of q), as in the baseline
 # ============================================================================
 def load_data(path):
     d = np.load(path, allow_pickle=True)
@@ -58,12 +58,12 @@ def load_data(path):
 
     print(f"[data] N={inc.shape[0]}  incidence{inc.shape}  hh{hh.shape}  theta{theta.shape}")
     if ref_idx >= 0:
-        print(f"[data] 剔除固定参考组 q[{age_labels[ref_idx]}]=1.0 -> 目标维度 {theta.shape[1]}")
+        print(f"[data] fixed reference group q[{age_labels[ref_idx]}]=1.0 removed -> target dimension {theta.shape[1]}")
     return inc, hh, theta, names, nuisance
 
 
 # ============================================================================
-# 1) 标准化——与基线一致
+# 1) Standardization, as in the baseline
 # ============================================================================
 class Scaler:
     def __init__(self, arr, axis, log1p=False):
@@ -82,7 +82,7 @@ class Scaler:
 
 
 # ============================================================================
-# 2) shared embedding——与基线一致
+# 2) shared embedding, as in the baseline
 # ============================================================================
 class Embedding(nn.Module):
     def __init__(self, t_len=180, n_age=6, hh_len=27, emb_dim=64, dropout=0.0):
@@ -109,8 +109,8 @@ class Embedding(nn.Module):
 
 
 # ============================================================================
-# 3) 自回归 decoder：p(θ_k | x, z, θ_{<k})，逐维生成
-#    共享 context = base([emb, z])；每个维度一个小头，吃 [context, θ_{<k}]。
+# 3) Autoregressive decoder: p(θ_k | x, z, θ_{<k}), one dimension at a time
+#    Shared context = base([emb, z]); one small head per dimension, with input [context, θ_{<k}].
 # ============================================================================
 class ARDecoder(nn.Module):
     def __init__(self, theta_dim, emb_dim, z_dim, hidden=128, head_hidden=64,
@@ -121,7 +121,7 @@ class ARDecoder(nn.Module):
             nn.Linear(emb_dim + z_dim, hidden), nn.ReLU(), nn.Dropout(dropout),
             nn.Linear(hidden, hidden), nn.ReLU(), nn.Dropout(dropout),
         )
-        # 第 k 个头：输入 [context(hidden), θ_{<k}(k 维)] -> (mu_k, logvar_k)
+        # Head k: input [context(hidden), θ_{<k}(k dimensions)] -> (mu_k, logvar_k)
         self.heads = nn.ModuleList([
             nn.Sequential(nn.Linear(hidden + k, head_hidden), nn.ReLU(),
                           nn.Linear(head_hidden, 2))
@@ -129,7 +129,7 @@ class ARDecoder(nn.Module):
         ])
 
     def forward_teacher(self, emb, z, theta_ar):
-        """训练：teacher forcing，第 k 维条件于 AR 顺序下的真值 theta_ar[:, :k]。"""
+        """Training: teacher forcing; dimension k conditions on the true values theta_ar[:, :k] in AR order."""
         h = self.base(torch.cat([emb, z], dim=1))
         mus, lvs = [], []
         for k, head in enumerate(self.heads):
@@ -138,11 +138,11 @@ class ARDecoder(nn.Module):
             mus.append(out[:, 0:1]); lvs.append(out[:, 1:2])
         mu = torch.cat(mus, dim=1)
         lv = torch.cat(lvs, dim=1).clamp(-8, 6)
-        return mu, lv                                    # AR 顺序
+        return mu, lv                                    # AR order
 
     @torch.no_grad()
     def sample(self, emb, z):
-        """推断：逐维采样，第 k 维条件于已采样的 θ_{<k}（AR 顺序，标准化尺度）。"""
+        """Inference: draws one dimension at a time; dimension k conditions on the θ_{<k} already drawn (AR order, standardized scale)."""
         h = self.base(torch.cat([emb, z], dim=1))
         theta = torch.zeros(h.shape[0], 0, device=h.device)
         for k, head in enumerate(self.heads):
@@ -151,7 +151,7 @@ class ARDecoder(nn.Module):
             mu, lv = out[:, 0:1], out[:, 1:2].clamp(-8, 6)
             xk = mu + torch.exp(0.5 * lv) * torch.randn_like(mu)
             theta = torch.cat([theta, xk], dim=1)
-        return theta                                     # AR 顺序
+        return theta                                     # AR order
 
 
 class CVAE(nn.Module):
@@ -163,7 +163,7 @@ class CVAE(nn.Module):
         inv = [0] * theta_dim
         for k, i in enumerate(self.ar_order):
             inv[i] = k
-        self.inv_order = inv                             # AR 顺序 -> 原始顺序
+        self.inv_order = inv                             # AR order -> original order
         self.inc_shape = inc_shape
         self.hh_len = hh_len
         self.use_data_dec = use_data_dec
@@ -177,8 +177,8 @@ class CVAE(nn.Module):
         self.enc_logvar = nn.Linear(hidden, z_dim)
         self.dec = ARDecoder(theta_dim, emb_dim, z_dim, hidden, dropout=dropout)
 
-        # ---- 数据 decoder p(x|z)：proposal 目标的第三项(辅助，keeps z informative) ----
-        # 从 z 重建标准化后的 x = [incidence 展平, hh_finalsize]，对角高斯。
+        # ---- Data decoder p(x|z): third term of the objective in the proposal (auxiliary, keeps z informative) ----
+        # Reconstructs the standardized x = [flattened incidence, hh_finalsize] from z, diagonal Gaussian.
         self.x_dim = inc_shape[0] * inc_shape[1] + hh_len
         if use_data_dec:
             self.data_dec = nn.Sequential(
@@ -205,13 +205,13 @@ class CVAE(nn.Module):
         emb = self.embed(inc, hh)
         z_mu, z_logvar = self.encode(theta, emb)
         z = self.reparam(z_mu, z_logvar)
-        theta_ar = theta[:, self.ar_order]               # teacher forcing 用 AR 顺序真值
+        theta_ar = theta[:, self.ar_order]               # teacher forcing uses the true values in AR order
         th_mu, th_lv = self.dec.forward_teacher(emb, z, theta_ar)
-        if self.use_data_dec:                            # p(x|z) 辅助重建
+        if self.use_data_dec:                            # p(x|z) auxiliary reconstruction
             x_mu, x_lv = self.decode_data(z)
         else:
             x_mu, x_lv = None, None
-        return th_mu, th_lv, z_mu, z_logvar, x_mu, x_lv  # th_* 为 AR 顺序
+        return th_mu, th_lv, z_mu, z_logvar, x_mu, x_lv  # th_* in AR order
 
 
 def gaussian_nll(target, mu, logvar):
@@ -219,24 +219,24 @@ def gaussian_nll(target, mu, logvar):
 
 
 def kl_per_dim(mu, logvar):
-    """逐潜维 KL( q(z_i|·) ‖ N(0,1) )，回传 (B, z_dim)。"""
+    """KL( q(z_i|·) ‖ N(0,1) ) for each latent dimension, returns (B, z_dim)."""
     return -0.5 * (1 + logvar - mu ** 2 - torch.exp(logvar))
 
 
 # ============================================================================
-# 4) 训练：free-bits KL（每潜维保底配额）+ beta warmup
+# 4) Training: free-bits KL (minimum allowance per latent dimension)+ beta warmup
 # ============================================================================
 def train(model, tr, va, epochs, batch, lr, beta_kl, kl_warmup, free_bits,
           patience, min_delta, recon_x, device, weight_decay=0.0):
-    """训练 + 早停。
+    """Training + early stopping.
 
-    早停照搬地震 NPP 代码那三条：盯 val loss、patience 轮无改善即停、回退到最优权重。
-    关键区别：本脚本有 KL warmup，前 kl_warmup 轮 beta 在变，val loss 在变目标下
-    不可比（会假性冲到 -6~-10）。所以早停只在 warmup 结束（beta 到满）后才开始判定，
-    否则会把 warmup 期的假最优存下来。
+    Early stopping follows the three rules of the earthquake NPP code: watch the val loss, stop after patience epochs without improvement, go back to the best weights.
+    Key difference: this script has a KL warmup. beta changes during the first kl_warmup epochs, so the val loss of a changing objective
+    is not comparable (it falls to -6~-10, which is not real). Early stopping is therefore judged only after the warmup (beta at its full value),
+    otherwise a false optimum from the warmup would be saved.
 
-    目标对齐 proposal：L = KL(free-bits) - E[log p(ϑ|x,z)] - recon_x·E[log p(x|z)]
-    第三项是数据 decoder（辅助项，proposal 中标注 optional）；recon_x=0 可关闭。
+    Objective as in the proposal: L = KL(free-bits) - E[log p(ϑ|x,z)] - recon_x·E[log p(x|z)]
+    The third term is the data decoder (auxiliary, marked optional in the proposal); recon_x=0 turns it off.
     """
     th_tr, inc_tr, hh_tr = tr
     th_va, inc_va, hh_va = va
@@ -247,14 +247,14 @@ def train(model, tr, va, epochs, batch, lr, beta_kl, kl_warmup, free_bits,
 
     def batch_loss(th_b, inc_b, hh_b, beta):
         th_mu, th_lv, z_mu, z_lv, x_mu, x_lv = model(th_b, inc_b, hh_b)
-        target_ar = th_b[:, ar]                                  # 目标也换成 AR 顺序
+        target_ar = th_b[:, ar]                                  # targets in AR order as well
         rec = gaussian_nll(target_ar, th_mu, th_lv).mean()      # -E[log p(ϑ|x,z)]
-        kld = kl_per_dim(z_mu, z_lv).mean(0)                    # (z_dim,) 批平均
+        kld = kl_per_dim(z_mu, z_lv).mean(0)                    # (z_dim,) batch mean
         kld_fb = torch.clamp(kld, min=free_bits).sum()         # free-bits
         loss = rec + beta * kld_fb
         if recon_x > 0 and x_mu is not None:                   # -recon_x·E[log p(x|z)]
             B = th_b.shape[0]
-            x_target = torch.cat([inc_b.reshape(B, -1), hh_b], dim=1)  # 标准化尺度
+            x_target = torch.cat([inc_b.reshape(B, -1), hh_b], dim=1)  # standardized scale
             data_nll = gaussian_nll(x_target, x_mu, x_lv).mean()
             loss = loss + recon_x * data_nll
         return loss
@@ -281,7 +281,7 @@ def train(model, tr, va, epochs, batch, lr, beta_kl, kl_warmup, free_bits,
             va_loss = batch_loss(th_va, inc_va, hh_va, beta).item()
         hist["train"].append(tr_loss); hist["val"].append(va_loss)
 
-        # ---- 早停判定：只在 warmup 结束后开始（beta 已固定为满值）----
+        # ---- Early stopping: judged only after the warmup (beta fixed at its full value)----
         tag = ""
         if ep >= kl_warmup:
             if va_loss < best_val - min_delta:
@@ -299,52 +299,52 @@ def train(model, tr, va, epochs, batch, lr, beta_kl, kl_warmup, free_bits,
                   f"  (patience {since_improve}/{patience}){tag}")
 
         if ep >= kl_warmup and since_improve >= patience:
-            print(f"[early-stop] val loss 连续 {patience} 轮无改善，"
-                  f"在 epoch {ep} 停止；回退到最优 epoch {best_epoch}(val={best_val:.3f})")
+            print(f"[early-stop] val loss did not improve for {patience} epochs, "
+                  f"stopped at epoch {ep}; going back to the best epoch {best_epoch}(val={best_val:.3f})")
             break
 
-    # ---- 回退到最优权重（restore_best_weights）----
+    # ---- Go back to the best weights (restore_best_weights)----
     if best_state is not None:
         model.load_state_dict(best_state)
-        print(f"[restore] 已载入最优权重 epoch {best_epoch}(val={best_val:.3f})")
+        print(f"[restore] loaded the best weights from epoch {best_epoch}(val={best_val:.3f})")
     else:
-        print("[warn] 没触发早停判定（epochs <= kl_warmup？），用最后一版权重")
+        print("[warn] early stopping was never judged (epochs <= kl_warmup?), using the last weights")
     return hist, best_epoch
 
 
 # ============================================================================
-# 5) 推断：逐维自回归采样 -> 换回原始顺序 -> 反标准化
+# 5) Inference: autoregressive draws, one dimension at a time -> back to the original order -> undo the standardization
 # ============================================================================
 @torch.no_grad()
 def posterior_samples(model, inc_row, hh_row, n_draws, th_scaler, device):
     model.eval()
     emb = model.embed(inc_row.to(device), hh_row.to(device)).repeat(n_draws, 1)
     z = torch.randn(n_draws, model.z_dim, device=device)
-    draws_ar = model.dec.sample(emb, z)                        # (n_draws, D) AR 顺序
-    draws = draws_ar[:, model.inv_order].cpu().numpy()         # -> 原始顺序
+    draws_ar = model.dec.sample(emb, z)                        # (n_draws, D) AR order
+    draws = draws_ar[:, model.inv_order].cpu().numpy()         # -> original order
     return th_scaler.inv(draws)
 
 
 # ============================================================================
 def main():
-    ap = argparse.ArgumentParser(description="全量 cVAE（自回归 decoder + free-bits）")
+    ap = argparse.ArgumentParser(description="Full cVAE (autoregressive decoder + free bits)")
     ap.add_argument("--data", type=str, default="training_data.npz")
     ap.add_argument("--subset", type=int, default=0)
-    ap.add_argument("--epochs", type=int, default=300, help="上限；早停通常会提前停")
+    ap.add_argument("--epochs", type=int, default=300, help="upper limit; early stopping usually ends the training sooner")
     ap.add_argument("--batch", type=int, default=256)
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--beta_kl", type=float, default=1.0)
     ap.add_argument("--kl_warmup", type=int, default=30)
-    ap.add_argument("--free_bits", type=float, default=0.1, help="每潜维最小 KL 配额(nat)")
-    ap.add_argument("--patience", type=int, default=10, help="val 连续几轮无改善即早停")
-    ap.add_argument("--min_delta", type=float, default=0.0, help="视为改善的最小降幅")
+    ap.add_argument("--free_bits", type=float, default=0.1, help="minimum KL allowance per latent dimension (nat)")
+    ap.add_argument("--patience", type=int, default=10, help="val loss: stop after this many epochs without improvement")
+    ap.add_argument("--min_delta", type=float, default=0.0, help="smallest decrease that counts as an improvement")
     ap.add_argument("--recon_x", type=float, default=0.1,
-                    help="数据 decoder p(x|z) 的权重(proposal 第三项，optional)；0 关闭")
+                    help="weight of the data decoder p(x|z) (third term in the proposal, optional); 0 turns it off")
     ap.add_argument("--weight_decay", type=float, default=0.0,
-                    help="Adam L2 正则(可选)；默认关。实验证明本框架有 restore-best，"
-                         "过拟合已被吸收，开正则反而降 corr(尤其 dropout 伤 q)")
+                    help="Adam L2 regularization (optional); off by default. Experiments show that with restore-best in this framework "
+                         "the overfitting is already handled, and regularization lowers corr (dropout in particular harms q)")
     ap.add_argument("--dropout", type=float, default=0.0,
-                    help="encoder/decoder/embedding 的 dropout(可选)；默认关，理由同上")
+                    help="encoder/decoder/embedding dropout (optional); off by default, for the reason above")
     ap.add_argument("--z_dim", type=int, default=16)
     ap.add_argument("--n_eval", type=int, default=1000)
     ap.add_argument("--n_draws", type=int, default=1000)
@@ -361,24 +361,24 @@ def main():
         inc, hh, theta = inc[:args.subset], hh[:args.subset], theta[:args.subset]
         print(f"[data] subset -> {len(inc)}")
 
-    # ---- 构造自回归生成顺序：严格对齐 proposal 的分解 ----
+    # ---- Builds the autoregressive order, exactly as in the factorization of the proposal ----
     #   p(ϑ|x,z) = p(q,α,βc,βh | x,z) · p(ψM | x,z) · p(ψH | ψM, x,z)
-    #   即：block1(βc,βh,α + q链) 先出 -> ψM(assort,inter) -> ψH 条件于 ψM(放 ψM 之后)
-    #       -> 观测 nuisance(rho,delay,nb) 垫底(不污染上面的条件链)
-    #   注意：psi_H 必须排在 psi_M 之后，这样 decoder 生成 ψH 时能看到已生成的 ψM，
-    #   才是 proposal 要的 p(ψH|ψM,·)；之前把 psi_H 放前面是错的，方向反了。
+    #   i.e. block1 (βc,βh,α + chain of q) first -> ψM(assort,inter) -> ψH conditions on ψM (placed after ψM)
+    #       -> observation nuisance (rho,delay,nb) last (so that it does not disturb the chain above)
+    #   Note: psi_H must come after psi_M, so that the decoder sees the generated ψM when it generates ψH;
+    #   this is the p(ψH|ψM,·) that the proposal asks for. Having psi_H first, as before, was wrong: the direction was reversed.
     block1 = ["beta_c", "beta_h", "alpha"] + [nm for nm in names if nm.startswith("q[")]
     psim = ["psiM_assort", "psiM_inter"]
     psih = ["psi_H"]
     nuis = ["rho", "delay_mean", "nb_size"]
     desired = [nm for nm in (block1 + psim + psih + nuis) if nm in names]
-    for nm in names:                                     # 兜底：漏掉的补到最后
+    for nm in names:                                     # fallback: anything missing goes to the end
         if nm not in desired:
             desired.append(nm)
     ar_order = [names.index(nm) for nm in desired]
-    print(f"[AR] decoder 生成顺序(对齐 proposal p(ψH|ψM)): {desired}")
+    print(f"[AR] decoder order of generation (follows proposal p(ψH|ψM)): {desired}")
 
-    # ---- 切分 ----
+    # ---- Split ----
     n = len(inc)
     rng = np.random.default_rng(args.seed)
     idx = rng.permutation(n)
@@ -388,7 +388,7 @@ def main():
                      idx[n_test+n_cal:n_test+n_cal+n_val], idx[n_test+n_cal+n_val:]
     print(f"[split] train={len(tr)} val={len(va)} cal={len(ca)} test={len(te)}")
 
-    # ---- 标准化 ----
+    # ---- Standardize ----
     inc_sc = Scaler(inc[tr], axis=(0, 1), log1p=True)
     hh_sc  = Scaler(hh[tr],  axis=0,      log1p=True)
     th_sc  = Scaler(theta[tr], axis=0,    log1p=False)
@@ -399,10 +399,10 @@ def main():
                 torch.tensor(hh_sc.fwd(hh[ix])).to(device))
     tr_t, va_t = pack(tr), pack(va)
 
-    # ---- 训练 ----
+    # ---- training ----
     print(f"[train] epochs<={args.epochs} z_dim={args.z_dim} "
           f"beta_kl={args.beta_kl} free_bits={args.free_bits} "
-          f"recon_x={args.recon_x} patience={args.patience}(warmup 后生效) "
+          f"recon_x={args.recon_x} patience={args.patience}(applies after the warmup) "
           f"weight_decay={args.weight_decay} dropout={args.dropout}")
     model = CVAE(theta_dim=theta.shape[1], ar_order=ar_order, z_dim=args.z_dim,
                  inc_shape=inc.shape[1:], hh_len=hh.shape[1],
@@ -412,8 +412,8 @@ def main():
                              args.patience, args.min_delta, args.recon_x, device,
                              weight_decay=args.weight_decay)
 
-    # ---- 评估（与基线完全一致）----
-    print(f"[eval] test={len(te)} 条, 每条抽 {args.n_draws} 个 posterior 样本 ...")
+    # ---- Evaluation (identical to the baseline)----
+    print(f"[eval] test={len(te)} series, {args.n_draws} posterior draws each ...")
     inc_te = torch.tensor(inc_sc.fwd(inc[te]))
     hh_te  = torch.tensor(hh_sc.fwd(hh[te]))
     truth = theta[te]
@@ -432,14 +432,14 @@ def main():
     rmse = np.sqrt(((post_mean - truth) ** 2).mean(0))
     corr = np.array([np.corrcoef(post_mean[:, k], truth[:, k])[0, 1] for k in range(D)])
 
-    print("\n  参数            RMSE     corr    cover90   类型")
+    print("\n  param           RMSE     corr    cover90   type")
     for k in range(D):
         tag = "nuisance" if nuisance[k] else "ϑ target"
         print(f"  {names[k]:14s} {rmse[k]:7.4f}  {corr[k]:5.3f}   {cover90[k]:5.1%}   {tag}")
-    print(f"\n  [汇总] 平均 corr(ϑ target only) = {corr[~nuisance].mean():.3f}   "
-          f"平均 cover90(全部) = {cover90.mean():.1%}  (理想 ~90%)")
+    print(f"\n  [summary] mean corr(ϑ target only) = {corr[~nuisance].mean():.3f}   "
+          f"mean cover90(all) = {cover90.mean():.1%}  (ideal ~90%)")
 
-    # ---- 画图 1 ----
+    # ---- Figure 1 ----
     ncol = 4; nrow = int(np.ceil((D + 1) / ncol))
     fig, axes = plt.subplots(nrow, ncol, figsize=(4 * ncol, 3.4 * nrow)); axes = axes.ravel()
     ax = axes[0]; ax.plot(hist["train"], label="train"); ax.plot(hist["val"], label="val")
@@ -459,7 +459,7 @@ def main():
     plt.rcParams["axes.unicode_minus"] = False
     plt.tight_layout(); plt.savefig(f"{args.out}_recovery.png", dpi=120); plt.close()
 
-    # ---- 画图 2 ----
+    # ---- Figure 2 ----
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(15, 5))
     colors = ["#7f7f7f" if nuisance[k] else "#d95f0e" for k in range(D)]
     a1.bar(range(D), cover90, color=colors)
@@ -476,8 +476,8 @@ def main():
                 "names": names, "nuisance": nuisance,
                 "inc_sc": vars(inc_sc), "hh_sc": vars(hh_sc), "th_sc": vars(th_sc),
                 "args": vars(args)}, f"{args.out}_model.pt")
-    print(f"\n[done] 存档：{args.out}_model.pt / {args.out}_recovery.png / {args.out}_coverage_sbc.png")
-    print("[比较] 对着 vae_full_recovery.png 看 q[20-39]~q[60+]：横云若立起来、r 上升 => AR 起作用。")
+    print(f"\n[done] saved: {args.out}_model.pt / {args.out}_recovery.png / {args.out}_coverage_sbc.png")
+    print("[compare] look at q[20-39]~q[60+] in vae_full_recovery.png: if the flat clouds tilt up and r rises => AR works.")
 
 
 if __name__ == "__main__":

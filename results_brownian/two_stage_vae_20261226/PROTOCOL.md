@@ -1,15 +1,15 @@
-# 把新的两步 VAE 用回原来的模型（实验方案）
+# Using the new two-stage VAE on the original model (protocol)
 
-写于正式训练之前（2026-12-26 01:42，纽约时间）。
+Written before the main training (2026-12-26 01:42, New York time).
 
-**为什么做：** 家庭模型需要一个更准的后验形式（见 `results_household/vae_20261226/PROTOCOL.md`）。它同样能用在原来只有 α 和 β(t) 的模型上。原来的 VAE 估 α 的 RMSE 比 HMC 高 7.6%，这里看新方法能不能缩小这个差距。
+**Why:** the household model needs a more accurate form of the posterior (see `results_household/vae_20261226/PROTOCOL.md`). It can also be used on the original model with only α and β(t). The RMSE of α with the original VAE is 7.6% higher than with HMC; the question here is whether the new method narrows this gap.
 
-**不变的部分：** 模型、先验（α 的先验也不变）、只用每日病例数、ELBO 加重加权 wake 训练、没有标签、没有 HMC 结果、推断时不加权。
+**What stays the same:** the model, the priors (also that of α), daily case counts only, training with the ELBO plus reweighted wake, no labels, no HMC results, no weighting at inference.
 
-**改变的部分：** 网络结构、后验的写法、第二步修正（`src/counts_vae.py`、`src/counts_match.cpp`、`src/household_vae.py`、`src/household_vae2.py`）。
+**What changes:** the network, the form of the posterior, and the correction in the second stage (`src/counts_vae.py`, `src/counts_match.cpp`, `src/household_vae.py`, `src/household_vae2.py`).
 
-**训练：** 120 + 20 + 10 轮，每轮 1,024 例。种子 3101、3102、3103，三个都报告。主模型是验证集上 bound 最低的那个。结构和训练长度是在开发种子 3001 和验证集种子 1710001 上定的。
+**Training:** 120 + 20 + 10 epochs with 1,024 outbreaks each. Seeds 3101, 3102, 3103, all reported. The main model is the one with the lowest bound on the validation set. The network and the training length were settled on development seed 3001 and validation seed 1710001.
 
-**测试：** 用 12 月 24 日的同一批数据：4,096 例（种子 1600001）和有 HMC 结果的 256 例（种子 1610001）。这批数据以前用来评价过旧模型，没有用来设计或挑选新网络。
+**Test:** the same data as on December 24: 4,096 outbreaks (seed 1600001) and the 256 outbreaks with HMC results (seed 1610001). These data were used before to evaluate the old models, not to design or choose the new network.
 
-**比较：** 与旧 VAE 的五个种子（911–915）和 HMC 比。指标：α、β(t)、R(t) 的 RMSE、90% 覆盖率、α 的斜率；在 256 例上，后验均值与 HMC 的差 ÷ HMC 标准差、标准差之比。
+**Comparison:** with the five seeds of the old VAE (911–915) and with HMC. Measures: RMSE of α, β(t), R(t), 90% coverage, slope of α; on the 256 outbreaks, difference of the posterior means from HMC ÷ HMC standard deviation, and ratio of the standard deviations.

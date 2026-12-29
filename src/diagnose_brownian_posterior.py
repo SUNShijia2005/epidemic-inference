@@ -69,6 +69,6 @@ def main():
     (OUT/'local_diagnostic.json').write_text(json.dumps({'seed':85004,'curves':32,'steps':200,'draws':16,
         'selected_encoder':selected,'results':result,'limitation':'Local per-curve optimization; not one encoder pass, not exact posterior, small independent diagnostic set.'},indent=2))
     with (OUT/'REPORT.md').open('a') as f:
-        f.write('\n## 局部后验诊断\n\n另用32条新曲线（种子85004），从选中编码器输出开始，分别优化原rank8高斯后验和完整协方差高斯后验200步。仅优化病例ELBO；真值只在前后评价使用。这是逐曲线优化的诊断，不是一次编码器推断，也不是精确后验参考。\n\n```json\n'+json.dumps(result,indent=2)+'\n```\n')
+        f.write('\n## Local diagnosis of the posterior\n\nOn another 32 new curves (seed 85004), starting from the output of the chosen encoder, the original rank8 Gaussian posterior and a full-covariance Gaussian posterior were each optimized for 200 steps. Only the ELBO of the cases is optimized; the true values are used only in the evaluation before and after. This is a diagnosis by curve-by-curve optimization, not inference with one pass of the encoder, and not an exact posterior reference.\n\n```json\n'+json.dumps(result,indent=2)+'\n```\n')
 
 if __name__=='__main__':main()

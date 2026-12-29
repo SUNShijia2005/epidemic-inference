@@ -70,27 +70,27 @@ def summarize():
             'vae_coverage_passed_only':float(np.mean([c['vae_coverage'] for c in eligible])),
             'mcmc_coverage_passed_only':float(np.mean([c['mcmc_coverage'] for c in eligible]))})
     (OUT/'conclusions.json').write_text(json.dumps(conclusions,indent=2));print('CONCLUSIONS',conclusions,flush=True)
-    (OUT/'REPORT.md').write_text(f'''# Brownian β：只看病例的MCMC参考诊断
+    (OUT/'REPORT.md').write_text(f'''# Brownian β: MCMC reference from the cases alone
 
-预先固定20条模拟病例（种子107001），不按估计效果挑病例。每条4条独立HMC链，预热1000次，每链保留2000次。采用随机10–30个leapfrog步和仅预热阶段的步长适应。固定线性预条件来自既有未校准VAE，初始偏移尺度1、2、4、8；它仅用于计算，不改变目标分布。目标始终为病例负二项似然乘标准正态Brownian增量先验。真实β单独保存，诊断落盘后才用于评价；没有读取校准器。
+20 simulated case series (seed 107001) were fixed in advance, not picked by how well they are estimated. Each has 4 independent HMC chains with 1000 warmup and 2000 kept draws per chain. The number of leapfrog steps is random between 10 and 30, and the step size is adapted during warmup only. A fixed linear preconditioner comes from the existing uncalibrated VAE, with initial offsets of scale 1, 2, 4, 8; it only helps the computation and does not change the target distribution. The target is always the negative binomial likelihood of the cases times the standard normal prior of the Brownian increments. The true β was stored separately and used for evaluation only after the diagnosis had been written to disk; no calibrator was read.
 
-C++似然差与解析梯度已和原PyTorch解码器的自动微分逐项核对。仍使用相同的每天两个Euler子步，不在本轮检验连续时间数值误差。
+C++ likelihood differences and analytic gradients were checked element by element against automatic differentiation of the original PyTorch decoder. The same two Euler substeps per day are used; the numerical error relative to continuous time is not examined in this round.
 
-检查所有120个log β、120个标准化增量及log后验。门槛：rank-normalized folded split Rhat <1.01，bulk ESS与tail ESS均≥400，采样期能量误差绝对值>1000的事件为0。通过并非数学上的收敛证明；未通过不能作为可靠参考。
+Checked: all 120 values of log β, the 120 standardized increments, and the log posterior. Limits: rank-normalized folded split Rhat <1.01, bulk ESS and tail ESS both ≥400, and 0 events with an absolute energy error >1000 during sampling. Passing is not a mathematical proof of convergence; runs that fail cannot serve as a reliable reference.
 
-|病例|最大Rhat|最小bulk ESS|最小tail ESS|通过|
+|Outbreak|Largest Rhat|Smallest bulk ESS|Smallest tail ESS|Passed|
 |---|---:|---:|---:|---|
 {rows}
 
-通过病例：{passed}。comparison.json包含每例VAE/MCMC的log标准差比、均值差及相关性。仅通过病例的描述性汇总：
+Outbreaks that passed: {passed}. comparison.json contains the log ratio of the VAE/MCMC standard deviations, the mean differences, and the correlations for each outbreak. Descriptive summary of the outbreaks that passed:
 
 ```json
 {json.dumps(conclusions,indent=2)}
 ```
 
-20条曲线只作定位诊断，不能用来证明总体覆盖率；仅通过子集的覆盖率还受收敛筛选影响。图固定展示前6例，明确标记未收敛。此轮没有修改VAE或根据真值放大区间。
+20 curves serve only to locate the problem and do not establish the overall coverage; the coverage within the subset that passed is also affected by the convergence filter. The figure always shows the first 6 outbreaks and marks those that did not converge. This round neither changed the VAE nor widened intervals with the truth.
 
-诊断参考：[Vehtari等，rank normalization / folding / ESS](https://avehtari.github.io/rhat_ess/rhat_ess.html)。
+Reference for the diagnostics: [Vehtari et al., rank normalization / folding / ESS](https://avehtari.github.io/rhat_ess/rhat_ess.html).
 ''')
 
 

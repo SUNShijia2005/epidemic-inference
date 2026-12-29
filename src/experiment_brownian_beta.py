@@ -77,23 +77,23 @@ def main():
         ax.fill_between(np.arange(120),p['beta_lo90'][i],p['beta_hi90'][i],alpha=.25,label='Pointwise 90% interval')
         ax.set(title=f'Test curve {i+1}',xlabel='Day',ylabel='Transmission rate')
     axes.flat[0].legend(fontsize=8);fig.tight_layout();fig.savefig(out/'beta_recovery.png',dpi=160);plt.close(fig)
-    report=f'''# Brownian log β：第一轮可行性实验
+    report=f'''# Brownian log β: first feasibility experiment
 
-β 不使用温度输入。log β 的初值 ~ N(log(0.35), 0.25²)，之后每日增量 ~ N(0, 0.05²)。β 在每日内分段恒定。
-固定 α=0.2、ρ=0.1、k=10、人口100000、初始感染20；120天，每天两个 Euler 子步。随机波动幅度固定已知。
+β uses no temperature input. Initial value of log β ~ N(log(0.35), 0.25²), daily increments after that ~ N(0, 0.05²). β is constant within each day.
+Fixed: α=0.2, ρ=0.1, k=10, population 100000, 20 initial infections; 120 days with two Euler substeps per day. The size of the random fluctuations is fixed and known.
 
-编码器输入完整病例序列；输出120个标准化初值/增量的高斯后验（对角协方差加秩8修正），通过累加得到相关的轨迹后验。属于回顾性 smoothing。SIR 机制解码器不学习额外残差。
-训练只使用病例似然和普通 ELBO，真轨迹只用于测试；验证 ELBO 选择 epoch {ck['epoch']}。训练/验证/测试种子71001/71002/71003；同种子重复评价不算新的独立测试。
+The encoder reads the complete case series and returns a Gaussian posterior of the 120 standardized initial value/increments (diagonal covariance plus a rank-8 correction); summing them gives a correlated posterior of the path. This is retrospective smoothing. The mechanistic SIR decoder learns no extra residual.
+Training uses only the likelihood of the cases and the ordinary ELBO; the true paths are used only in the test. The validation ELBO chose epoch {ck['epoch']}. Training/validation/test seeds 71001/71002/71003; another evaluation with the same seed does not count as a new independent test.
 
-- 独立测试曲线：{a.test_size}
-- β 逐日 RMSE：{metrics['beta_rmse']:.5f}
-- 不看病例的先验均值 RMSE：{metrics['prior_only_rmse']:.5f}
-- 逐日90%区间覆盖率：{metrics['pointwise_90_coverage']:.2%}
-- 平均区间宽度：{metrics['mean_90_width']:.5f}
-- 每30天覆盖率：{metrics['coverage_by_30_days']}
+- Independent test curves: {a.test_size}
+- β daily RMSE: {metrics['beta_rmse']:.5f}
+- RMSE of the prior mean, without looking at the cases: {metrics['prior_only_rmse']:.5f}
+- Daily 90% interval coverage: {metrics['pointwise_90_coverage']:.2%}
+- Mean interval width: {metrics['mean_90_width']:.5f}
+- Coverage for each block of 30 days: {metrics['coverage_by_30_days']}
 
-图中展示预先固定的前6条测试曲线，不挑选最佳案例。区间为逐日边际区间，不是整条轨迹同时置信带。
-这是单种子、小规模、生成与拟合机制相同的可行性实验；尚未比较 particle smoother、检验数值积分精度或模型误设，不能据此声称后验准确或优于粒子方法。流行结束后病例信息减少，β 可能主要由先验决定。
+The figure shows the first 6 test curves, fixed in advance, not the best cases. The intervals are marginal by day, not a simultaneous band for the whole path.
+This is a small feasibility experiment with one seed and the same mechanism for simulation and fitting. A particle smoother, the accuracy of the numerical integration, and model misspecification have not been tested, so an accurate posterior or an advantage over particle methods cannot be claimed. After the end of the epidemic the cases carry less information, and β may be determined mainly by the prior.
 '''
     (out/'REPORT.md').write_text(report)
     print(json.dumps(metrics,indent=2),flush=True)

@@ -1,55 +1,55 @@
-# 把新的两步 VAE 用回原来的模型
+# Using the new two-stage VAE on the original model
 
-2026-12-26。方案在 `PROTOCOL.md`，数字在 `results.json` 和 `results_safeguard.json`。模型、先验和数据都没有变，仍然只用每日病例数。
+2026-12-26. The protocol is in `PROTOCOL.md`, the numbers are in `results.json` and `results_safeguard.json`. The model, the priors, and the data are unchanged, and still only the daily case counts are used.
 
-## 结论
+## Conclusion
 
-1. **α 估得更准。** 比 HMC 只差 2%–3%，原来的 VAE 差 8%–10%。
-2. **β(t) 和 R(t) 略好一点。** 在 4,096 例上 RMSE 低约 1%–3%。
-3. **训练更快。** 7–8 分钟，原来 43 分钟。
-4. **发现一个缺点，已经补上。** 三个网络里有一个在 4,096 例中有 1 例完全估错。加一条保护规则后解决，并在另外 4,096 例新疫情上验证过。
+1. **α is estimated more accurately.** Only 2%–3% worse than HMC; the original VAE is 8%–10% worse.
+2. **β(t) and R(t) are slightly better.** On 4,096 outbreaks the RMSE is about 1%–3% lower.
+3. **Training is faster.** 7–8 minutes, against 43 minutes before.
+4. **One weakness was found and fixed.** One of the three networks is completely wrong on 1 of the 4,096 outbreaks. A safeguard solves this and was verified on another 4,096 new outbreaks.
 
-## 和 HMC 比（256 例）
+## Compared with HMC (256 outbreaks)
 
-| | α 的 RMSE ÷ HMC | α 离 HMC 多远（标准差） | β(t) 离 HMC 多远 |
+| | α RMSE ÷ HMC | α distance from HMC (standard deviations) | β(t) distance from HMC |
 |---|---:|---:|---:|
-| 新 VAE，三个种子 | 1.021–1.027 | 0.23–0.24 | 0.15–0.16 |
-| 原来的 VAE，五个种子 | 1.078–1.099 | 0.37–0.45 | 0.29–0.34 |
+| New VAE, three seeds | 1.021–1.027 | 0.23–0.24 | 0.15–0.16 |
+| Original VAE, five seeds | 1.078–1.099 | 0.37–0.45 | 0.29–0.34 |
 
-β(t) 的 RMSE 两者和 HMC 都只差 1%–3%，看不出区别。
+For β(t), the RMSE of both is within 1%–3% of HMC, with no visible difference between them.
 
-## 和真值比（4,096 例）
+## Compared with the truth (4,096 outbreaks)
 
-| | α RMSE | β(t) RMSE | R(t) RMSE | α 覆盖率 | β(t) 覆盖率 | R(t) 覆盖率 |
+| | α RMSE | β(t) RMSE | R(t) RMSE | α coverage | β(t) coverage | R(t) coverage |
 |---|---:|---:|---:|---:|---:|---:|
-| 新，种子 3101 | 0.0328 | 0.1239 | 0.606 | 88.8% | 88.8% | 87.3% |
-| 新，种子 3102 | 0.0328 | 0.1235 | 0.606 | 88.9% | 88.7% | 87.1% |
-| 新，种子 3103（主模型） | 0.0327 | **0.1708** | **0.890** | 89.1% | 88.8% | 87.4% |
-| 原来，五个种子 | 0.0339–0.0346 | 0.1255–0.1264 | 0.621–0.628 | 87.7%–88.6% | 88.7%–88.9% | 88.8%–89.0% |
+| New, seed 3101 | 0.0328 | 0.1239 | 0.606 | 88.8% | 88.8% | 87.3% |
+| New, seed 3102 | 0.0328 | 0.1235 | 0.606 | 88.9% | 88.7% | 87.1% |
+| New, seed 3103 (main model) | 0.0327 | **0.1708** | **0.890** | 89.1% | 88.8% | 87.4% |
+| Original, five seeds | 0.0339–0.0346 | 0.1255–0.1264 | 0.621–0.628 | 87.7%–88.6% | 88.7%–88.9% | 88.8%–89.0% |
 
-- 90% 区间的覆盖率目标是 90%。新 VAE 在 R(t) 上低约 1.5 个百分点，也就是区间略窄。
-- 主模型按方案选（验证集最好的是 3103）。它的 β(t) 和 R(t) 看起来很差，原因全在 1 例疫情上，见下面。
+- 90% intervals should cover 90%. For R(t) the new VAE is about 1.5 percentage points lower, so its intervals are slightly too narrow.
+- The main model was chosen by the protocol (3103 is best on the validation set). Its β(t) and R(t) look very poor entirely because of 1 outbreak, see below.
 
-## 估错的那一例
+## The outbreak that went wrong
 
-第 3421 例传播很快，第 30 天前就结束了。第一步的答案是对的，第二步的修正反而把它改坏了，后面几十天的 β(t) 变得极大。另外两个种子没有出这么大的问题。
+Outbreak 3421 spreads very fast and is over before day 30. The first stage gets it right, but the correction of the second stage makes it worse, and β(t) becomes extremely large on the later days. The other two seeds have no problem of this size.
 
-**补救：** 推断时用观测数据估计每次修正前后的 ELBO。如果修正后低了 1 以上，就退回修正前的答案（`src/household_vae2.py` 里的 `guarded`）。这条规则只用数据，不用真值，也不用重新训练。
+**Remedy:** at inference, the ELBO is estimated from the observed data before and after each correction. If it is lower by more than 1 after the correction, the answer from before is kept (`guarded` in `src/household_vae2.py`). The rule uses only the data, not the truth, and needs no new training.
 
-这条规则是看到失败以后才加的，所以另外用 4,096 例从没用过的疫情（种子 1600003）检查：
+The rule was added only after this failure had been seen, so it was checked on another 4,096 outbreaks that had never been used (seed 1600003):
 
-| | α RMSE | β(t) RMSE | R(t) RMSE | 退回的例数 |
+| | α RMSE | β(t) RMSE | R(t) RMSE | Outbreaks that go back |
 |---|---:|---:|---:|---:|
-| 原来的 VAE（913） | 0.0339 | 0.1256 | 0.628 | |
-| 种子 3103，不加保护 | 0.0326 | 0.1538 | 0.800 | |
-| 种子 3103，加保护 | 0.0326 | 0.1237 | 0.619 | 2 |
-| 种子 3101，加保护 | 0.0327 | 0.1245 | 0.620 | 3 |
-| 种子 3102，加保护 | 0.0326 | 0.1239 | 0.620 | 3 |
+| Original VAE (913) | 0.0339 | 0.1256 | 0.628 | |
+| Seed 3103, without safeguard | 0.0326 | 0.1538 | 0.800 | |
+| Seed 3103, with safeguard | 0.0326 | 0.1237 | 0.619 | 2 |
+| Seed 3101, with safeguard | 0.0327 | 0.1245 | 0.620 | 3 |
+| Seed 3102, with safeguard | 0.0326 | 0.1239 | 0.620 | 3 |
 
-3103 在新数据上又有估错的例子，加保护后消失。以后使用时应该默认打开。
+3103 goes wrong again on the new data, and the safeguard removes this. It should be on by default from now on.
 
-## 说明
+## Notes
 
-- 原来的结论没有变：α 估不准主要是因为病例数信息有限。HMC 的 α 斜率也只有 0.42，新 VAE 是 0.33–0.34。
-- 新 VAE 在推断时每例要多算 6 次似然（两轮，每轮 3 个点），加保护再多算约 200 次，仍然只要几毫秒。
-- 之后又训练了两个种子，并在全新的测试集上做了正式评价，见 `../two_stage_final_20261226/REPORT.md`。
+- The original conclusion has not changed: α is hard to estimate mainly because the case counts carry limited information. The α slope of HMC is also only 0.42; the new VAE has 0.33–0.34.
+- At inference the new VAE evaluates the likelihood 6 more times per outbreak (two rounds with 3 points each), with the safeguard about 200 more times, which still takes only a few milliseconds.
+- Two more seeds were trained later, and the main evaluation on a completely new test set followed, see `../two_stage_final_20261226/REPORT.md`.
